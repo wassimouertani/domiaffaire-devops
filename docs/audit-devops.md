@@ -1,0 +1,14 @@
+# Audit DevOps de l'existant — DomiAffaire
+
+Code audité : tag `v0-baseline` (commit `84216f3`). Les constats viennent de la lecture du dépôt et du code ; les mesures outillées (Gitleaks, SonarQube, npm audit…) sont prévues en Measure et n'ont pas encore été exécutées.
+
+| Point | Vérification | Ce qui existe à v0 | Ce qui manque | Ce que cela coûte à l'équipe |
+|---|---|---|---|---|
+| Workflow Git | `git log --oneline`, `git branch -a`, réglages GitHub | Un seul commit d'import, branches `main` et `develop`. Pas d'historique d'origine. | Branches `feature/*`, PR relues, `main` protégée, convention de commit | Personne ne relit le code : une erreur entre directement dans le dépôt. |
+| Tests automatisés | `find . -name "*Test*" -o -name "*.spec.ts"` | Aucun test dans l'API ni dans le client. | Tests unitaires et tests d'intégration | Chaque modification peut casser une fonction sans que personne ne le voie. |
+| Conteneurisation | `find . -iname "Dockerfile*" -o -iname "*compose*"` | Aucune. MongoDB est installé à la main en `localhost:27017`. | `Dockerfile` multi-stage, `compose.yaml` avec MongoDB | « Ça marche sur mon PC » : un seul membre peut lancer l'application. |
+| Intégration continue | `ls .github/workflows` | Aucune. | Pipeline GitHub Actions : build, tests, analyse | On ne sait pas si un commit casse le build. Par exemple, le build de production Angular échoue sur le budget de style de 4 ko (constaté par l'auteur, à confirmer par `ng build --configuration production` en Measure), et personne ne l'avait vu. |
+| Déploiement | Lecture du dépôt, question à l'auteur | Lancement manuel (`mvnw spring-boot:run` + `ng serve`). | CD vers staging (`scripts/deploy.sh`) | Les mises en service sont lentes et ne sont pas reproductibles. |
+| Supervision | `grep actuator api/pom.xml` | Aucune : pas d'Actuator, pas de `/health`. | Endpoint de santé et smoke test | Une panne est découverte par l'utilisateur. |
+| Documentation | Lecture de `README.md` | Seulement le README par défaut d'Angular CLI. | README du projet | Un nouveau membre ne peut pas démarrer seul. |
+| Gestion des secrets | Lecture du code, `grep` ; Gitleaks complet (code + historique) prévu en Measure | **À l'origine :** clé JWT en dur (`JwtUtil.java:65`) et mot de passe admin en commentaire (`ApiApplication.java:39`). **Avant la mesure :** les deux valeurs sont lues depuis l'environnement (`JWT_SECRET`, `ADMIN_PASSWORD`). **À v0 :** le code `"abcd"` reste en dur (`AuthServiceImpl.java:46`). | `.env` ignoré par Git, `.env.example`, Gitleaks dans le pipeline (avec une règle pour le code d'inscription), vérification que les secrets exposés sont révoqués (nouvelle clé JWT déjà générée ; mot de passe admin à changer s'il est encore utilisé) | Un secret commité dans un dépôt public est compromis pour toujours. |
