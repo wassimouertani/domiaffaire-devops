@@ -16,8 +16,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.MongoDBContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -40,14 +38,21 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
         "GOOGLE_CLIENT_SECRET=test"
 })
 @AutoConfigureMockMvc
-@Testcontainers
 abstract class MesureSupport {
 
     static final String MOT_DE_PASSE = "Motdepasse1";
     static final Set<Integer> CODES_REFUS = Set.of(401, 403, 404);
 
-    @Container
+    /**
+     * Un seul conteneur pour toutes les classes de mesure (modèle « singleton container » de Testcontainers) :
+     * Spring garde le même contexte d'une classe à l'autre, il doit donc garder la même base.
+     * Le conteneur est arrêté à la fin de la JVM par Testcontainers (Ryuk).
+     */
     static final MongoDBContainer MONGO = new MongoDBContainer("mongo:6.0");
+
+    static {
+        MONGO.start();
+    }
 
     @DynamicPropertySource
     static void mongo(DynamicPropertyRegistry registry) {
