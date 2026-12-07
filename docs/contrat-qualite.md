@@ -25,7 +25,7 @@ Nous retenons **2 caractéristiques** d'ISO/IEC 25010 (l'énoncé en demande 2 �
 
 **Sous-caractéristiques.** Pour la Maintenabilité, nous gardons les 5 : modularité, réutilisabilité, analysabilité, modifiabilité, testabilité. Pour la Sécurité, nous gardons la confidentialité, l'intégrité, l'authenticité et la résistance. Nous ne gardons pas la *non-répudiation* ni la *responsabilité* : elles demandent un journal d'audit, que l'application n'a pas. L'ajouter serait une nouvelle fonctionnalité, et l'énoncé l'interdit [EXAM].
 
-**Ce que le questionnaire a montré :** voir les réponses brutes dans `docs/mesures/v0/`.
+**Ce que le questionnaire a montré** (8 répondants ; réponses brutes dans `docs/mesures/v0/questionnaire-reponses.csv`, analyse et actions dans `docs/define/questionnaire.md`). La confiance pour confier les documents de l'entreprise est moyenne : 2,5 sur 4, et aucun répondant n'est « tout à fait d'accord », ce qui confirme le choix de la Sécurité. Les testeurs signalent des défauts : bouton sans effet dans la liste des consultations (2), erreur à l'envoi d'une demande de domiciliation (1), page blanche ou chargement sans fin sur le blog (2) ; il faut pouvoir les corriger sans en créer d'autres, ce qui confirme le choix de la Maintenabilité (tests, M5). 91 % des tâches sont réussies sans aide, mais le dépôt d'une demande de domiciliation est la tâche la plus difficile (2 échecs sans aide sur 8). Les demandes de brouillon, de version mobile et de formulaire plus court sont hors périmètre : ce seraient de nouvelles fonctionnalités.
 
 ---
 
