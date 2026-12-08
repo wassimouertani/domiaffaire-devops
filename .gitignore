@@ -1,0 +1,8 @@
+# Secrets locaux
+.env
+
+# Sorties des scripts d'analyse (hors docs/)
+analyse-sortie/
+
+# IDE
+.idea/

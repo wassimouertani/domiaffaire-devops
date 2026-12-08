@@ -1,0 +1,50 @@
+# Environnement de mesure v0 : API + client web + MongoDB, construits depuis le tag v0-baseline (code non modifié).
+#
+#   docker compose up --build        ->  client http://localhost:4200 , API http://localhost:8080
+#
+# Variables : voir .env.example (JWT_SECRET obligatoire, jamais dans le dépôt).
+# Par défaut, le code est pris sur GitHub au tag v0-baseline (marche sur un poste vierge).
+# Pour construire depuis le worktree local ../v0 : V0_API=../v0/api et V0_WEB=../v0/web-client-07-06-2024 dans .env.
+
+name: domiaffaire
+
+services:
+  mongo:
+    image: mongo:6.0
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./docker/v0/api
+      additional_contexts:
+        code: ${V0_API:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:api}
+    environment:
+      SPRING_DATA_MONGODB_HOST: mongo
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant (voir .env.example)}
+      LINK: ${LINK:-factice}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-factice}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-factice}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./docker/v0/web
+      additional_contexts:
+        code: ${V0_WEB:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:web-client-07-06-2024}
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
