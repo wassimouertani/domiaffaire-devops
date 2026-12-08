@@ -2170,7 +2170,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div _ngcontent-bme-c16=\"\" class=\"truncate sm:whitespace-normal flex items-center\"><i _ngcontent-bme-c16=\"\" class=\"fas fa-envelope w-4 h-4 mr-2\"></i> firas.chabouh@gmail.com </div>",
+          "html": "<div _ngcontent-bme-c16=\"\" class=\"truncate sm:whitespace-normal flex items-center\"><i _ngcontent-bme-c16=\"\" class=\"fas fa-envelope w-4 h-4 mr-2\"></i> compte-client-test </div>",
           "target": [
             ".truncate.sm\\:whitespace-normal.items-center:nth-child(1)"
           ]
@@ -5586,7 +5586,7 @@
           "all": [],
           "none": [],
           "impact": null,
-          "html": "<div _ngcontent-bme-c16=\"\" class=\"truncate sm:whitespace-normal flex items-center\"><i _ngcontent-bme-c16=\"\" class=\"fas fa-envelope w-4 h-4 mr-2\"></i> firas.chabouh@gmail.com </div>",
+          "html": "<div _ngcontent-bme-c16=\"\" class=\"truncate sm:whitespace-normal flex items-center\"><i _ngcontent-bme-c16=\"\" class=\"fas fa-envelope w-4 h-4 mr-2\"></i> compte-client-test </div>",
           "target": [
             ".truncate.sm\\:whitespace-normal.items-center:nth-child(1)"
           ]

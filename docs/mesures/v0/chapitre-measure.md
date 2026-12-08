@@ -87,10 +87,42 @@ partir du code source, sans le compiler.
 
 Détails : `sonarqube/rapport-m1-m2.md`, `oo/rapport-ck.md`, `defauts/bouton-consultations.md`.
 
-## 4. Partie de Firas — M3 Analysabilité, M4 Modifiabilité, famille web
+## 4. Partie de Firas Chabouh — M3 Analysabilité, M4 Modifiabilité, famille web
 
-*À venir : partie de Firas (M3, M4, Lighthouse et axe, build de production, défaut « page blanche ou chargement sans
-fin sur le blog »).*
+**Comment j'ai mesuré.** Toutes mes mesures portent sur `v0-baseline`, dans un dossier à part (`git worktree`). Je
+n'ai rien changé dans le code. Pour M3 et M4, j'ai utilisé SonarQube 26.10 avec le profil d'équipe `DomiAffaire`,
+créé et exporté avant les analyses, puis lu les résultats par l'API web de SonarQube. Pour le client, j'ai ajouté un
+ESLint de mesure, hors du code de l'application (`outils/eslint-mesure/`), avec seulement les deux règles du contrat
+(`no-console` et `no-explicit-any`) et la même version de TypeScript que le client (4.9.5). Pour la famille web,
+j'ai mesuré 5 pages (accueil, inscription, demande de domiciliation, blog, espace client) avec Lighthouse et axe. Le
+client garde la session dans `sessionStorage`, propre à chaque onglet : j'ai donc écrit un petit script qui se
+connecte comme le client, puis mesure dans le même onglet. Les réglages (desktop, 1 passage, cache chaud,
+`ng serve`) sont écrits pour être repris à l'identique en v1.
+
+**Résultats.**
+- M3 : 5 `System.out` et 2 `printStackTrace` dans l'API, 152 appels `console.*` dans le client (142 `console.log`
+  et 10 `console.error`), 1 méthode de complexité cognitive > 15 de chaque côté, 0 méthode de complexité
+  cyclomatique > 20.
+- M4 : ratio de dette 2,8 % pour l'API et 0,1 % pour le client (note A), 405 `any` dans le client.
+- Web : l'accueil a la plus mauvaise performance (28 : la mise en page bouge beaucoup pendant le chargement) ;
+  chaque page a au moins une violation d'accessibilité critique, et aucune n'a de `<h1>` ni de `<main>`.
+- Build de production : il échoue, car 3 fichiers CSS de composant dépassent 4 kB (jusqu'à 87,74 kB).
+- Défaut : confirmé en partie. La page du blog est blanche quand il n'y a aucun article ou quand l'API répond 404,
+  car le code n'affiche ni liste vide ni message d'erreur. Le chargement sans fin n'est pas reproduit.
+
+**Limites.**
+- Le contrat donne 24 (S106 + S1148) et 167 (`console.log`) : ces nombres viennent d'un `grep` qui compte aussi les
+  lignes en commentaire. Les outils ne comptent que le code actif (7 et 142). Et 152 n'est pas un nombre de
+  `console.log` : la règle `no-console` compte tous les appels à `console`.
+- La règle S1148 n'existe pas dans SonarQube 26.10 : `printStackTrace()` est signalé par java:S4507.
+- La note A du client ne veut pas dire que le client est facile à modifier : son nombre de lignes est gonflé par des
+  fichiers CSS copiés, et 405 `any` échappent au contrôle des types.
+- Le seuil `any` porte sur le code nouveau ou modifié : à v0, 405 est le point de départ, sur tout le client.
+- Lighthouse : 1 seul passage par page, cache chaud, `ng serve` (le build de production échoue) ; les scores peuvent
+  varier de quelques points d'un passage à l'autre.
+- Sans compte admin, la base ne contient aucun blog : le défaut n'a pas été observé avec des articles.
+
+Détails : `web/m3-m4-v0.md`, `web/web-v0.md`, `defauts/blog.md`.
 
 ## 5. Partie de Wassim Ouertani — S3 Authenticité, S4 Résistance, DORA, environnement de mesure
 
@@ -129,8 +161,8 @@ Détails : `securite/S3-authenticite-v0.md`, `securite/S4-resistance-v0.md`, `do
 
 ## 6. Bilan de la phase Measure
 
-Sur les mesures du contrat déjà mesurées, **3 seuils sont atteints à v0** (DIT, inscription comptable, jetons JWT)
-et **la plupart ne le sont pas**. Les écarts se regroupent autour de quelques causes, qui seront classées par Pareto
+Sur les mesures du contrat, **5 seuils sont atteints à v0** (DIT, complexité cyclomatique, ratio de dette,
+inscription comptable, jetons JWT) et **la plupart ne le sont pas**. Les écarts se regroupent autour de quelques causes, qui seront classées par Pareto
 en phase Analyze :
 
 - **Une classe trop grosse**, `DomiAffaireServiceImpl` : en tête pour M1 (couplage, taille) et pour toutes les
@@ -141,6 +173,10 @@ en phase Analyze :
   ressource.
 - **Des dépendances anciennes** (S4 : Spring Boot 3.1.10, Tomcat 10.1.19) et **un secret écrit en dur** (S3).
 - **Des règles de saisie différentes entre client et API** (mot de passe, CIN), à l'origine d'un défaut confirmé.
+- **Des erreurs ni journalisées ni montrées à l'utilisateur** (M3 : `System.out`, `printStackTrace`, 152 appels
+  `console.*`) : la page blanche du blog vient d'une erreur écrite seulement dans la console.
+- **Un client difficile à livrer et à faire évoluer** : build de production en échec, 405 `any`, une violation
+  d'accessibilité critique sur chaque page mesurée.
 - **Un processus de livraison manuel et rare** (DORA).
 
 Les hypothèses de l'Ishikawa de Define sont confrontées à ces valeurs en phase Analyze, où l'Ishikawa final porte sur

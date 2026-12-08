@@ -5,9 +5,6 @@ Ce dossier contient toutes les mesures de la phase Measure : la valeur de dépar
 (`docs/contrat-qualite.md`), les 3 familles de métriques (ISO 5055, orientée objet, web), les métriques DORA et les
 défauts reproduits. Les mêmes mesures seront refaites sur `v1-final` (dossier `docs/mesures/v1/`).
 
-> **À compléter :** la partie de Firas (M3, M4, famille web, défaut du blog) n'est pas encore fusionnée. Les lignes
-> correspondantes sont marquées « à venir ».
-
 ## 1. Protocole commun (répétabilité)
 
 | Élément | Valeur |
@@ -31,12 +28,12 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 | M1 | Fichiers de plus de 750 lignes (S104) | 1 | 0 | non |
 | M1 | Classes avec plus de 7 niveaux d'héritage (DIT) | 0 | 0 | oui |
 | M2 | Lignes dupliquées | API 8,8 % ; client 10,0 % (tout le code) | ≤ 3 % sur le nouveau code | pas de nouveau code à v0 |
-| M3 | `System.out` / `System.err` (S106) et `printStackTrace` | *à venir (Firas)* | 0 | |
-| M3 | `console.log` dans le client | *à venir (Firas)* | 0 | |
-| M3 | Méthodes de complexité cognitive > 15 (S3776) | *à venir (Firas)* | 0 | |
-| M3 | Méthodes de complexité cyclomatique > 20 | *à venir (Firas)* | 0 | |
-| M4 | Ratio de dette technique | *à venir (Firas)* | < 5 % (note A) | |
-| M4 | `any` dans le code TypeScript nouveau ou modifié | *à venir (Firas)* | 0 | |
+| M3 | `System.out` / `System.err` (S106) et `printStackTrace` (S4507) | 5 + 2 = 7 | 0 | non |
+| M3 | `console.*` dans le client (ESLint `no-console`) | 152 (142 `console.log` + 10 `console.error`) | 0 | non |
+| M3 | Méthodes de complexité cognitive > 15 (S3776) | API 1 ; client 1 | 0 | non |
+| M3 | Méthodes de complexité cyclomatique > 20 (S1541) | API 0 ; client 0 | 0 | oui |
+| M4 | Ratio de dette technique | API 2,8 % (A) ; client 0,1 % (A) | < 5 % (note A) | oui |
+| M4 | `any` dans le code TypeScript nouveau ou modifié | 405 dans tout le client | 0 | pas de nouveau code à v0 |
 | M5 | Couverture du nouveau code | pas de valeur (première analyse) | ≥ 80 % | — |
 | M5 | Couverture du package `services` | 0 % | ≥ 60 % | non |
 | M5 | Nombre de tests (et en échec) | 0 test | ≥ 5 unitaires + 2 d'intégration ; 0 en échec | non |
@@ -58,8 +55,12 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 | M1 Fichiers de plus de 750 lignes (S104) | Mesure du contrat ISO 25010 (Modularité) | **1 fichier** (seuil v1 : 0) ; client : 0 fichier TS > 1000 lignes | SonarQube 26.10.0.133078 | `api/issues/search?componentKeys=domiaffaire-api-v0&rules=java:S104` | `DomiAffaireServiceImpl` : 1 396 lignes de code et 14 repositories, elle gère trop de sujets | Rihab |
 | M1 Classes avec plus de 7 niveaux d'héritage (DIT) | Mesure du contrat ISO 25010 (Modularité) | **0 classe** (seuil v1 : 0) ; DIT max = 3 | CK, commit 8a1ef91 | `java -jar ck-0.7.1-SNAPSHOT-jar-with-dependencies.jar ../v0/api/src/main/java false 0 false docs/mesures/v0/oo/` | L'héritage n'est pas un problème : le seuil est déjà atteint | Rihab |
 | M2 Lignes dupliquées | Mesure du contrat ISO 25010 (Réutilisabilité) | API **8,8 %** ; client **10,0 %** (tout le code) | SonarQube 26.10.0.133078 | `api/measures/component?metricKeys=duplicated_lines_density,…` | 80 % des copies de l'API sont dans 4 contrôleurs : le même `try/catch` est répété. Seuil v1 : ≤ 3 % sur le nouveau code | Rihab |
-| M3 Analysabilité (S106, `printStackTrace`, `console.log`, S3776, complexité cyclomatique) | Mesure du contrat ISO 25010 (Analysabilité) | *à venir* | SonarQube 26.10, ESLint | *à venir* | | Firas |
-| M4 Modifiabilité (ratio de dette, `any`) | Mesure du contrat ISO 25010 (Modifiabilité) | *à venir* | SonarQube 26.10, typescript-eslint, `grep` | *à venir* | | Firas |
+| M3 `System.out` / `System.err` (S106) et `printStackTrace` (S4507) | Mesure du contrat ISO 25010 (Analysabilité) | **5 + 2 = 7** (seuil v1 : 0) | SonarQube 26.10.0.133078, profil DomiAffaire | `api/issues/search?componentKeys=domiaffaire-api-v0&rules=java:S106,java:S4507` | L'API écrit sur la sortie standard au lieu d'un logger : pas de niveau ni de contexte pour analyser une panne. Le `grep` du contrat (24) compte aussi 17 lignes en commentaire | Firas |
+| M3 Appels `console.*` dans le client | Mesure du contrat ISO 25010 (Analysabilité) | **152** = 142 `console.log` + 10 `console.error` (seuil v1 : 0) | ESLint 8.57.1, règle `no-console` | `eslint --no-eslintrc -c outils/eslint-mesure/.eslintrc.json … "src/**/*.ts"` | `no-console` compte tous les appels à `console`, pas seulement `console.log`. Le `grep` du contrat (167) compte aussi 25 lignes en commentaire | Firas |
+| M3 Méthodes de complexité cognitive > 15 (S3776) | Mesure du contrat ISO 25010 (Analysabilité) | API **1** (`DeadlineServiceImpl`, 18) ; client **1** (`auth.service.ts`, 17) (seuil v1 : 0) | SonarQube 26.10.0.133078 | `api/issues/search?componentKeys=domiaffaire-api-v0&rules=java:S3776` (et `typescript:S3776` sur `domiaffaire-web-v0`) | Peu de méthodes très imbriquées : la difficulté de lecture vient surtout de la taille des classes (M1) | Firas |
+| M3 Méthodes de complexité cyclomatique > 20 (S1541) | Mesure du contrat ISO 25010 (Analysabilité) | API **0** ; client **0** (seuil v1 : 0) | SonarQube 26.10.0.133078 (S1541, seuil 20) | `api/issues/search?…&rules=java:S1541` (et `typescript:S1541`) | Seuil déjà atteint | Firas |
+| M4 Ratio de dette technique | Mesure du contrat ISO 25010 (Modifiabilité) | API **2,8 %** (A) ; client **0,1 %** (A) (seuil v1 : < 5 %) | SonarQube 26.10.0.133078 | `api/measures/component?component=domiaffaire-api-v0&metricKeys=sqale_debt_ratio,sqale_rating,…` (et `domiaffaire-web-v0`) | Seuil atteint, mais le 0,1 % du client est tiré vers le bas par 37 013 lignes, dont de gros fichiers CSS copiés | Firas |
+| M4 `any` dans le code TypeScript | Mesure du contrat ISO 25010 (Modifiabilité) | **405** dans tout le client (seuil v1 : 0 sur le code nouveau ou modifié) | typescript-eslint 5.62.0 (`no-explicit-any`) ; `grep` | `grep -rEo ':\s*any\b\|<any>\|as any\|any\[\]' --include=*.ts src \| wc -l` | Les deux outils donnent 405 : le compilateur ne contrôle pas les types à ces endroits | Firas |
 | M5 Nombre de tests (et en échec) | Mesure du contrat ISO 25010 (Testabilité) | **0 test** | Maven Surefire 3.0.0 | `cd api && ./mvnw -B test` sur le commit `04b07b9` (outillage seul) | Rien n'est vérifié automatiquement : chaque changement se teste à la main | Ines |
 | M5 Couverture du package `services` | Mesure du contrat ISO 25010 (Testabilité) | **0 %** (1 202 lignes sur 1 202 non testées) ; SonarQube : 0,0 % | JaCoCo 0.8.11 ; SonarQube 26.10 | même commit : `java -javaagent:<agent JaCoCo 0.8.11>=destfile=target/jacoco.exec -version` puis `./mvnw -B jacoco:report` (voir `tests/m5-v0.md`) | Aucune ligne de la logique métier n'est testée. Seuil v1 : 60 % | Ines |
 | M5 Couverture du nouveau code | Mesure du contrat ISO 25010 (Testabilité) | **pas de valeur** (première analyse) | SonarQube 26.10 | analyse de l'étape 5.5 (case « Coverage on New Code ») | Se mesurera sur le code de la phase Improve. Seuil v1 : 80 % | Ines |
@@ -80,7 +81,9 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 | OO Couplage moyen / max (CBO) | Famille orientée objet | moyenne 6,34 ; max 78 | CK, commit 8a1ef91 | même commande CK | La plupart des classes sont petites ; une seule classe concentre le couplage | Rihab |
 | OO Complexité moyenne / max (WMC) | Famille orientée objet | moyenne 6,50 ; max 206 | CK | même commande CK | Max dans `DomiAffaireServiceImpl`, puis `AdminController` (157) | Rihab |
 | OO Taille moyenne / max (LOC) | Famille orientée objet | moyenne 29,81 ; max 1 179 | CK | même commande CK | Même classe en tête que pour S104 | Rihab |
-| Web (Lighthouse, axe) | Famille web | *à venir* | Lighthouse, axe | *à venir* | | Firas |
+| Web Lighthouse (5 pages) | Famille web | Performance : accueil **28**, inscription 69, domiciliation 72, blog 62, espace client 62 ; bonnes pratiques 73 sur les 3 pages client | Lighthouse 13.7.0, desktop, 1 passage, Chrome 158, `ng serve` | `node outils/lighthouse-mesure/lh-connecte.mjs docs/mesures/v0/web/lighthouse <pages>` | Accueil : CLS 0,495 et 670 ms de blocage ; pages client : erreurs JavaScript dans la console | Firas |
+| Web axe (5 pages) | Famille web | 4 à 9 règles violées par page ; au moins 1 critique sur chaque page ; aucune page avec `<h1>` ni `<main>` | axe-core 4.14.1 (via `@axe-core/puppeteer`) | `node outils/lighthouse-mesure/axe-pages.mjs docs/mesures/v0/web/axe <pages>` | Images sans texte alternatif (4 pages), boutons sans nom (inscription) : un lecteur d'écran ne peut pas les décrire | Firas |
+| Build de production Angular | Famille web | **échec** : 3 budgets de style dépassés (87,74 kB, 49,20 kB, 47,15 kB pour une limite de 4 kB) | Angular CLI 15.2.11 | `npx ng build --configuration production` | v0 ne peut pas être livrée en configuration de production ; `home` et `footer` contiennent la même feuille de style | Firas |
 | DORA Fréquence de déploiement | Métrique de processus (DORA) | **≈ 1 par mois** (estimée) ; niveau DORA 2024 : faible | témoignage du développeur du PFE | — | 4 mises en service en ≈ 4 mois, à la main | Wassim |
 | DORA Délai de mise en production | Métrique de processus (DORA) | **médiane ≈ 2 semaines** (de quelques jours à ≈ 1 mois, estimé) ; niveau DORA 2024 : moyen | idem | — | Une modification n'arrive en « production » qu'à la démonstration suivante | Wassim |
 | DORA Taux d'échec des changements | Métrique de processus (DORA) | **25 %** (1 / 4, estimé) ; entre élevé (20 %) et faible (40 %) | idem | — | Les erreurs se découvrent pendant la démonstration | Wassim |
@@ -92,7 +95,7 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 |---|---|---|---|---|
 | Bouton sans effet dans la liste des consultations | **confirmé** | Print, Filters et Search n'ont aucune méthode Angular derrière ; même code dans les 4 pages de la liste | `defauts/bouton-consultations.md` | Rihab |
 | Erreur à l'envoi de la demande de domiciliation | **confirmé** | CIN commençant par 0 accepté par le formulaire mais refusé par l'API (400) ; fichier > 10 Mo sans contrôle, message « An error occurred: true » | `defauts/defaut-envoi-domiciliation-v0.md` | Wassim |
-| Page blanche ou chargement sans fin sur le blog | *à venir* | | | Firas |
+| Page blanche ou chargement sans fin sur le blog | **confirmé en partie** : page blanche oui, chargement sans fin non | Aucun message « aucun blog » ni message d'erreur : une liste vide ou une réponse 404 de l'API donnent une page blanche (l'erreur va seulement dans la console) | `defauts/blog.md` | Firas |
 
 ## 5. Écarts et constats communs
 
@@ -107,6 +110,11 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 - **`npm ci` :** il échoue sur v0 sans `--legacy-peer-deps` (`@tinymce/tinymce-angular` 8 demande Angular ≥ 16).
 - **Build de production Angular :** il échoue sur le budget de style ; l'image Docker v0 du client utilise la
   configuration `development`.
+- **Chiffres du contrat obtenus par `grep` :** « 24 » (S106 + S1148) et « 167 » (`console.log`) comptent aussi les
+  lignes en commentaire. Les outils ne comptent que le code actif : 7 (S106 + S4507) et 142 `console.log`. La règle
+  `no-console` donne 152, car elle compte tous les appels à `console` (142 `log` + 10 `error`).
+- **Image `sonarsource/sonar-scanner-cli` :** son script de démarrage échoue (`exec format error`) ; l'analyse du
+  client se lance avec `--entrypoint sonar-scanner -w /usr/src`.
 - **Filtre JWT :** un jeton mal formé, mal signé, expiré ou sans `exp` est refusé (403) par une exception non gérée,
   au lieu d'un 401.
 - **Règles différentes entre client et API :** mot de passe (caractère spécial exigé seulement par le client) et CIN
@@ -120,7 +128,7 @@ docs/mesures/v0/
 ├── partie-ines.md          M5, S1, S2, ISO 5055                    (Ines)
 ├── partie-rihab.md         M1, M2, orientée objet, défaut          (Rihab)
 ├── partie-wassim.md        S3, S4, DORA, défaut, Docker            (Wassim)
-├── partie-firas.md         M3, M4, web, défaut                     (Firas, à venir)
+├── partie-firas.md         M3, M4, web, défaut                     (Firas)
 ├── tests/                  M5                                      (Ines)
 ├── securite-tests/s1/ s2/  S1, S2                                  (Ines)
 ├── iso5055/                famille ISO 5055                        (Ines)
@@ -129,6 +137,7 @@ docs/mesures/v0/
 ├── oo/                     famille orientée objet (CK)             (Rihab)
 ├── securite/               S3, S4                                  (Wassim)
 ├── securite-tests/s3/      tests HTTP S3                           (Wassim)
+├── web/                    M3, M4, Lighthouse, axe, build Angular  (Firas)
 ├── dora.md                 DORA                                    (Wassim)
 ├── defauts/                défauts reproduits                      (Rihab, Wassim, Firas)
 └── questionnaire-reponses.csv   réponses brutes du questionnaire (phase Define)
