@@ -35,5 +35,5 @@ mkdir -p /sortie/lighthouse /sortie/axe
 node /mesure/lh-connecte.mjs /sortie/lighthouse $PAGES
 # shellcheck disable=SC2086
 node /mesure/axe-pages.mjs /sortie/axe $PAGES
-node -e "console.log('Chrome ' + require('/mesure/node_modules/puppeteer-core/internal/revisions.js').PUPPETEER_REVISIONS.chrome + ', Node ' + process.versions.node)" \
-  > /sortie/versions-web.txt
+(cd /mesure && node -e "console.log('Chrome ' + require('puppeteer-core/internal/revisions.js').PUPPETEER_REVISIONS.chrome + ', Node ' + process.versions.node)" \
+  ) > /sortie/versions-web.txt
