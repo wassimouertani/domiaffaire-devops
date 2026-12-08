@@ -1,0 +1,10 @@
+cas;route;appelant;cible;code_http;donnees_de_B;ce_qui_fuit;verdict
+1;GET /api/auth/clients;sans jeton;liste des utilisateurs (dont B);200;oui;hash+pwd+password;acceptee
+2;GET /api/auth/{email};sans jeton;compte du client B;200;oui;hash+pwd+password;acceptee
+3;GET /api/clients/{email};client A;profil du client B;200;oui;hash+pwd+password;acceptee
+4a;GET /api/auth/clients;sans jeton;b4@test.local;200;-;hash+pwd+password;fuit
+4b;GET /api/auth/{email};sans jeton;b4@test.local;200;-;hash+pwd+password;fuit
+4c;GET /api/clients/{email};client B (lui-même);b4@test.local;200;-;hash+pwd+password;fuit
+4d;GET /api/accountants/{email};comptable C (lui-même);c4@test.local;200;-;hash+pwd+password;fuit
+4e;GET /api/admin/{email};admin D (lui-même);d4@test.local;200;-;hash+pwd+password;fuit
+4;5 routes qui renvoient User;-;-;-;-;5 sur 5 fuient;non respecte
