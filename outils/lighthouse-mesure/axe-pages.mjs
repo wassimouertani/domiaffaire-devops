@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 import { AxePuppeteer } from '@axe-core/puppeteer';
-import { BASE, seConnecter, lirePages } from './connexion.mjs';
+import { BASE, seConnecter, lirePages, masquer } from './connexion.mjs';
 
 const [outDir, ...specs] = process.argv.slice(2);
 if (!outDir || specs.length === 0 || !process.env.CHROME_PATH) {
@@ -33,7 +33,7 @@ try {
     }
     await page.goto(BASE + chemin, { waitUntil: 'networkidle0', timeout: 120000 });
     const res = await new AxePuppeteer(page).analyze();
-    fs.writeFileSync(path.join(outDir, `axe-${nom}.json`), JSON.stringify(res, null, 2));
+    fs.writeFileSync(path.join(outDir, `axe-${nom}.json`), masquer(JSON.stringify(res, null, 2)));
     const parImpact = {};
     let noeuds = 0;
     for (const v of res.violations) {

@@ -8,7 +8,7 @@ aucune requête ne reste en attente.
 - v0 locale : API Spring Boot (JDK 17) sur `:8080`, MongoDB `mongo:6.0`, client Angular servi par `ng serve` (Node 18.20.8) sur `:4200`.
 - Base `domi_db` neuve : aucun blog, aucun compte admin. La création de l'admin est en commentaire dans `ApiApplication.java`,
   donc personne ne peut publier de blog.
-- Compte client de test créé par l'inscription : `firas.chabouh@gmail.com`, rôle `CLIENT`. Le mot de passe n'est pas écrit ici.
+- Compte client de test, créé par la page d'inscription (rôle `CLIENT`). Ni son adresse ni son mot de passe ne sont écrits ici.
 - Observation automatisée : Chrome 158 headless piloté par puppeteer-core 26.0.0, avec le script `outils/lighthouse-mesure/observe-page.mjs`.
   Le script se connecte comme le client v0 (`POST /api/auth/login`, puis `token` et `userRole` dans `sessionStorage`),
   ouvre la page, attend **20 s**, puis relève les appels API, les requêtes encore en attente, les erreurs console et une capture.

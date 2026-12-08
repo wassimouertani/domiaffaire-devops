@@ -1767,7 +1767,7 @@
             "entity": "localhost"
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "sessionTargetType": "page",
             "protocol": "http/1.1",
             "cache": "none",
@@ -1784,7 +1784,7 @@
             "entity": "localhost"
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "sessionTargetType": "page",
             "protocol": "http/1.1",
             "cache": "none",
@@ -1819,7 +1819,7 @@
             "entity": "localhost"
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "sessionTargetType": "page",
             "protocol": "http/1.1",
             "cache": "none",
@@ -1873,7 +1873,7 @@
             "entity": "FontAwesome CDN"
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "sessionTargetType": "page",
             "protocol": "http/1.1",
             "cache": "none",
@@ -2464,11 +2464,11 @@
             },
             {
               "type": "preflight",
-              "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com"
+              "url": "http://localhost:8080/api/clients/compte-client-test"
             },
             {
               "type": "preflight",
-              "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com"
+              "url": "http://localhost:8080/api/clients/compte-client-test"
             },
             {
               "type": "parser",
@@ -7425,7 +7425,7 @@
                       "height": 231
                     },
                     "snippet": "<div _ngcontent-win-c16=\"\" class=\"intro-y box px-5 pt-5 mt-5\">",
-                    "nodeLabel": "firas chabbouh\nCLIENT\nContact Details\nfiras.chabouh@gmail.com\n58711570\nJan 31, …"
+                    "nodeLabel": "firas chabbouh\nCLIENT\nContact Details\ncompte-client-test\n58711570\nJan 31, …"
                   }
                 }
               ]
@@ -7467,7 +7467,7 @@
                       "height": 231
                     },
                     "snippet": "<div _ngcontent-win-c16=\"\" class=\"intro-y box px-5 pt-5 mt-5\">",
-                    "nodeLabel": "firas chabbouh\nCLIENT\nContact Details\nfiras.chabouh@gmail.com\n58711570\nJan 31, …"
+                    "nodeLabel": "firas chabbouh\nCLIENT\nContact Details\ncompte-client-test\n58711570\nJan 31, …"
                   }
                 }
               ]
@@ -8340,11 +8340,11 @@
         ],
         "items": [
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "totalBytes": 367492
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "totalBytes": 367492
           },
           {
@@ -11062,13 +11062,13 @@
                                   "transferSize": 235,
                                   "children": {
                                     "119056.185": {
-                                      "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+                                      "url": "http://localhost:8080/api/clients/compte-client-test",
                                       "navStartToEndTime": 2534,
                                       "transferSize": 367492,
                                       "children": {}
                                     },
                                     "119056.182": {
-                                      "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+                                      "url": "http://localhost:8080/api/clients/compte-client-test",
                                       "navStartToEndTime": 2431,
                                       "transferSize": 367492,
                                       "children": {}
