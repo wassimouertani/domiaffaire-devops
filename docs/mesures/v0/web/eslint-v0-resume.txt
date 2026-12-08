@@ -1,0 +1,1 @@
+{ '@typescript-eslint/no-explicit-any': 405, 'no-console': 152 }

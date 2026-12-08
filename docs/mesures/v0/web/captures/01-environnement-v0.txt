@@ -1,0 +1,14 @@
+# Environnement v0 local - 2026-12-08 11:53 +0100
+Node : v18.20.8 (portable) ; npm : 10.8.2
+Angular CLI : 15.2.11
+Java (API) : C:\Program Files\Java\jdk-17 ; Mongo : mongo:6.0 (db version v6.0.28)
+Code : tag v0-baseline, commit 84216f3
+
+## Verification HTTP
+http://localhost:8080/ -> 403
+http://localhost:4200/ -> 200
+
+## Sortie ng serve (extrait)
+npm ci : added 1430 packages, 147 vulnerabilities (14 low, 74 moderate, 48 high, 11 critical)
+Initial Total : 3.74 MB (vendor.js 2.49 MB, main.js 740.17 kB)
+Build at: 2026-12-08T10:51:50.763Z - Time: 186827ms - Compiled successfully
