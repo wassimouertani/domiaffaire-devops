@@ -1,18 +1,18 @@
 
 ISO/IEC 5055 view of 'domiaffaire-api-v0'  (5581 lines of code, languages: java, xml)
 Quality profile: java = DomiAffaire, xml = Sonar way core
-Open SonarQube issues: 472; with an ISO 5055 CWE: 41
+Open SonarQube issues: 473; with an ISO 5055 CWE: 42
 
 Characteristic           ISO CWEs  has rule  active  Found  /KLOC  CWEs found
 Security                       73        16      13      4   0.72  CWE-570, CWE-571
-Reliability                    74        10       9     45   8.06  CWE-476
+Reliability                    74        10       9     46   8.24  CWE-476
 Performance Efficiency         18         1       1      0    0.0  
 Maintainability                29         5       4      4   0.72  CWE-570, CWE-571
 
 'has rule' = ISO CWEs that SonarQube has at least one rule for (these languages); 'active' = turned on in
 your quality profile. One CWE can count in several characteristics (ISO 5055 clause 6.3).
 
-CWE-476 NULL Pointer Dereference  (Reliability): 45 issues, rules java:S2259, java:S3655
+CWE-476 NULL Pointer Dereference  (Reliability): 46 issues, rules java:S2259, java:S3655
   src/main/java/com/domiaffaire/api/controllers/AccountantController.java:139  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AccountantController.java:140  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AccountantController.java:141  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
@@ -29,8 +29,8 @@ CWE-476 NULL Pointer Dereference  (Reliability): 45 issues, rules java:S2259, ja
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:133  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:244  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:245  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
-  src/main/java/com/domiaffaire/api/controllers/AdminController.java:246  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:246  [java:S2259]  A "NullPointerException" could be thrown; "draftContract" is nullable here.
+  src/main/java/com/domiaffaire/api/controllers/AdminController.java:246  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:267  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:268  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:269  [java:S2259]  A "NullPointerException" could be thrown; "patente" is nullable here.
@@ -49,6 +49,7 @@ CWE-476 NULL Pointer Dereference  (Reliability): 45 issues, rules java:S2259, ja
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:419  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:420  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
   src/main/java/com/domiaffaire/api/controllers/AdminController.java:421  [java:S2259]  A "NullPointerException" could be thrown; "getContentType()" can return null.
+  src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java:366  [java:S3655]  Call "Optional#isPresent()" or "!Optional#isEmpty()" before accessing the value.
   src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java:422  [java:S3655]  Call "Optional#isPresent()" or "!Optional#isEmpty()" before accessing the value.
   src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java:481  [java:S3655]  Call "Optional#isPresent()" or "!Optional#isEmpty()" before accessing the value.
   src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java:574  [java:S3655]  Call "Optional#isPresent()" or "!Optional#isEmpty()" before accessing the value.
