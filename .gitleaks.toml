@@ -1,0 +1,12 @@
+# Configuration Gitleaks du projet DomiAffaire.
+# Règles par défaut de Gitleaks + une règle pour le code d'inscription comptable écrit en dur.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "code-inscription-comptable"
+description = "Code d'inscription comptable écrit en dur (AuthServiceImpl)"
+regex = '''"abcd"'''
+path = '''AuthServiceImpl\.java$'''
+keywords = ["abcd"]
