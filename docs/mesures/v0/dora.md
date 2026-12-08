@@ -56,8 +56,8 @@ la grille est reprise telle quelle.
   démonstration.
 - Le rétablissement est rapide (< 1 h, niveau élite sur le papier), mais parce que l'application tourne sur le PC du développeur, qui corrige
   lui-même ; ce n'est pas reproductible par une autre personne ni sur un autre poste.
-- Ces constats confirment les hypothèses de l'Ishikawa (Define) sur l'absence de pipeline et de staging (H7) et sur
-  le contexte PFE « démontrer une fois » (H14).
+- Ces constats vont dans le sens des hypothèses notées par l'équipe avant la mesure : absence de pipeline et de
+  staging (H7), contexte PFE « démontrer une fois » (H14). Elles sont tranchées en phase Analyze.
 
 ## 4. Limites
 
