@@ -1,3 +1,0 @@
-TEMOIN sans_jeton_delete_user=403 b_existe=true comptable_sur_route_client=403
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.317 s - in com.domiaffaire.api.mesures.TemoinJetableTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
