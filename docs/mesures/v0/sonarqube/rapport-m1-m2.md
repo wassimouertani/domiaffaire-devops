@@ -24,7 +24,7 @@ SonarQube 26.10 n'a plus de profil nommé « Sonar way ». Il propose Sonar way 
 
 - La règle S1148 de l'étape 5.5 n'existe pas dans SonarQube 26.10. `printStackTrace()` y est signalé par la règle java:S4507 (déjà active dans le profil). Ce point concerne M3.
 - La règle S1200 n'existe pas pour TypeScript. Le seuil de 750 lignes du contrat porte sur le Java ; pour TypeScript, S104 garde sa valeur par défaut de 1000 (vérifiée avec `api/rules/search?rule_key=typescript:S104&f=params` : `"defaultValue":"1000"`).
-- En TypeScript, S106 a été activée en plus de la liste de l'étape 5.5 (le profil TS d'Ines, `sonarqube-ines/DomiAffaire-ts.xml`, en a 441). Cette règle ne change aucune valeur de M1 ni de M2 ; seul le total d'issues du client (section 4) l'inclut.
+- En TypeScript, S106 a été activée en plus de la liste de l'étape 5.5 (le profil TS d'Ines, `iso5055/profil-sonarqube/DomiAffaire-ts.xml`, en a 441). Cette règle ne change aucune valeur de M1 ni de M2 ; seul le total d'issues du client (section 4) l'inclut.
 - Les deux profils sont des copies sans parent : leurs règles ne changeront pas avec une mise à jour de SonarQube, donc la v1 sera mesurée avec les mêmes règles.
 - Captures : `captures/06-sonarqube-version-page.png` (version), `captures/12-profil-java-verification.png` et `captures/18-profil-ts-verification.png` (règles et seuils vérifiés par l'API).
 - Les deux profils sont **Default**. Vérifié dans les journaux d'analyse : `Quality profile for java: DomiAffaire` et `Quality profile for ts: DomiAffaire`.

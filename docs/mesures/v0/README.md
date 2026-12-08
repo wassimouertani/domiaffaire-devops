@@ -11,7 +11,7 @@ défauts reproduits. Les mêmes mesures seront refaites sur `v1-final` (dossier 
 |---|---|
 | Code | `v0-baseline`, dans un dossier à part (`git worktree`, `git archive`) ou pris au tag par Docker ; jamais modifié |
 | SonarQube | Community Build **26.10.0.133078** (image `sonarqube:26.10.0.133078-community`, PostgreSQL 17), mode MQR ; service `sonarqube` du `compose.yaml` : `docker compose --profile sonarqube up -d` |
-| Profil SonarQube | `DomiAffaire` = *Sonar way comprehensive* (remplace « Sonar way » dans 26.10) + S1200 (max 20), S104 (max 750 Java ; 1000 TS, valeur par défaut), S1541 (seuil 20) ; exports XML dans `securite/sonarqube-profil/`, `sonarqube/` et `sonarqube-ines/` |
+| Profil SonarQube | `DomiAffaire` = *Sonar way comprehensive* (remplace « Sonar way » dans 26.10) + S1200 (max 20), S104 (max 750 Java ; 1000 TS, valeur par défaut), S1541 (seuil 20) ; exports XML dans `securite/sonarqube-profil/`, `sonarqube/` et `iso5055/profil-sonarqube/` |
 | Analyse Maven (API) | `org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar` (version de l'export de référence ; à écrire dans la commande, en v0 comme en v1) |
 | Base de données | `mongo:6.0` |
 | Environnement de l'application | `compose.yaml` à la racine : `docker compose up --build` (API :8080, client :4200) |
@@ -131,8 +131,7 @@ docs/mesures/v0/
 ├── partie-firas.md         M3, M4, web, défaut                     (Firas)
 ├── tests/                  M5                                      (Ines)
 ├── securite-tests/s1/ s2/  S1, S2                                  (Ines)
-├── iso5055/                famille ISO 5055                        (Ines)
-├── sonarqube-ines/         profils et comparaison                  (Ines)
+├── iso5055/                famille ISO 5055 ; profil-sonarqube/    (Ines)
 ├── sonarqube/              M1, M2 (export de référence)            (Rihab)
 ├── oo/                     famille orientée objet (CK)             (Rihab)
 ├── securite/               S3, S4                                  (Wassim)
