@@ -1843,7 +1843,7 @@
             "entity": "localhost"
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "sessionTargetType": "page",
             "protocol": "http/1.1",
             "cache": "none",
@@ -1912,7 +1912,7 @@
             "entity": "localhost"
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "sessionTargetType": "page",
             "protocol": "http/1.1",
             "cache": "none",
@@ -2593,7 +2593,7 @@
             },
             {
               "type": "preflight",
-              "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com"
+              "url": "http://localhost:8080/api/clients/compte-client-test"
             },
             {
               "type": "preflight",
@@ -8459,7 +8459,7 @@
             "totalBytes": 395953
           },
           {
-            "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+            "url": "http://localhost:8080/api/clients/compte-client-test",
             "totalBytes": 367492
           },
           {
@@ -11236,7 +11236,7 @@
                                               "children": {}
                                             },
                                             "114668.185": {
-                                              "url": "http://localhost:8080/api/clients/firas.chabouh@gmail.com",
+                                              "url": "http://localhost:8080/api/clients/compte-client-test",
                                               "navStartToEndTime": 2795,
                                               "transferSize": 367492,
                                               "children": {}

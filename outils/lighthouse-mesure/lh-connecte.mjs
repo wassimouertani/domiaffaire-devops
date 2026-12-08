@@ -8,7 +8,7 @@ import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
-import { BASE, seConnecter, lirePages } from './connexion.mjs';
+import { BASE, seConnecter, lirePages, masquer } from './connexion.mjs';
 
 const [outDir, ...specs] = process.argv.slice(2);
 if (!outDir || specs.length === 0 || !process.env.CHROME_PATH) {
@@ -42,8 +42,8 @@ try {
       page,
     );
     const [json, html] = result.report;
-    fs.writeFileSync(path.join(outDir, `lh-${nom}.report.json`), json);
-    fs.writeFileSync(path.join(outDir, `lh-${nom}.report.html`), html);
+    fs.writeFileSync(path.join(outDir, `lh-${nom}.report.json`), masquer(json));
+    fs.writeFileSync(path.join(outDir, `lh-${nom}.report.html`), masquer(html));
     const finale = result.lhr.finalDisplayedUrl;
     console.log(`${nom} : ${result.lhr.requestedUrl} -> ${finale}${finale.includes('/login') && !chemin.includes('/login') ? '  (REDIRIGÉE : mesure invalide)' : ''}`);
   }

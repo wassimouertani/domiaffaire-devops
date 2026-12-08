@@ -34,6 +34,13 @@ export async function seConnecter(page) {
   }
 }
 
+// Le client v0 appelle /api/clients/<email> et affiche l'e-mail du compte :
+// on le remplace dans les rapports avant de les écrire.
+export function masquer(texte) {
+  const email = process.env.LH_EMAIL;
+  return email ? texte.split(email).join('compte-client-test') : texte;
+}
+
 export function lirePages(specs) {
   return specs.map((spec) => {
     const i = spec.indexOf(':');
