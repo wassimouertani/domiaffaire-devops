@@ -1,12 +1,28 @@
-# Configuration Gitleaks du projet DomiAffaire.
-# Règles par défaut de Gitleaks + une règle pour le code d'inscription comptable écrit en dur.
+# Configuration Gitleaks du projet DomiAffaire (S3 : secrets écrits en dur, code + historique).
+# Règles par défaut de Gitleaks + une règle pour les codes d'accès écrits en dur dans le code Java.
 
 [extend]
 useDefault = true
 
+# Valeur écrite en dur comparée à un code, mot de passe, jeton ou clé reçu, dans n'importe quel fichier Java.
+# Exemples trouvés : "abcd".equals(signupRequest.getCode())  ou  request.getPassword().equals("admin123")
+# À v0, elle trouve le code d'inscription comptable (AuthServiceImpl.java:46) ; à v1, elle trouvera tout nouveau cas.
 [[rules]]
-id = "code-inscription-comptable"
-description = "Code d'inscription comptable écrit en dur (AuthServiceImpl)"
-regex = '''"abcd"'''
-path = '''AuthServiceImpl\.java$'''
-keywords = ["abcd"]
+id = "code-acces-en-dur"
+description = "Code d'accès, mot de passe, jeton ou clé écrit en dur et comparé à une valeur reçue (Java)"
+regex = '''(?i)("[^"\s]{3,}"\s*\.equals(IgnoreCase)?\(\s*[\w.]*get(code|password|pwd|secret|token|key)\w*\(\)|get(code|password|pwd|secret|token|key)\w*\(\)\s*\.equals(IgnoreCase)?\(\s*"[^"\s]{3,}")'''
+path = '''\.java$'''
+keywords = ["equals"]
+
+# Faux positifs connus (vérifiés à la main), pas des secrets :
+# - les sorties brutes des outils de mesure (identifiants d'issues SonarQube, empreintes, CVE) ;
+# - les commandes `curl -u "$SONAR_TOKEN:"` des scripts et rapports, qui lisent le jeton dans une variable.
+[allowlist]
+description = "Sorties brutes des outils et jetons lus dans une variable"
+paths = [
+  '''(^|/)docs/mesures/.*\.(json|csv|xml|txt)$''',
+]
+regexes = [
+  '''\$\{?SONAR_[A-Z_]*\}?''',
+  '''%SONAR_[A-Z_]*%''',
+]

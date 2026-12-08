@@ -21,15 +21,32 @@ serveur de production).
 
 ## 2. Résultats v0
 
-| Indicateur DORA | Valeur v0 (estimée) | Calcul | Niveau DORA |
+| Indicateur DORA | Valeur v0 (estimée) | Calcul | Niveau DORA 2024 |
 |---|---|---|---|
-| Fréquence de déploiement | **≈ 1 par mois** | 4 mises en service / ≈ 4 mois | faible (entre une fois par mois et une fois tous les 6 mois) |
-| Délai de mise en production (*lead time for changes*) | **≈ 2 semaines en moyenne, jusqu'à ≈ 1 mois** | une modification n'arrive en « production » qu'à la démonstration suivante ; intervalle moyen entre 2 démonstrations ≈ 1 mois, attente moyenne ≈ la moitié | faible / moyen |
-| Taux d'échec des changements | **25 %** | 1 démonstration en échec / 4 | moyen à faible |
-| Temps de rétablissement (*MTTR*) | **< 1 heure** | 1 seul incident, réparé en moins d'1 heure | élevé |
+| Fréquence de déploiement | **≈ 1 par mois** | 4 mises en service / ≈ 4 mois | **faible** (limite moyen / faible : « une fois par mois ») |
+| Délai de mise en production (*lead time for changes*) | **médiane ≈ 2 semaines** (de quelques jours à ≈ 1 mois) | une modification n'arrive en « production » qu'à la démonstration suivante ; intervalle entre 2 démonstrations ≈ 1 mois ; une modification faite à un moment quelconque de cet intervalle attend entre 0 et ≈ 1 mois, donc la **médiane** est ≈ la moitié | **moyen** (entre 1 semaine et 1 mois) |
+| Taux d'échec des changements | **25 %** | 1 démonstration en échec / 4 | entre **élevé** (20 %) et **faible** (40 %) |
+| Temps de rétablissement (*MTTR*) | **< 1 heure** | 1 seul incident, réparé en moins d'1 heure | **élite** (< 1 heure) |
 
-Remarque : « quelques minutes » est le délai pour voir une modification **en local**, pas pour la livrer : il n'est
-pas retenu comme délai de mise en production.
+Remarques :
+- Le sujet demande la **médiane** du délai de mise en production : c'est la valeur retenue. Sans trace de chaque
+  modification, elle est estimée par le raisonnement ci-dessus (attente répartie de façon régulière sur l'intervalle).
+- « quelques minutes » est le délai pour voir une modification **en local**, pas pour la livrer : il n'est pas retenu
+  comme délai de mise en production.
+
+**Grille utilisée (rapport DORA 2024, groupes de performance)** :
+
+| Groupe | Délai de mise en production | Fréquence de déploiement | Taux d'échec | Rétablissement |
+|---|---|---|---|---|
+| Élite | < 1 jour | à la demande (plusieurs fois par jour) | 5 % | < 1 heure |
+| Élevé | 1 jour à 1 semaine | 1 fois par jour à 1 fois par semaine | 20 % | < 1 jour |
+| Moyen | 1 semaine à 1 mois | 1 fois par semaine à 1 fois par mois | 10 % | < 1 jour |
+| Faible | 1 à 6 mois | 1 fois par mois à 1 fois tous les 6 mois | 40 % | 1 semaine à 1 mois |
+
+Source : Google Cloud, *Accelerate State of DevOps Report 2024*, repris dans
+<https://octopus.com/blog/2024-devops-performance-clusters> (source secondaire : le rapport original n'a pas pu être
+consulté directement). Dans le rapport 2024, le groupe « moyen » a un taux d'échec plus bas que le groupe « élevé » ;
+la grille est reprise telle quelle.
 
 ## 3. Interprétation
 
@@ -37,7 +54,7 @@ pas retenu comme délai de mise en production.
   étape automatique (build, tests, analyse, déploiement).
 - Un déploiement sur quatre a échoué : sans tests ni pipeline, les erreurs sont découvertes **pendant** la
   démonstration.
-- Le rétablissement est rapide (< 1 h), mais parce que l'application tourne sur le PC du développeur, qui corrige
+- Le rétablissement est rapide (< 1 h, niveau élite sur le papier), mais parce que l'application tourne sur le PC du développeur, qui corrige
   lui-même ; ce n'est pas reproductible par une autre personne ni sur un autre poste.
 - Ces constats confirment les hypothèses de l'Ishikawa (Define) sur l'absence de pipeline et de staging (H7) et sur
   le contexte PFE « démontrer une fois » (H14).
@@ -58,6 +75,6 @@ pas retenu comme délai de mise en production.
 | Indicateur | Source v1 |
 |---|---|
 | Fréquence de déploiement | nombre de déploiements staging réussis (job de déploiement GitHub Actions) / période |
-| Délai de mise en production | temps entre le premier commit d'une PR et son déploiement staging |
+| Délai de mise en production | **médiane** du temps entre le premier commit d'une PR et son déploiement staging |
 | Taux d'échec des changements | déploiements suivis d'un correctif ou d'un retour arrière / déploiements |
 | Temps de rétablissement | temps entre un déploiement en échec (ou pipeline rouge sur `develop`) et le déploiement corrigé suivant |

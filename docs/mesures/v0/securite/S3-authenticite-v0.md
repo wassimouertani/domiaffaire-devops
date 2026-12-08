@@ -65,9 +65,13 @@ Détail des issues API à impact Sécurité : S4507 (fonction de débogage : `pr
 - En mode MQR, les règles « sensibles » (S4507, S5122, S2245…) apparaissent comme issues, et l'API des hotspots
   renvoie 0 : à prendre en compte pour l'indicateur « hotspots revus » (S1).
 
-**Limites :** l'analyse de l'API signale des imports ou types non résolus (« Unresolved imports/types ») : quelques
-problèmes peuvent ne pas être détectés. Le plugin Maven n'a pas été appelé avec une version fixe : pour v1, utiliser
-`sonar-maven-plugin:5.8.0.7211:sonar`.
+**Limites :**
+- L'analyse de l'API signale des imports ou types non résolus (« Unresolved imports/types ») : quelques problèmes
+  peuvent ne pas être détectés.
+- **Version du plugin Maven :** cette analyse a utilisé `sonar-maven-plugin` 5.8.0.7211 (version non fixée dans la
+  commande), alors que l'analyse de référence de l'équipe (Rihab, `sonarqube/`) a utilisé **5.9.0.7382**. Les valeurs
+  S3 tirées de SonarQube (0 CWE-798, 0 hotspot) sont les mêmes dans les deux analyses. Pour v1, toute l'équipe utilise
+  la version de la référence, écrite dans la commande : `org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar`.
 
 ---
 
@@ -76,8 +80,18 @@ problèmes peuvent ne pas être détectés. Le plugin Maven n'a pas été appel�
 **Outil :** Gitleaks **v8.30.1** (image Docker `zricethezav/gitleaks`, digest `sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f` ;
 en v1, utiliser le tag fixe `zricethezav/gitleaks:v8.30.1`).
 
-**Configuration :** `.gitleaks.toml` à la racine du dépôt = toutes les règles par défaut de Gitleaks (`useDefault = true`)
-+ une règle `code-inscription-comptable` qui cherche `"abcd"` dans `AuthServiceImpl.java`.
+**Configuration :** `.gitleaks.toml` à la racine du dépôt =
+- toutes les règles par défaut de Gitleaks (`useDefault = true`) ;
+- une règle **`code-acces-en-dur`** pour **tout le code Java** : une valeur écrite en dur comparée à un code, un mot de
+  passe, un jeton ou une clé reçus (`"…".equals(x.getCode())`, `x.getPassword().equals("…")`, etc.). Elle ne vise ni
+  un fichier ni une valeur précise : à v1, elle trouvera aussi tout nouveau cas, pas seulement celui de v0 ;
+- une liste d'exclusions pour des faux positifs vérifiés à la main : les sorties brutes des outils dans
+  `docs/mesures/` (identifiants d'issues SonarQube pris pour des clés) et les commandes `curl -u "$SONAR_…:"`, qui
+  lisent le jeton dans une variable.
+
+Contrôle de la configuration (08/12/2026) : sur l'historique jusqu'à `v0-baseline`, sur **tout** l'historique du dépôt
+et sur les fichiers actuels (`--no-git`), Gitleaks trouve le même et unique résultat (`AuthServiceImpl.java:46`).
+Sans la liste d'exclusions, l'historique complet donnait 964 alertes, toutes des faux positifs de ce type.
 
 **Commande (dans `domiaffaire-devops`) :**
 ```cmd
@@ -93,14 +107,15 @@ dans le rapport.
 |---|---|---|
 | Commits analysés | 1 | historique jusqu'à `v0-baseline` (~20 Mo) |
 | Secrets trouvés par les règles par défaut | **0** | |
-| Secrets trouvés par la règle `code-inscription-comptable` | **1** | `api/src/main/java/com/domiaffaire/api/services/AuthServiceImpl.java`, ligne 46, commit `84216f3` |
+| Secrets trouvés par la règle `code-acces-en-dur` | **1** | `api/src/main/java/com/domiaffaire/api/services/AuthServiceImpl.java`, ligne 46, commit `84216f3` |
 | **Total secrets écrits en dur (S3)** | **1** | seuil v1 = 0 |
 
 **Interprétation :**
 - À v0, **1 secret** est écrit en dur dans le code : le code d'inscription des comptables. Toute personne qui lit le
   code (le dépôt est public) peut créer un compte comptable. Le seuil du contrat (0) n'est **pas atteint**.
 - Les règles par défaut de Gitleaks et SonarQube (CWE-798) ne le détectent pas : la valeur est courte et sans forme
-  de clé. Sans règle dédiée, ce défaut passerait inaperçu. La règle dédiée sera gardée pour v1 et pour la CI.
+  de clé. Sans règle dédiée, ce défaut passerait inaperçu. La règle dédiée (générale, pas limitée à ce cas) sera
+  gardée pour v1 et pour la CI.
 - Correction prévue en Improve (pas avant la fin des mesures v0).
 
 ## 6. Tests d'authenticité (requêtes HTTP sur l'API v0 lancée)

@@ -13,7 +13,7 @@ Rappel du contrat (`docs/contrat-qualite.md`, S4) :
 
 | Partie | Outil + version | Commande | Rapport |
 |---|---|---|---|
-| Client (Angular) | `npm audit` (npm **10.8.2**, Node 20.19.4), lit `package-lock.json` | `npm audit --json > …\npm-audit-v0.json` (dans `v0\web-client-07-06-2024`) | `npm-audit-v0.json` |
+| Client (Angular) | `npm audit` (npm **10.8.2**, Node 20.19.4), lit `package-lock.json` | `npm audit --json --package-lock-only > …\npm-audit-v0.json` (dans `v0\web-client-07-06-2024`) | `npm-audit-v0.json` |
 | API (Maven) | **Trivy 0.77.0** (image `aquasec/trivy:0.77.0`), base de vulnérabilités `trivy-db:2` téléchargée le 07/12/2026 | voir ci-dessous | `trivy-api-v0.json` |
 | `bypassSecurityTrustHtml` | `grep` | `grep -rn "bypassSecurityTrustHtml" web-client-07-06-2024/src` (dans le worktree v0) | — |
 
@@ -27,6 +27,14 @@ docker run --rm -v trivy-cache:/root/.cache/trivy -v "%USERPROFILE%\.m2:/root/.m
 (HTTP 429) lors d'un premier essai. Le code v0 est monté en lecture seule.
 
 Un seul outil est utilisé pour l'API (Trivy) ; il sera réutilisé en v1, avec la même version.
+
+**Commande npm de référence :** `npm audit --json --package-lock-only` (elle lit seulement `package-lock.json`, sans
+installer les paquets) ; c'est celle de `scripts/analyse-wassim.sh`, à réutiliser en v1. Le premier relevé avait été
+fait avec `npm audit --json` après `npm ci --legacy-peer-deps` : le script a vérifié que les deux commandes donnent
+exactement les mêmes nombres par niveau (« identique »).
+
+**CVSS ≥ 9 et date du correctif :** calculés par `scripts/s4_cvss9.py` à partir des deux rapports ci-dessus
+(résultat : `s4-cvss9-v0.csv`, une ligne par vulnérabilité). Même script en v1.
 
 ---
 
@@ -49,29 +57,36 @@ Le niveau « critique » des outils n'est pas le critère du contrat : on retien
 
 ### 3.1 API (Trivy) : 18 vulnérabilités CVSS ≥ 9, toutes avec une version corrigée
 
-| CVE | Composant (version v0) | CVSS | Version corrigée | Publiée le |
-|---|---|---|---|---|
-| CVE-2025-24813 | tomcat-embed-core 10.1.19 | 10 | 10.1.35 | 2025-03-10 |
-| CVE-2026-41293 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.55 | 2026-05-12 |
-| CVE-2026-43512 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.55 | 2026-05-12 |
-| CVE-2026-65905 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.58 | 2026-08-25 |
-| CVE-2024-50379 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.34 | 2024-12-17 |
-| CVE-2024-56337 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.34 | 2024-12-20 |
-| CVE-2025-31651 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.40 | 2025-04-28 |
-| CVE-2026-47892 | spring-webflux 6.0.18 | 9.8 | 7.0.9 | 2026-08-27 |
-| CVE-2026-47884 | spring-webmvc 6.0.18 | 9.8 | 7.0.9 | 2026-08-27 |
-| CVE-2022-1471 | snakeyaml 1.33 | 9.8 | 2.0 | 2022-12-01 |
-| CVE-2025-55754 | tomcat-embed-core 10.1.19 | 9.7 | 10.1.45 | 2025-10-27 |
-| CVE-2026-43515 | tomcat-embed-core 10.1.19 | 9.1 | 10.1.55 | 2026-05-12 |
-| CVE-2026-55276 | tomcat-embed-core 10.1.19 | 9.1 | 10.1.56 | 2026-06-29 |
-| CVE-2026-65182 | tomcat-embed-core 10.1.19 | 9.1 | 10.1.58 | 2026-08-25 |
-| CVE-2026-68525 | tomcat-embed-core 10.1.19 | 9.1 | 10.1.58 | 2026-08-25 |
-| CVE-2025-66614 | tomcat-embed-core 10.1.19 | 9.1 | 10.1.50 | 2026-02-17 |
-| CVE-2024-38821 | spring-security-web 6.1.8 | 9.1 | 6.1.11 | 2024-10-28 |
-| CVE-2026-22732 | spring-security-web 6.1.8 | 9.1 | 6.5.9 | 2026-03-19 |
+Date du correctif = date de sortie de la **première version corrigée publique**, toutes branches confondues
+(versions données par Trivy dans `FixedVersion`, date de dépôt du `.pom` sur Maven Central).
 
-(La colonne « version corrigée » donne la version de la même branche quand elle existe ; liste complète dans
-`trivy-api-v0.json`.)
+| CVE | Composant (version v0) | CVSS | Première version corrigée publique | Sortie le | Plus d'un mois au 07/12/2026 ? |
+|---|---|---|---|---|---|
+| CVE-2025-24813 | tomcat-embed-core 10.1.19 | 10 | 10.1.35 | 2025-02-04 | oui |
+| CVE-2026-41293 | tomcat-embed-core 10.1.19 | 9.8 | 11.0.22 | 2026-05-01 | oui |
+| CVE-2026-43512 | tomcat-embed-core 10.1.19 | 9.8 | 11.0.22 | 2026-05-01 | oui |
+| CVE-2026-65905 | tomcat-embed-core 10.1.19 | 9.8 | 11.0.25 | 2026-08-12 | oui |
+| CVE-2024-50379 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.34 | 2024-12-05 | oui |
+| CVE-2024-56337 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.34 | 2024-12-05 | oui |
+| CVE-2025-31651 | tomcat-embed-core 10.1.19 | 9.8 | 10.1.40 | 2025-04-01 | oui |
+| CVE-2026-47892 | spring-webflux 6.0.18 | 9.8 | 7.0.9 | 2026-08-20 | oui |
+| CVE-2026-47884 | spring-webmvc 6.0.18 | 9.8 | 7.0.9 | 2026-08-20 | oui |
+| CVE-2022-1471 | snakeyaml 1.33 | 9.8 | 2.0 | 2023-02-26 | oui |
+| CVE-2025-55754 | tomcat-embed-core 10.1.19 | 9.7 | 11.0.11 | 2025-09-01 | oui |
+| CVE-2026-43515 | tomcat-embed-core 10.1.19 | 9.1 | 11.0.22 | 2026-05-01 | oui |
+| CVE-2026-55276 | tomcat-embed-core 10.1.19 | 9.1 | 10.1.56 | 2026-06-17 | oui |
+| CVE-2026-65182 | tomcat-embed-core 10.1.19 | 9.1 | 11.0.25 | 2026-08-12 | oui |
+| CVE-2026-68525 | tomcat-embed-core 10.1.19 | 9.1 | 11.0.25 | 2026-08-12 | oui |
+| CVE-2025-66614 | tomcat-embed-core 10.1.19 | 9.1 | 10.1.50 | 2025-12-02 | oui |
+| CVE-2024-38821 | spring-security-web 6.1.8 | 9.1 | 5.7.13 | 2024-10-21 | oui |
+| CVE-2026-22732 | spring-security-web 6.1.8 | 9.1 | 6.5.9 | 2026-03-16 | oui |
+
+Remarques :
+- Plusieurs correctifs sont sortis **avant** la publication de la CVE (par exemple CVE-2025-24813 : version 10.1.35
+  le 04/02/2025) ; la date de publication de la CVE n'est donc pas utilisée.
+- Certaines versions corrigées indiquées par Trivy, comme Spring 6.0.13 ou 6.1.11, ne sont **pas publiques** (absentes
+  de Maven Central : versions commerciales). Elles ne sont pas retenues.
+- Liste complète : `s4-cvss9-v0.csv` (et `trivy-api-v0.json` pour le détail).
 
 ### 3.2 Client (`npm audit`) : 5 alertes CVSS ≥ 9, toutes avec un correctif disponible
 
@@ -83,9 +98,9 @@ Le niveau « critique » des outils n'est pas le critère du contrat : on retien
 | GHSA-95m3-7q98-8xr5 | CVE-2025-9288 | sha.js | 9.1 | ≤ 2.4.11 | 2.4.12 | 2025-07-01 | oui |
 | GHSA-v36f-rjg3-3v46 | CVE-2026-140004 | websocket-driver | 9.1 | < 0.8.0 | 0.8.0 | 2026-11-16 | **non** (21 jours) |
 
-Sources des dates (relevées le 08/12/2026) : alerte GitHub (`gh api advisories/<GHSA>` : CVE, versions, version
-corrigée) et date de publication de la version corrigée dans le registre npm
-(`https://registry.npmjs.org/<paquet>`, champ `time.<version>`).
+Sources des dates (relevées le 08/12/2026, par `scripts/s4_cvss9.py`) : alerte GitHub
+(`api.github.com/advisories/<GHSA>`, champ `first_patched_version`) et date de publication de cette version dans le
+registre npm (`https://registry.npmjs.org/<paquet>`, champ `time.<version>`).
 
 65 alertes sur 261 n'ont **pas de score CVSS** dans le rapport `npm audit` : elles ne peuvent pas être classées
 avec le critère du contrat.
@@ -95,12 +110,21 @@ avec le critère du contrat.
 | Mesure | API | Client | Total |
 |---|---|---|---|
 | Vulnérabilités CVSS ≥ 9 avec un correctif disponible | 18 | 5 | **23** |
-| … dont le correctif est sorti depuis plus d'un mois (au 07/12/2026) | 18 (voir limite 1) | 4 | **22** |
+| … dont le correctif est sorti depuis plus d'un mois (au 07/12/2026, donc au plus tard le 07/11/2026) | 18 | 4 | **22** |
+
+Ce total est calculé par `scripts/s4_cvss9.py` et vérifié par `scripts/analyse-wassim.sh` (comparaison avec
+`s4-cvss9-v0.csv`).
 
 ## 4. Vulnérabilités sans délai de correction écrit
 
 À v0, le projet n'a **aucun** document qui fixe un délai de correction : **toutes** les vulnérabilités trouvées
-sont sans délai écrit, soit **99 (API) + 155 (client) = 254**. Seuil v1 : 0.
+sont sans délai écrit.
+
+Les deux parties sont comptées de la même façon, **en vulnérabilités (alertes uniques)** :
+- API : 99 vulnérabilités (Trivy) ;
+- client : 261 alertes uniques (`npm audit` ; les 155 du tableau 2 sont des **paquets** touchés, pas des alertes).
+
+Total : **99 + 261 = 360**. Seuil v1 : 0. En v1, compter de la même façon (alertes uniques des deux côtés).
 
 ## 5. `bypassSecurityTrustHtml` (contournement de la protection XSS d'Angular)
 
@@ -133,11 +157,12 @@ confusion et ancienne version non maintenue. À traiter en Improve.
 
 ## 8. Limites
 
-1. **Date du correctif :** Trivy donne la date de publication de la CVE, pas celle de la version corrigée. On l'utilise
-   comme approximation (le correctif sort en général au plus tard à la publication). Toutes les dates API sont
-   antérieures au 27/08/2026, donc à plus d'un mois du 07/12/2026.
-2. `npm audit` ne donne aucune date : pour les 5 alertes CVSS ≥ 9 du client, la date est celle de la publication de
-   la version corrigée dans le registre npm (section 3.2), relevée à la main le 08/12/2026.
+1. **Date du correctif :** ni Trivy ni `npm audit` ne donnent la date de sortie de la version corrigée. Elle est
+   relue en ligne par `scripts/s4_cvss9.py` : date de dépôt du `.pom` sur Maven Central (en-tête `Last-Modified`)
+   pour l'API, date de la version dans le registre npm pour le client. Une version absente de Maven Central n'est
+   pas comptée comme correctif public.
+2. La « première version corrigée » peut être dans une autre branche que celle utilisée (par exemple Tomcat 11.0.x
+   pour un projet en 10.1.x) : elle prouve que le correctif existe, pas qu'il s'installe sans mise à jour majeure.
 3. Les résultats dépendent de la base de vulnérabilités du jour du scan : en v1, noter la date de la base et
    comparer avec prudence.
 4. `npm audit` compte aussi les dépendances de développement (outils de build), qui ne sont pas livrées dans

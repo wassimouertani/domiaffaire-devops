@@ -1,23 +1,23 @@
 [
  {
-  "RuleID": "code-inscription-comptable",
-  "Description": "Code d'inscription comptable écrit en dur (AuthServiceImpl)",
+  "RuleID": "code-acces-en-dur",
+  "Description": "Code d'accès, mot de passe, jeton ou clé écrit en dur et comparé à une valeur reçue (Java)",
   "StartLine": 46,
   "EndLine": 46,
   "StartColumn": 18,
-  "EndColumn": 23,
+  "EndColumn": 54,
   "Match": "REDACTED",
   "Secret": "REDACTED",
   "File": "api/src/main/java/com/domiaffaire/api/services/AuthServiceImpl.java",
   "SymlinkFile": "",
   "Commit": "84216f3bd578c61f1be1ee75bdf07ef0b31e7131",
   "Link": "https://github.com/wassimouertani/domiaffaire-devops/blob/84216f3bd578c61f1be1ee75bdf07ef0b31e7131/api/src/main/java/com/domiaffaire/api/services/AuthServiceImpl.java#L46",
-  "Entropy": 2.251629,
+  "Entropy": 4.206226,
   "Author": "wassimouertani",
   "Email": "wassimouertany@gmail.com",
   "Date": "2026-12-01T19:06:00Z",
   "Message": "chore: import initial de DomiAffaire (api + web-client)",
   "Tags": [],
-  "Fingerprint": "84216f3bd578c61f1be1ee75bdf07ef0b31e7131:api/src/main/java/com/domiaffaire/api/services/AuthServiceImpl.java:code-inscription-comptable:46"
+  "Fingerprint": "84216f3bd578c61f1be1ee75bdf07ef0b31e7131:api/src/main/java/com/domiaffaire/api/services/AuthServiceImpl.java:code-acces-en-dur:46"
  }
 ]
