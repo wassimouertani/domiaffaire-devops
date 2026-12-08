@@ -1,0 +1,11 @@
+rang,motif,constats_agreges,defauts_uniques,score_pondere,part_du_score_pct,cumul_du_score_pct,part_des_defauts_pct
+1,"Typage faible (any, joker générique)",535,535,1330,23.6,23.6,27.2
+2,Dépendances obsolètes et vulnérables,389,355,1243,22.0,45.6,18.0
+3,Conventions et code mort,409,409,1001,17.7,63.4,20.8
+4,Erreurs mal gérées et traces de débogage,227,227,658,11.7,75.0,11.5
+5,Code copié (duplication),378,197,607,10.8,85.8,10.0
+6,CSS invalide,113,113,340,6.0,91.8,5.7
+7,Accessibilité et HTML invalide,103,103,329,5.8,97.6,5.2
+8,Contrôle d'accès incomplet,21,21,102,1.8,99.5,1.1
+9,Classe ou méthode surdimensionnée,8,8,26,0.5,99.9,0.4
+10,Secret écrit en dur,1,1,5,0.1,100.0,0.1

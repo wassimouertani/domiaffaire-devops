@@ -179,5 +179,5 @@ en phase Analyze :
   d'accessibilité critique sur chaque page mesurée.
 - **Un processus de livraison manuel et rare** (DORA).
 
-Les hypothèses de l'Ishikawa de Define sont confrontées à ces valeurs en phase Analyze, où l'Ishikawa final porte sur
-les 2 ou 3 défauts dominants.
+Les hypothèses notées par l'équipe avant la mesure sont confrontées à ces valeurs en phase Analyze, où les diagrammes
+d'Ishikawa portent sur les 2 ou 3 défauts dominants.
