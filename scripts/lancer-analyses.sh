@@ -8,6 +8,12 @@ set -uo pipefail
 
 if [ "$#" -gt 0 ]; then scripts=("$@"); else scripts=(scripts/analyse-*.sh); fi
 
+# Poste vierge : sans SONAR_TOKEN, SonarQube est préparé ici (profil d'équipe, jeton en mémoire, analyses v0).
+if [ -z "${SONAR_TOKEN:-}" ]; then
+  SONAR_TOKEN="$(bash <(tr -d '\r' < scripts/preparer-sonarqube.sh))" || { echo "Préparation de SonarQube en échec"; exit 1; }
+  export SONAR_TOKEN
+fi
+
 resultats=()
 statut=0
 for s in "${scripts[@]}"; do

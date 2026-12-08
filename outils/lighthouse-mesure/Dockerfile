@@ -13,6 +13,9 @@ COPY package.json package-lock.json ./
 ENV PUPPETEER_SKIP_DOWNLOAD=1
 RUN npm ci --no-audit --no-fund
 
+# unzip : @puppeteer/browsers en a besoin pour extraire Chrome.
+RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
+
 # Chrome : la version attendue par puppeteer-core 26.0.0 (fixée par package-lock.json), installée avec ses
 # bibliothèques système par @puppeteer/browsers (même lockfile).
 RUN CHROME_VERSION="$(node -p "require('puppeteer-core/internal/revisions.js').PUPPETEER_REVISIONS.chrome")" \
