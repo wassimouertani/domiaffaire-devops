@@ -1,0 +1,11 @@
+
+Valeur ISO 5055 retenue pour 'domiaffaire-web-v0' (37013 lignes de code)
+Problèmes ouverts avec un CWE ISO 5055 (clés distinctes) : 17 (l'outil affiche 14)
+
+Caractéristique           Retenu  /KLOC  Outil brut  CWE
+Security                      17   0.46          17  CWE-79, CWE-477
+Reliability                    0    0.0           0  
+Performance Efficiency         0    0.0           0  
+Maintainability                0    0.0           0  
+
+Un problème = une occurrence, compté une fois par caractéristique (il peut compter dans deux caractéristiques, clause 6.3).
