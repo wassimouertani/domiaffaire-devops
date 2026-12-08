@@ -93,6 +93,10 @@ if a_une_analyse "$WEB_KEY"; then
   log "  $WEB_KEY déjà analysé"
 else
   log "== Analyse du client ($WEB_KEY, sonar-scanner-cli à empreinte fixe)"
+  # node_modules d'abord : sans les types d'Angular, l'analyseur TypeScript ne voit pas les API dépréciées
+  # (S1874, CWE-477). --legacy-peer-deps : npm ci échoue sans lui à v0 (voir docs/mesures/v0/README.md).
+  ( cd "$TRAVAIL/web-client-07-06-2024" && npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund ) \
+    > "$TRAVAIL/npm-ci.log" 2>&1 || { tail -20 "$TRAVAIL/npm-ci.log" >&2; exit 1; }
   # Pas de -v : lancé depuis le service `analyse`, un chemin monté serait lu sur l'hôte. Le code entre par docker cp.
   cid="$(MSYS_NO_PATHCONV=1 docker create --user root --entrypoint sonar-scanner -w /usr/src "$SCANNER_IMAGE" \
     -Dsonar.host.url="${SONAR_HOST_URL/localhost/host.docker.internal}" -Dsonar.token="$TOKEN" \
