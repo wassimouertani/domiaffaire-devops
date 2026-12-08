@@ -46,5 +46,28 @@ services:
     depends_on:
       - api
 
+  # Refaire toutes les mesures v0 : docker compose run --rm analyse
+  # (un seul script : docker compose run --rm analyse scripts/analyse-wassim.sh)
+  # Pas démarré par « docker compose up » (profil). SonarQube tourne à part, sur le poste (port 9000).
+  analyse:
+    profiles: ["analyse"]
+    build: ./docker/analyse
+    working_dir: /repo
+    volumes:
+      - .:/repo
+      - /var/run/docker.sock:/var/run/docker.sock   # Testcontainers (tests d'Ines)
+      - analyse-m2:/root/.m2
+      - trivy-cache:/root/.cache/trivy
+    environment:
+      SONAR_TOKEN: ${SONAR_TOKEN:-}
+      SONAR_HOST_URL: ${SONAR_HOST_URL:-http://host.docker.internal:9000}
+      JWT_SECRET: ${JWT_SECRET:-}
+      API_URL: ${API_URL:-http://api:8080}
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
 volumes:
   mongo-data:
+  analyse-m2:
+  trivy-cache:
