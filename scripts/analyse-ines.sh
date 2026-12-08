@@ -131,7 +131,8 @@ v = [sorted((m["metric"], m.get("value")) for m in json.load(open(f, encoding="u
 sys.exit(v[0] != v[1])' "$1" "$2"
 }
 verifier "M5 nombre de tests (0)" grep -q "No tests to run" "$SORTIE/tests/surefire-v0.txt"
-verifier "M5 couverture JaCoCo (tests/jacoco-v0/jacoco.csv)"   diff -q --strip-trailing-cr "$SORTIE/tests/jacoco.csv" "$DOCS/tests/jacoco-v0/jacoco.csv"
+# Lignes triées : l'ordre des classes dépend du système de fichiers (Windows ou Linux), pas la couverture.
+verifier "M5 couverture JaCoCo (tests/jacoco-v0/jacoco.csv)"   diff -q <(tr -d '\r' < "$SORTIE/tests/jacoco.csv" | sort) <(tr -d '\r' < "$DOCS/tests/jacoco-v0/jacoco.csv" | sort)
 verifier "S2 (securite-tests/s2/s2-v0.csv)"   diff -q --strip-trailing-cr "$SORTIE/s2/s2-v0.csv" "$DOCS/securite-tests/s2/s2-v0.csv"
 verifier "Témoin (securite-tests/s2/temoin-v0.csv)"   diff -q --strip-trailing-cr "$SORTIE/s2/temoin-v0.csv" "$DOCS/securite-tests/s2/temoin-v0.csv"
 verifier "S1 tests (securite-tests/s1/s1-v0.csv)"   diff -q --strip-trailing-cr "$SORTIE/s1/s1-v0.csv" "$DOCS/securite-tests/s1/s1-v0.csv"
