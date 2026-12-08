@@ -111,6 +111,15 @@ pas à eux seuls des défauts dominants.
   sont comptés, mais traités à part dans le plan d'action.
 - **Deux analyses SonarQube différentes** sont utilisées : l'export complet des issues ne contient pas la règle S104,
   qui est prise dans l'export M1 de l'analyse de référence.
+- **ISO/IEC 5055 n'ajoute pas de défauts au Pareto, mais il confirme ses motifs.** Ses occurrences sont des issues
+  SonarQube déjà comptées (`docs/mesures/v0/iso5055/iso5055-v0.md`) :
+  - Fiabilité API : 46 (CWE-476, valeur nulle possible : `java:S2259` ×36, `java:S3655` ×10), dans le motif
+    « Erreurs mal gérées » ;
+  - Sécurité client : 15 CWE-477 (`typescript:S1874`, API dépréciée), qui vont dans le sens du motif
+    « Dépendances obsolètes », et 2 CWE-79 (`typescript:S6268`, les 2 `bypassSecurityTrustHtml`) ;
+  - Sécurité API : 2 CWE-571 (`java:S2589`, condition toujours vraie).
+
+  Le seuil du contrat (0 nouvelle occurrence en Maintenabilité et en Sécurité) devient l'action 19 du plan.
 
 ---
 
@@ -154,7 +163,9 @@ pas de Quality Gate. C'est le seul lien montré par les mesures.
 **Effet [M] :**
 - API : 94 CVE (Trivy, 12 constats critiques) ;
 - client : 261 alertes (`npm audit`, 13 critiques) ;
-- **22 vulnérabilités CVSS ≥ 9 dont le correctif public est sorti depuis plus d'un mois** (seuil du contrat : 0).
+- **22 vulnérabilités CVSS ≥ 9 dont le correctif public est sorti depuis plus d'un mois** (seuil du contrat : 0) ;
+- 360 vulnérabilités sans délai de correction écrit (compte de S4 : 99 constats Trivy + 261 alertes `npm audit` ; le
+  Pareto, lui, compte 94 CVE uniques côté API).
 
 ```mermaid
 flowchart LR
@@ -182,7 +193,8 @@ flowchart LR
 **Effet [M] :**
 - client : 152 `console.*` ;
 - API : 5 `System.out` et 2 `printStackTrace` ;
-- API : 45 déréférencements possibles de valeur nulle (java:S2259 36, java:S3655 9) ;
+- API : 45 déréférencements possibles de valeur nulle dans l'export complet des issues (java:S2259 36, java:S3655 9),
+  46 au rejeu sur poste vierge (un java:S3655 de plus ; ISO 5055 Fiabilité, CWE-476) ;
 - API : 21 `catch` identiques à fusionner (java:S2147) ;
 - 2 défauts reproduits : la page blanche du blog (erreurs seulement dans la console) et le message
   « An error occurred: true » à l'envoi de la demande de domiciliation.
@@ -190,7 +202,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     MO["<b>Main d'œuvre</b><br/>System.out, printStackTrace et try/catch :<br/>pratiques apprises à l'époque [E]"] --> E
-    ME["<b>Méthode</b><br/>Vérification à la main (Postman, navigateur) [E]<br/>Traduction des exceptions dans chaque contrôleur :<br/>AdminController 44 try / 56 catch [M]"] --> E
+    ME["<b>Méthode</b><br/>Vérification à la main (Postman, navigateur) [E]<br/>Traduction des exceptions dans chaque contrôleur :<br/>AdminController 46 try / 56 catch [M]"] --> E
     MA["<b>Machine</b><br/>Aucun outil d'analyse statique [E] [M]<br/>Logger Slf4j présent dans 4 classes seulement [M]"] --> E
     MT["<b>Matière</b><br/>Composants Angular sans affichage d'erreur :<br/>page blanche du blog [M]"] --> E
     MS["<b>Mesure</b><br/>0 test automatisé [M]"] --> E
@@ -228,13 +240,26 @@ travail ne sont pas un livrable de Define. Voici chacune face aux résultats :
 | H8 | Identifiant codé en dur | **Confirmée** | [M] Gitleaks : 1 (`AuthServiceImpl.java:46`). [E] compromis gardé faute de temps |
 | H9 | Dépendances anciennes et vulnérables | **Confirmée** | [M] S4 : 22 CVSS ≥ 9 corrigeables |
 | H10 | Contrôle d'accès absent ou incomplet | **Confirmée** | [M] S1 0 / 4, S2 0 / 13 |
-| H11 | Gestion d'erreurs recopiée | **Confirmée** | [M] AdminController 44 `try` / 56 `catch` ; S2147 : 21 |
+| H11 | Gestion d'erreurs recopiée | **Confirmée** | [M] AdminController 46 `try` / 56 `catch` ; S2147 : 21 |
 | H12 | Aucune CI : les défauts ne sont pas vus | **Confirmée** | [M] build de production Angular en échec à v0, sans que rien ne le signale |
-| H13 | Aucun seuil de qualité | **Confirmée** | [M] 14 seuils du contrat sur 22 non atteints à v0 |
+| H13 | Aucun seuil de qualité | **Confirmée** | [M] seulement 5 seuils du contrat atteints à v0, la plupart non atteints (chapitre Measure, section 6) |
 | H14 | Contexte PFE : une seule mise en service | **Confirmée en partie** | [E] 4 mises en service (démonstrations), pas 1 |
 | H15 | Pas d'historique Git d'origine | **Confirmée** | [M] 1 seul commit |
 
 Les valeurs DORA v0 sont des estimations tirées de l'entretien : elles sont marquées [E].
+
+### 2.5 La cause racine, technique et organisationnelle
+
+Les trois diagrammes mènent à la même cause racine, vue de deux côtés :
+
+- **Technique [M] :** aucun contrôle automatique. Pas de linter, pas de test, pas de pipeline, pas de scan des
+  dépendances, pas de Quality Gate. Rien ne pouvait signaler les défauts mesurés (H3, H12, H13).
+- **Organisationnelle [E] + [M] :** un seul développeur, sans revue de code ni workflow Git (1 commit, 0 PR), qui
+  travaillait pour une date de soutenance et a arrêté le projet après (H1, H2, H4, H15). Le lien entre ce contexte et
+  chaque défaut reste une hypothèse [H] ; l'absence de revue et de workflow, elle, est mesurée.
+
+Le plan d'action répond aux deux : les contrôles automatiques dans la CI pour la cause technique, le workflow Git
+avec des PR relues pour la cause organisationnelle.
 
 ---
 
@@ -318,11 +343,12 @@ périmètres de la phase Measure et validé par l'équipe.
 | 11 | Contrôle d'accès limité au rôle | S1 0 / 4 ; S2 0 / 13 [M] | Pas de tests de sécurité (H3, H10) | Vérifier le propriétaire de la ressource sur les 13 routes ; fermer les lectures publiques | 4 / 4 ; 13 / 13 | Ines |
 | 12 | Aucun filet de sécurité | M5 : 0 test, 0 % sur `services` [M] | Vérification manuelle seulement (H3) | ≥ 5 tests unitaires sur les points chauds + 2 tests d'intégration ; couverture publiée par la CI | ≥ 5 + 2, 0 en échec ; ≥ 60 % sur `services` | Ines |
 | 13 | Pas de revue de code formelle | [E] aucune revue du code ; [M] 0 PR | Pas de revue (H1, H4) | Workflow `main` / `develop` / `feature/*`, `main` protégée, PR relues et commentées | ≥ 4 PR relues ; 0 push direct sur `main` | Rihab |
-| 14 | Défauts vus trop tard | Build en échec ; aucune analyse automatique [M] | Aucune CI (H12) | Pipeline GitHub Actions en stages : build → tests → analyse → artefact | Pipeline vert à chaque PR | Rihab |
+| 14 | Défauts vus trop tard | Build en échec ; aucune analyse automatique [M] | Aucune CI (H12) | Pipeline GitHub Actions en stages : build → tests → analyse → artefact | Pipeline vert à chaque PR | Ines |
 | 15 | Environnement monté à la main | Mise en service manuelle [E] | Pas de Docker ni de staging (H7) | Dockerfile multi-étapes + `compose.yaml` avec volume ; IaC | `docker compose up` sur un poste vierge ; taille d'image avant / après | Firas |
-| 16 | Livraison rare et manuelle | DORA : ≈ 1 / mois ; délai médian ≈ 2 semaines [E] | Pas de déploiement automatisé (H7, H14) | CD : image taguée, registre, `scripts/deploy.sh` vers le staging | Déploiement à chaque fusion sur `main` | Ines |
+| 16 | Livraison rare et manuelle | DORA : ≈ 1 / mois ; délai médian ≈ 2 semaines [E] | Pas de déploiement automatisé (H7, H14) | CD : image taguée, registre, `scripts/deploy.sh` vers le staging | Déploiement à chaque fusion sur `main` | Wassim |
 | 17 | Défauts de sécurité non détectés | S3, S4 mesurés à la main [M] | Aucune surveillance automatique (2.2) | 2 contrôles dans la CI : Gitleaks + Trivy / `npm audit` | Pipeline rouge si secret ou CVSS ≥ 9 | Wassim |
-| 18 | Retour en arrière possible | Aucun seuil appliqué (H13) [M] | Aucun seuil de qualité (H13) | Quality Gate bloquant avec les seuils du contrat (1 pipeline vert + 1 rouge) | Fusion refusée si un seuil est franchi | Rihab |
+| 18 | Retour en arrière possible | Aucun seuil appliqué (H13) [M] | Aucun seuil de qualité (H13) | Quality Gate bloquant avec les seuils du contrat (1 pipeline vert + 1 rouge) | Fusion refusée si un seuil est franchi | Rihab (seuils SonarQube), Ines (étape bloquante du pipeline) |
+| 19 | Faiblesses ISO/IEC 5055 | Sécurité : API 2, client 17 ; Maintenabilité : API 2 ; Fiabilité API 46 pour information [M] | Aucun contrôle automatique (2.5) | Profil SonarQube des règles ISO, rapport ISO 5055 produit par la CI, condition du Quality Gate sur les nouvelles occurrences | 0 nouvelle occurrence en Maintenabilité et en Sécurité | Ines |
 
 **Laissé en l'état, volontairement :**
 - **Fichiers du thème** (`src/assets/` : `maps.js`, `chart.js`, `animated.css`) : aucun défaut reproduit ni seuil du
