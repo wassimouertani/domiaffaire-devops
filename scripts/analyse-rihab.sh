@@ -165,7 +165,10 @@ if [ -z "${CK_JAR:-}" ]; then
   CK_JAR="$(ls "$HOME"/.m2/ck-$CK_COMMIT/ck-*-jar-with-dependencies.jar | head -1)"
 fi
 echo "  $CK_JAR" | tee -a "$SORTIE/versions.txt"
-java -jar "$(dpath "$CK_JAR")" "$(dpath "$CODE/api/src/main/java")" false 0 false "$(dpath "$OO")/" > "$SORTIE/ck.log" 2>&1
+# 5000 fichiers par lot (et non 0 = « selon la mémoire ») : tout le code est lu en une fois, comme lors de la mesure
+# de docs/mesures/v0/oo. Avec 0, une machine qui a moins de mémoire découpe en lots et CK résout moins de types
+# (cboModified, fanin, rfc, signatures de méthodes changent ; CBO, WMC, DIT, LOC ne changent pas).
+java -jar "$(dpath "$CK_JAR")" "$(dpath "$CODE/api/src/main/java")" false 5000 false "$(dpath "$OO")/" > "$SORTIE/ck.log" 2>&1
 
 # Statistiques de class.csv (moyenne, max, classe du max ; DIT > 7)
 awk -F',' '
@@ -207,7 +210,9 @@ verifier() {
   if "$@" >/dev/null 2>&1; then echo "  identique  $nom"; else echo "  DIFFÉRENT  $nom"; ECARTS=$((ECARTS + 1)); fi
 }
 # Contenu stable d'un export : on garde les champs qui portent la mesure (pas les dates ni les identifiants)
-issues()     { tr -d '\r' < "$1" | grep -o '"component":"[^"]*"\|"message":"[^"]*"\|"total":[0-9]*' | sort; }
+# Séparateur des milliers retiré des messages : il dépend de la langue du serveur (« 1.396 », « 1 396 »).
+issues()     { tr -d '\r' < "$1" | grep -o '"component":"[^"]*"\|"message":"[^"]*"\|"total":[0-9]*' \
+               | sed -E 's/([0-9])(\.|,| |\xc2\xa0|\xe2\x80\xaf)([0-9]{3})/\1\3/g' | sort; }
 mesures()    { tr -d '\r' < "$1" | grep -o '"path":"[^"]*"\|"metric":"[^"]*","value":"[^"]*"' | sort; }
 blocs()      { tr -d '\r' < "$1" | grep -o '"from":[0-9]*,"size":[0-9]*\|"name":"[^"]*"' | sort; }
 regles()     { tr -d '\r' < "$1" | grep -o '<repositoryKey>[^<]*</repositoryKey><key>[^<]*</key>\|<key>[^<]*</key><value>[^<]*</value>' | sort; }

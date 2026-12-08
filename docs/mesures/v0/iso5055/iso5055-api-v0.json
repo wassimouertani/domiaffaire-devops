@@ -9,8 +9,8 @@
   "java": "DomiAffaire",
   "xml": "Sonar way core"
  },
- "total_issues": 472,
- "iso_issues": 41,
+ "total_issues": 473,
+ "iso_issues": 42,
  "characteristics": [
   {
    "characteristic": "Security",
@@ -29,8 +29,8 @@
    "iso_cwes": 74,
    "rules_exist": 10,
    "rules_active": 9,
-   "occurrences": 45,
-   "per_kloc": 8.06,
+   "occurrences": 46,
+   "per_kloc": 8.24,
    "cwes_found": [
     "476"
    ]
@@ -159,13 +159,13 @@
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 246,
-    "message": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
+    "message": "A \"NullPointerException\" could be thrown; \"draftContract\" is nullable here."
    },
    {
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 246,
-    "message": "A \"NullPointerException\" could be thrown; \"draftContract\" is nullable here."
+    "message": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
     "rule": "java:S2259",
@@ -278,6 +278,12 @@
    {
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
+    "line": 366,
+    "message": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
+   },
+   {
+    "rule": "java:S3655",
+    "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 422,
     "message": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
@@ -360,17 +366,23 @@
   ]
  },
  "rule_to_iso_cwe": {
-  "java:S2222": [
-   "459"
-  ],
   "java:S2225": [
    "476"
+  ],
+  "java:S2222": [
+   "459"
   ],
   "java:S5738": [
    "477"
   ],
   "java:S2447": [
    "476"
+  ],
+  "java:S4425": [
+   "704"
+  ],
+  "java:S5301": [
+   "502"
   ],
   "java:S1166": [
    "778"
@@ -384,13 +396,7 @@
   "java:S2637": [
    "476"
   ],
-  "java:S4425": [
-   "704"
-  ],
   "java:S4434": [
-   "502"
-  ],
-  "java:S5301": [
    "502"
   ],
   "java:S3518": [
@@ -405,12 +411,6 @@
   "java:S6301": [
    "321"
   ],
-  "java:S5247": [
-   "79"
-  ],
-  "java:S888": [
-   "835"
-  ],
   "java:S2583": [
    "570",
    "571"
@@ -419,20 +419,26 @@
    "570",
    "571"
   ],
-  "java:S3655": [
-   "476"
+  "java:S5247": [
+   "79"
   ],
   "java:S864": [
    "783"
   ],
+  "java:S888": [
+   "835"
+  ],
   "java:S2142": [
    "391"
   ],
-  "java:S2755": [
-   "611"
+  "java:S3655": [
+   "476"
   ],
   "java:S4544": [
    "502"
+  ],
+  "java:S2755": [
+   "611"
   ],
   "java:S1874": [
    "477"

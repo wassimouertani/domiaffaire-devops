@@ -1,7 +1,7 @@
 {
  "domiaffaire-api-v0": {
-  "total": 47,
-  "distinct_keys": 47,
+  "total": 48,
+  "distinct_keys": 48,
   "facet": [
    {
     "val": "java:S1452",
@@ -28,6 +28,10 @@
     "count": 33
    },
    {
+    "val": "java:S1488",
+    "count": 21
+   },
+   {
     "val": "java:S8688",
     "count": 21
    },
@@ -36,16 +40,12 @@
     "count": 21
    },
    {
-    "val": "java:S1488",
-    "count": 21
-   },
-   {
     "val": "java:S1192",
     "count": 16
    },
    {
     "val": "java:S3655",
-    "count": 9
+    "count": 10
    },
    {
     "val": "java:S2143",
@@ -56,7 +56,11 @@
     "count": 5
    },
    {
-    "val": "java:S1948",
+    "val": "java:S1200",
+    "count": 4
+   },
+   {
+    "val": "java:S9391",
     "count": 4
    },
    {
@@ -64,11 +68,7 @@
     "count": 4
    },
    {
-    "val": "java:S1200",
-    "count": 4
-   },
-   {
-    "val": "java:S9391",
+    "val": "java:S1948",
     "count": 4
    },
    {
@@ -88,11 +88,7 @@
     "count": 2
    },
    {
-    "val": "java:S1481",
-    "count": 2
-   },
-   {
-    "val": "java:S1854",
+    "val": "java:S4507",
     "count": 2
    },
    {
@@ -100,48 +96,12 @@
     "count": 2
    },
    {
-    "val": "java:S4507",
+    "val": "java:S1854",
     "count": 2
    },
    {
-    "val": "java:S1186",
-    "count": 1
-   },
-   {
-    "val": "java:S4144",
-    "count": 1
-   },
-   {
-    "val": "java:S1611",
-    "count": 1
-   },
-   {
-    "val": "java:S8700",
-    "count": 1
-   },
-   {
-    "val": "java:S2094",
-    "count": 1
-   },
-   {
-    "val": "java:S104",
-    "count": 1
-   },
-   {
-    "val": "java:S6126",
-    "count": 1
-   },
-   {
-    "val": "java:S3776",
-    "count": 1
-   },
-   {
-    "val": "java:S1155",
-    "count": 1
-   },
-   {
-    "val": "java:S9357",
-    "count": 1
+    "val": "java:S1481",
+    "count": 2
    },
    {
     "val": "java:S5122",
@@ -152,335 +112,382 @@
     "count": 1
    },
    {
+    "val": "java:S3776",
+    "count": 1
+   },
+   {
+    "val": "java:S2094",
+    "count": 1
+   },
+   {
+    "val": "java:S4144",
+    "count": 1
+   },
+   {
+    "val": "java:S1186",
+    "count": 1
+   },
+   {
+    "val": "java:S9357",
+    "count": 1
+   },
+   {
+    "val": "java:S1611",
+    "count": 1
+   },
+   {
+    "val": "java:S1155",
+    "count": 1
+   },
+   {
     "val": "java:S1604",
+    "count": 1
+   },
+   {
+    "val": "java:S104",
+    "count": 1
+   },
+   {
+    "val": "java:S8700",
+    "count": 1
+   },
+   {
+    "val": "java:S6126",
     "count": 1
    }
   ],
   "issues": [
    {
-    "key": "94d03cc7-f8f2-40f8-9294-8148d23c3e3b",
+    "key": "0aff0dde-0351-42aa-a432-6c5a31f09fb5",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AccountantController.java",
     "line": 139,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "72bef334-c114-4fa5-b7e2-404137b360db",
+    "key": "633004fb-9a74-40d9-a843-9bebf2acf846",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AccountantController.java",
     "line": 140,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "9a8d9001-892b-4ebf-b499-3dfac4d9ef77",
+    "key": "a9f824d0-8bcb-4da9-b373-089782f90b45",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AccountantController.java",
     "line": 141,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "535310ca-6c38-4539-ae2e-6ab57c37e492",
+    "key": "4f78997d-acee-4474-8c82-71519bfab1b8",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AccountantController.java",
     "line": 172,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "4b77f6ff-2e91-4403-a7f7-fd0a52530479",
+    "key": "9d19cfca-3c09-478e-bfea-5e31f53cb113",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AccountantController.java",
     "line": 173,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "238becd3-0663-4a09-816d-7e09e2a7970d",
+    "key": "a5403f2a-5e43-431e-8ff6-666d656003b4",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AccountantController.java",
     "line": 174,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "8286e842-bc11-4cd7-8b3a-a9e66351b3b8",
+    "key": "068e3035-7c23-4ff9-a0a2-e5181b1514cc",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 109,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "5402fb9c-b35f-4d19-96fd-44d9741ae6d5",
+    "key": "dcbee5f3-40c7-45fc-b89d-15bf99d75a96",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 110,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "344f8054-09b9-4a16-ad19-727ad15f8fae",
-    "rule": "java:S2259",
-    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
-    "line": 111,
-    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
-   },
-   {
-    "key": "8f8247e8-9978-485a-8679-ba7cb2cabf26",
+    "key": "d503343e-67ef-4555-9346-e532555b4128",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 111,
     "msg": "A \"NullPointerException\" could be thrown; \"file\" is nullable here."
    },
    {
-    "key": "5d9883dc-09bf-496b-9e4a-510212cbb445",
+    "key": "c6992634-bd3f-434c-8e8f-8361aab73e4c",
+    "rule": "java:S2259",
+    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
+    "line": 111,
+    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
+   },
+   {
+    "key": "9d5ebf3e-e211-4392-b16a-6f51c7515efe",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 131,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "276f02e4-fbe5-4350-b59e-a3defc0f5ecf",
+    "key": "8af6f752-7e0c-4db5-9205-c479132e222d",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 132,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "ae7f8a3a-ef42-4b1b-8e76-bc5c85b57c07",
+    "key": "554ce543-60bd-486c-ab2e-1fdde71af1f4",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 133,
     "msg": "A \"NullPointerException\" could be thrown; \"file\" is nullable here."
    },
    {
-    "key": "ffe271ea-ddf6-4e53-94b8-b3bb9d3d40f8",
+    "key": "96ddf492-cef3-4d4d-9e45-6dea3aebdcae",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 133,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "fca90a7c-a9bb-434f-aefe-ab0850e76de4",
+    "key": "fc615747-c4ec-45e7-9953-812837ad2a04",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 244,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "c247061a-861e-4f33-9990-e71c4d6b64c7",
+    "key": "9adfc7bb-df08-4a96-b33a-3fa0daf5d511",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 245,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "a70385e1-c3ff-4070-bd00-bb1e1af196b2",
-    "rule": "java:S2259",
-    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
-    "line": 246,
-    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
-   },
-   {
-    "key": "ec9ca874-eeef-4291-9bdd-103397feaee4",
+    "key": "23ba023f-e99b-41b0-8969-a286f6f28310",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 246,
     "msg": "A \"NullPointerException\" could be thrown; \"draftContract\" is nullable here."
    },
    {
-    "key": "6d3fb278-da31-4b47-8661-93afb14d32c2",
+    "key": "97eb931d-4d2b-4b41-8b0a-e440e3dd8de0",
+    "rule": "java:S2259",
+    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
+    "line": 246,
+    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
+   },
+   {
+    "key": "6083641f-0d7d-4c12-bfa9-ed233e120b44",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 267,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "ad2dc6a5-5d7b-46cc-a959-f66cdda25948",
+    "key": "8db6160e-2e15-4f1f-a7b2-a22648d03be7",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 268,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "357eaf23-0336-4fbf-8e44-a5f0e9ba845e",
+    "key": "981199ed-cbec-4c5d-832b-84595712ac40",
+    "rule": "java:S2259",
+    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
+    "line": 269,
+    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
+   },
+   {
+    "key": "31fa832f-a8a4-49ef-be1f-7f2861f1a443",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 269,
     "msg": "A \"NullPointerException\" could be thrown; \"patente\" is nullable here."
    },
    {
-    "key": "8dd612f8-ecfb-4291-a1c7-b41e52828484",
-    "rule": "java:S2259",
-    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
-    "line": 269,
-    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
-   },
-   {
-    "key": "627c74dc-8102-40a3-bcb0-bf04208aaca2",
+    "key": "0fcc10bd-1d9f-4fd1-a4d5-6b8078cd6c92",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 287,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "90b67678-805b-4fc5-986a-231e8def0448",
+    "key": "e8de25fe-ff5d-40cf-89bb-d8703633b231",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 288,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "208bd9b1-120b-43ca-a224-33ceb2ec8dc4",
-    "rule": "java:S2259",
-    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
-    "line": 289,
-    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
-   },
-   {
-    "key": "9c675c05-69d0-40f3-bf22-a0aba66795cb",
+    "key": "a05c077e-7ce9-4057-90b4-c63dd4bf28ed",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 289,
     "msg": "A \"NullPointerException\" could be thrown; \"contract\" is nullable here."
    },
    {
-    "key": "49f9a232-e208-4673-9e85-110f2fe8529b",
+    "key": "7c86d7fb-51ce-4be8-bf5e-30de5529f771",
+    "rule": "java:S2259",
+    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
+    "line": 289,
+    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
+   },
+   {
+    "key": "497c4664-9dc6-4418-9c02-df83a4897081",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 307,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "d235fe52-4f5e-4bbe-8112-706d46a9e6b1",
+    "key": "01cc7bde-d530-4659-8fba-d2a5c5965fe4",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 308,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "8f201585-8207-4b02-9483-39dcd64d8b23",
-    "rule": "java:S2259",
-    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
-    "line": 309,
-    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
-   },
-   {
-    "key": "b9c34706-09a2-4210-862d-fdbd673c009b",
+    "key": "fb6e61d8-d664-40a7-86b3-cb03974d0c7f",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 309,
     "msg": "A \"NullPointerException\" could be thrown; \"ed\" is nullable here."
    },
    {
-    "key": "d739603e-10d0-44ca-a4ca-0c696bff269e",
+    "key": "2dfe0ede-857a-4954-aa4a-5f2ddca51602",
+    "rule": "java:S2259",
+    "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
+    "line": 309,
+    "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
+   },
+   {
+    "key": "cd23f580-8188-4e07-8968-d6cba45ddf0b",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 386,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "cc929dc1-6bc2-42e1-b178-19d8197c998e",
+    "key": "cfad36ca-15fb-4528-93b7-8bac72b2928f",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 387,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "edea10c4-b782-44c4-a6b0-a84391945bd8",
+    "key": "72c7fb84-d291-4aab-bf76-a6fe5a87bc80",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 388,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "040a6a8a-8e85-4dbb-97ec-a1b03f9ef4a0",
+    "key": "9484b286-96e4-4aee-8848-c2c43cd40e8e",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 419,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "b8926c08-1f0e-4ff4-8743-4804d0921fda",
+    "key": "94968e42-9295-481f-8abd-dddea2f37c6d",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 420,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "afc92243-8e41-4173-8728-43e757395603",
+    "key": "b28cee0b-577a-492b-b616-17e3ee367543",
     "rule": "java:S2259",
     "file": "src/main/java/com/domiaffaire/api/controllers/AdminController.java",
     "line": 421,
     "msg": "A \"NullPointerException\" could be thrown; \"getContentType()\" can return null."
    },
    {
-    "key": "a33f4aae-3f4a-45cf-9c53-f68413c62e69",
+    "key": "72b49e90-4a4d-4dbb-8d11-77bd4ce080f8",
+    "rule": "java:S3655",
+    "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
+    "line": 366,
+    "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
+   },
+   {
+    "key": "9d04e92e-c5c7-448e-8835-426d927bfbc2",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 422,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "c62bf8ad-c2bf-4cd6-b7c3-cc2f22bf4622",
+    "key": "34d4e6c4-b22b-40c6-ac3c-f9288323896c",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 481,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "359cfd07-9040-4c30-9d62-4193b33a49cf",
+    "key": "2457c16f-3eaf-4833-94d8-76642dfcc2b8",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 574,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "9f7b0f91-1c9a-4053-a4b3-3e5e6d578a85",
+    "key": "9c6247ac-5fe6-40af-869b-d6a09aa2b1d2",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 975,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "b9bdb71d-003f-4358-84db-c1600fd69423",
+    "key": "55d632ce-788e-4f3b-81dd-e015a2253be7",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 1000,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "33831b1c-ae8e-421b-8465-b32581bf3825",
+    "key": "66c253d1-c3a7-4530-9e1b-a034db493885",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 1079,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "991dfe58-ffcd-439c-b679-e09ca60cef63",
+    "key": "25e100a4-f5e5-4d97-bc0b-8003e67ec301",
     "rule": "java:S2589",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 1422,
     "msg": "Remove this expression which always evaluates to \"true\""
    },
    {
-    "key": "cbd69df4-e925-4162-8175-fd7d54444780",
+    "key": "1894fbb3-8772-4742-83a1-c95b78ba3dac",
     "rule": "java:S2589",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 1436,
     "msg": "Remove this expression which always evaluates to \"true\""
    },
    {
-    "key": "d443c7ea-4b4e-4a18-b4b9-536b1a61244d",
+    "key": "e42b90a7-4cdf-4549-b67a-1e8c29c5d013",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 1468,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "a87f7880-75df-4351-8889-6b51cba5b549",
+    "key": "c4a10a2c-fe37-4244-83b4-13b3c5602adb",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 1483,
     "msg": "Call \"Optional#isPresent()\" or \"!Optional#isEmpty()\" before accessing the value."
    },
    {
-    "key": "11bb012c-6d5c-4eac-88ee-67602490f41b",
+    "key": "33cc5d3a-0e99-4b97-9422-faadbc6ebfa9",
     "rule": "java:S3655",
     "file": "src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java",
     "line": 1503,

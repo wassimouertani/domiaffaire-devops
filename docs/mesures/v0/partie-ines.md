@@ -25,7 +25,7 @@ le script compare chaque chiffre avec les fichiers de ce dossier et écrit « id
 | S1 Hotspots et % revus | Mesure du contrat ISO 25010 (Confidentialité), par SonarQube | **0** hotspot ; % **non calculé** | SonarQube 26.10 | idem | Les hotspots sont dépréciés dans SonarQube 26.10 (0 règle de ce type) : ce seuil ne se mesure plus | Ines |
 | ISO 5055 Sécurité | Famille ISO 5055 | API **2** (0,36 par 1 000 lignes) ; client **17** (0,46) | `sonarqube-iso5055` eeeb61f + SonarQube 26.10 | `python iso5055_report.py --project domiaffaire-api-v0 --details --json iso5055-api-v0.json` puis `python scripts/iso5055_compter.py --outil iso5055-api-v0.json --cwes iso5055-cwes.json` (même chose avec `domiaffaire-web-v0`) | Client : 15 fonctions dépassées (CWE-477) + 2 failles XSS (CWE-79). Seuil v1 : 0 nouveau | Ines |
 | ISO 5055 Maintenabilité | Famille ISO 5055 | API **2** ; client **0** | idem | idem | 0 ne veut pas dire propre : SonarQube a peu de règles pour ces CWE (5 et 4 sur 29) | Ines |
-| ISO 5055 Fiabilité et Performance (info) | Famille ISO 5055 | API **45** (8,06) et **0** ; client 0 et 0 | idem | idem | 45 endroits où l'API peut planter sur une valeur `null` (CWE-476). Hors contrat | Ines |
+| ISO 5055 Fiabilité et Performance (info) | Famille ISO 5055 | API **46** (8,24) et **0** ; client 0 et 0 | idem | idem | 46 endroits où l'API peut planter sur une valeur `null` (CWE-476). Hors contrat | Ines |
 
 Les chiffres ISO comptent chaque problème une seule fois. L'outil affiche un peu autre chose (4 et 4 pour l'API) à
 cause de deux erreurs de comptage, expliquées dans `iso5055/iso5055-v0.md`. On n'a pas changé l'outil : la valeur

@@ -95,7 +95,8 @@ services:
       - analyse-m2:/root/.m2
       - trivy-cache:/root/.cache/trivy
     environment:
-      SONAR_TOKEN: ${SONAR_TOKEN:-}
+      SONAR_TOKEN: ${SONAR_TOKEN:-}               # vide : scripts/preparer-sonarqube.sh prépare le serveur
+      SONAR_ADMIN_PASSWORD: ${SONAR_ADMIN_PASSWORD:-}
       SONAR_HOST_URL: ${SONAR_HOST_URL:-http://host.docker.internal:9000}
       JWT_SECRET: ${JWT_SECRET:-}
       API_URL: ${API_URL:-http://api:8080}
