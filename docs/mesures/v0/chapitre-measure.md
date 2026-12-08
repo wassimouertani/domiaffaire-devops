@@ -109,7 +109,7 @@ outils à version fixe.
 
 **Résultats.**
 - S3 : 1 secret écrit en dur (seuil 0, non atteint) ; contrôles d'authenticité 2 / 2 et 3 / 3 (seuils atteints).
-- S4 : au moins 18 vulnérabilités CVSS ≥ 9 avec un correctif publié depuis plus d'un mois, 254 vulnérabilités sans
+- S4 : 22 vulnérabilités CVSS ≥ 9 avec un correctif publié depuis plus d'un mois, 254 vulnérabilités sans
   délai écrit, 2 appels actifs à `bypassSecurityTrustHtml` (seuils non atteints).
 - DORA : ≈ 1 déploiement par mois, délai ≈ 2 semaines, 25 % d'échec, rétablissement < 1 h (estimations).
 - Défaut de la demande de domiciliation confirmé, avec deux causes : règle du CIN différente entre le client et
