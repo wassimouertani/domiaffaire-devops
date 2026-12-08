@@ -103,7 +103,7 @@ connecte comme le client, puis mesure dans le même onglet. Les réglages (deskt
 - M3 : 5 `System.out` et 2 `printStackTrace` dans l'API, 152 appels `console.*` dans le client (142 `console.log`
   et 10 `console.error`), 1 méthode de complexité cognitive > 15 de chaque côté, 0 méthode de complexité
   cyclomatique > 20.
-- M4 : ratio de dette 2,8 % pour l'API et 0,1 % pour le client (note A), 405 `any` dans le client.
+- M4 : ratio de dette 2,9 % pour l'API et 0,2 % pour le client (note A), 405 `any` dans le client.
 - Web : l'accueil a la plus mauvaise performance (28 : la mise en page bouge beaucoup pendant le chargement) ;
   chaque page a au moins une violation d'accessibilité critique, et aucune n'a de `<h1>` ni de `<main>`.
 - Build de production : il échoue, car 3 fichiers CSS de composant dépassent 4 kB (jusqu'à 87,74 kB).
