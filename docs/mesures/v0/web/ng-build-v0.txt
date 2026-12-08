@@ -1,0 +1,66 @@
+- Generating browser application bundles (phase: setup)...
+✔ Browser application bundle generation complete.
+✔ Browser application bundle generation complete.
+
+Warning: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.css exceeded maximum budget. Budget 2.00 kB was not met by 85.74 kB with a total of 87.74 kB.
+
+Warning: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.css exceeded maximum budget. Budget 2.00 kB was not met by 476 bytes with a total of 2.46 kB.
+
+Warning: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/home/home.component.css exceeded maximum budget. Budget 2.00 kB was not met by 47.20 kB with a total of 49.20 kB.
+
+Warning: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/register/register.component.css exceeded maximum budget. Budget 2.00 kB was not met by 333 bytes with a total of 2.33 kB.
+
+Warning: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css exceeded maximum budget. Budget 2.00 kB was not met by 45.15 kB with a total of 47.15 kB.
+
+Warning: C:\Users\Lenovo\Desktop\sana\v0\web-client-07-06-2024\node_modules\ng2-charts\__ivy_ngcc__\fesm2015\ng2-charts.js depends on 'chart.js'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: C:\Users\Lenovo\Desktop\sana\v0\web-client-07-06-2024\node_modules\ng2-charts\__ivy_ngcc__\fesm2015\ng2-charts.js depends on 'lodash'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: C:\Users\Lenovo\Desktop\sana\v0\web-client-07-06-2024\src\app\features\admin\dashboard\deadlines\deadlines.component.ts depends on 'dhtmlx-gantt'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: C:\Users\Lenovo\Desktop\sana\v0\web-client-07-06-2024\src\app\features\company-creation\company-creation.component.ts depends on 'file-saver'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: C:\Users\Lenovo\Desktop\sana\v0\web-client-07-06-2024\src\app\features\register\register.component.ts depends on 'lottie-web'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: ▲ [WARNING] All "@import" rules must come first [invalid-@import]
+
+    C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/home/home.component.css:3809:16:
+      3809 │   width: 100%; }@import url(https://stackpath.bootstrapcdn.com/b...
+           ╵                 ~~~~~~~
+
+  This rule cannot come before an "@import" rule
+
+    C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/home/home.component.css:47:0:
+      47 │ .grid:after {
+         ╵ ^
+
+
+
+Warning: ▲ [WARNING] All "@import" rules must come first [invalid-@import]
+
+    C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css:3809:16:
+      3809 │   width: 100%; }@import url(https://stackpath.bootstrapcdn.com/b...
+           ╵                 ~~~~~~~
+
+  This rule cannot come before an "@import" rule
+
+    C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css:47:0:
+      47 │ .grid:after {
+         ╵ ^
+
+
+
+
+
+Error: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.css exceeded maximum budget. Budget 4.00 kB was not met by 83.74 kB with a total of 87.74 kB.
+
+Error: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/features/home/home.component.css exceeded maximum budget. Budget 4.00 kB was not met by 45.20 kB with a total of 49.20 kB.
+
+Error: C:/Users/Lenovo/Desktop/sana/v0/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css exceeded maximum budget. Budget 4.00 kB was not met by 43.15 kB with a total of 47.15 kB.
+
+
