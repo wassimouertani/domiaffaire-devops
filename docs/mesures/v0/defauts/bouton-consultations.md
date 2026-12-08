@@ -56,4 +56,14 @@ Les 3 autres pages de la liste (`accepted-requests`, `rejected-requests`, `valid
 
 ## 6. Preuves
 
-Captures conservées par l'auteure (hors dépôt) : formulaire et liste du client, inscription du comptable, liste du comptable, console au chargement, puis une capture par bouton testé (Details, Print, Filters, Search, ✖, ✓).
+Dans `captures-consultations/` :
+
+| Capture | Ce qu'elle montre |
+|---|---|
+| `47-comptable-liste-consultations.png` | La liste du comptable avec la demande de test |
+| `49-comptable-details.png` | Details : la fenêtre s'ouvre (fonctionne) |
+| `50-comptable-print.png` | Print : rien ne se passe, console vide |
+| `51-comptable-filters.png` | Filters : le menu ne s'ouvre pas, erreurs `dispatchEvent` |
+| `52-comptable-search.png` | Search : « zzz » saisi, la liste ne change pas |
+
+Les autres captures du test (formulaire du client, inscription du comptable, fenêtres ✓ et ✖) sont conservées par l'auteure.

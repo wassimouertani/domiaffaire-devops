@@ -26,6 +26,7 @@ SonarQube 26.10 n'a plus de profil nommé « Sonar way ». Il propose Sonar way 
 - La règle S1200 n'existe pas pour TypeScript. Le seuil de 750 lignes du contrat porte sur le Java ; pour TypeScript, S104 garde sa valeur par défaut de 1000 (vérifiée avec `api/rules/search?rule_key=typescript:S104&f=params` : `"defaultValue":"1000"`).
 - En TypeScript, S106 a été activée en plus de la liste de l'étape 5.5 (le profil TS d'Ines, `sonarqube-ines/DomiAffaire-ts.xml`, en a 441). Cette règle ne change aucune valeur de M1 ni de M2 ; seul le total d'issues du client (section 4) l'inclut.
 - Les deux profils sont des copies sans parent : leurs règles ne changeront pas avec une mise à jour de SonarQube, donc la v1 sera mesurée avec les mêmes règles.
+- Captures : `captures/06-sonarqube-version-page.png` (version), `captures/12-profil-java-verification.png` et `captures/18-profil-ts-verification.png` (règles et seuils vérifiés par l'API).
 - Les deux profils sont **Default**. Vérifié dans les journaux d'analyse : `Quality profile for java: DomiAffaire` et `Quality profile for ts: DomiAffaire`.
 
 ### Commandes d'analyse
@@ -41,7 +42,7 @@ MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/usr/src" sonarsource/sonar-scanner-
   -Dsonar.projectKey=domiaffaire-web-v0 -Dsonar.sources=src
 ```
 
-Résultat : `ANALYSIS SUCCESSFUL` pour les deux projets. Le jeton d'analyse (`$SONAR_TOKEN`) et le jeton de lecture (`$SONAR_READ`, pour l'API Web) ne sont écrits dans aucun fichier.
+Résultat : `ANALYSIS SUCCESSFUL` pour les deux projets (captures `captures/22-analyse-api-v0.png` et `captures/27-analyse-web-v0.png`). Le jeton d'analyse (`$SONAR_TOKEN`) et le jeton de lecture (`$SONAR_READ`, pour l'API Web) ne sont écrits dans aucun fichier.
 
 ## 2. M1 Modularité
 
@@ -52,7 +53,7 @@ Résultat : `ANALYSIS SUCCESSFUL` pour les deux projets. Le jeton d'analyse (`$S
 | **Valeur v0** | **4 classes** (seuil du contrat : 0) |
 | **Outil** | SonarQube 26.10.0.133078, règle java:S1200 (max = 20) |
 | **Commande** | `curl -s -u "$SONAR_TOKEN:" "http://localhost:9000/api/issues/search?componentKeys=domiaffaire-api-v0&rules=java:S1200&resolved=false&ps=500" -o m1-S1200-api-v0.json` |
-| **Fichier** | `m1-S1200-api-v0.json` |
+| **Fichier** | `m1-S1200-api-v0.json` ; capture `captures/32-m1-S1200-S104.png` |
 
 | Classe | Nombre de classes dont elle dépend |
 |---|---|
@@ -70,11 +71,11 @@ Résultat : `ANALYSIS SUCCESSFUL` pour les deux projets. Le jeton d'analyse (`$S
 | **Valeur v0** | **1 fichier Java** (seuil du contrat : 0) ; 0 fichier TypeScript de plus de 1000 lignes |
 | **Outil** | SonarQube 26.10.0.133078, règles java:S104 (Max = 750) et typescript:S104 (maximum = 1000, par défaut) |
 | **Commandes** | `curl -s -u "$SONAR_TOKEN:" "http://localhost:9000/api/issues/search?componentKeys=domiaffaire-api-v0&rules=java:S104&resolved=false&ps=500" -o m1-S104-api-v0.json` <br> même commande avec `componentKeys=domiaffaire-web-v0&rules=typescript:S104` → `m1-S104-web-v0.json` |
-| **Fichiers** | `m1-S104-api-v0.json`, `m1-S104-web-v0.json` |
+| **Fichiers** | `m1-S104-api-v0.json`, `m1-S104-web-v0.json` ; capture `captures/32-m1-S1200-S104.png` |
 
 Le fichier en cause est `services/DomiAffaireServiceImpl.java` : « This file has 1 396 lines, which is greater than 750 authorized ».
 
-**Mesures de ce fichier** (`api/measures/component_tree?component=domiaffaire-api-v0&qualifiers=FIL&q=DomiAffaireServiceImpl&metricKeys=lines,ncloc,complexity` → `m1-DomiAffaireServiceImpl-api-v0.json`) :
+**Mesures de ce fichier** (`api/measures/component_tree?component=domiaffaire-api-v0&qualifiers=FIL&q=DomiAffaireServiceImpl&metricKeys=lines,ncloc,complexity` → `m1-DomiAffaireServiceImpl-api-v0.json`, capture `captures/34-DomiAffaireServiceImpl-mesures.png`) :
 
 | Mesure | Valeur | Ce qu'elle compte |
 |---|---|---|
@@ -105,7 +106,7 @@ Cette ligne de M1 est mesurée avec CK : voir `docs/mesures/v0/oo/rapport-ck.md`
 | **Valeur v0** | API **8,8 %** de lignes dupliquées ; client **10,0 %** (code global) |
 | **Outil** | SonarQube 26.10.0.133078 (détection des duplications du moteur, pas une règle du profil) |
 | **Commandes** | `curl -s -u "$SONAR_READ:" "http://localhost:9000/api/measures/component?component=domiaffaire-<api\|web>-v0&metricKeys=duplicated_lines_density,duplicated_lines,duplicated_blocks,duplicated_files,lines"` <br> `curl -s -u "$SONAR_READ:" "http://localhost:9000/api/measures/component_tree?component=domiaffaire-<api\|web>-v0&qualifiers=FIL&metricKeys=duplicated_lines,duplicated_lines_density,duplicated_blocks&s=metric&metricSort=duplicated_lines&asc=false&metricSortFilter=withMeasuresOnly&ps=500"` <br> `curl -s -u "$SONAR_READ:" "http://localhost:9000/api/duplications/show?key=domiaffaire-api-v0:src/main/java/com/domiaffaire/api/controllers/<Controleur>.java"` |
-| **Fichiers** | `m2-duplications-{api,web}-v0.json`, `m2-duplications-fichiers-{api,web}-v0.json`, `m2-blocs-{Accountant,Client,Admin,User}Controller-api-v0.json` |
+| **Fichiers** | captures `captures/35-m2-duplications-global.png` et `captures/37-m2-blocs-controleurs.png` ; `m2-duplications-{api,web}-v0.json`, `m2-duplications-fichiers-{api,web}-v0.json`, `m2-blocs-{Accountant,Client,Admin,User}Controller-api-v0.json` |
 
 ### 3.1 Valeurs globales
 

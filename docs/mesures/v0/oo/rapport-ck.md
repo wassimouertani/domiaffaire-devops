@@ -24,7 +24,7 @@ java -jar ~/outils/ck/target/ck-0.7.1-SNAPSHOT-jar-with-dependencies.jar \
 
 Paramètres : `false` = ne pas utiliser les jars du projet pour résoudre les types ; `0` = taille de lot automatique ; `false` = pas de métriques par variable et par champ. Sortie : `Metrics extracted!!!` (les avertissements log4j signalent seulement l'absence de configuration de log).
 
-Fichiers produits : `class.csv` (130 lignes) et `method.csv` (487 lignes). Statistiques calculées avec Python (`csv`, `statistics`) sur `class.csv`.
+Fichiers produits : `class.csv` (130 lignes) et `method.csv` (487 lignes). Captures : `captures/38-ck-build.png` (construction) et `captures/39-ck-execution.png` (exécution). Statistiques calculées avec Python (`csv`, `statistics`) sur `class.csv`.
 
 ## 3. Résultats
 
