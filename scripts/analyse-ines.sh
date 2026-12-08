@@ -72,19 +72,19 @@ git cat-file -e "$REF_OUTILLAGE^{commit}" && git cat-file -e "$REF_TESTS^{commit
 
 echo "== M5 : outillage seul, avant tout test (valeur v0 = 0 test, 0 %)"
 git worktree add -q --detach "$TRAVAIL/outillage" "$REF_OUTILLAGE"
-( cd "$TRAVAIL/outillage/api" && ./mvnw -B test ) > "$SORTIE/tests/surefire-v0.txt" 2>&1
+( cd "$TRAVAIL/outillage/api" && bash ./mvnw -B test ) > "$SORTIE/tests/surefire-v0.txt" 2>&1
 grep -E "No tests to run|Tests run:|JaCoCo|BUILD" "$SORTIE/tests/surefire-v0.txt" || true
 # Sans test, JaCoCo n'écrit pas de rapport : on démarre Java une fois avec l'agent, sans lancer l'application,
 # puis on fait le rapport (méthode expliquée dans docs/mesures/v0/tests/m5-v0.md).
 AGENT="$MAVEN_REPO/org/jacoco/org.jacoco.agent/$JACOCO_VERSION/org.jacoco.agent-$JACOCO_VERSION-runtime.jar"
 ( cd "$TRAVAIL/outillage/api" \
   && java -javaagent:"$AGENT"=destfile=target/jacoco.exec -version 2>/dev/null \
-  && ./mvnw -B jacoco:report ) > "$SORTIE/tests/jacoco-report-v0.txt" 2>&1
+  && bash ./mvnw -B jacoco:report ) > "$SORTIE/tests/jacoco-report-v0.txt" 2>&1
 cp "$TRAVAIL/outillage/api/target/site/jacoco/jacoco."{csv,xml} "$SORTIE/tests/"
 
 echo "== S2 (13 routes), S1 (4 cas) et témoin (2 requêtes) : tests de caractérisation"
 git worktree add -q --detach "$TRAVAIL/tests" "$REF_TESTS"
-( cd "$TRAVAIL/tests/api" && ./mvnw -B test ) > "$SORTIE/tests/mvnw-test-s1-s2.txt" 2>&1
+( cd "$TRAVAIL/tests/api" && bash ./mvnw -B test ) > "$SORTIE/tests/mvnw-test-s1-s2.txt" 2>&1
 grep -E "Tests run:|BUILD" "$SORTIE/tests/mvnw-test-s1-s2.txt" | tail -5
 M="$TRAVAIL/tests/api/target"
 cp "$M/mesures/s2-v0.csv" "$M/mesures/temoin-v0.csv" "$M/surefire-reports/"*S2IntegriteTest.txt \

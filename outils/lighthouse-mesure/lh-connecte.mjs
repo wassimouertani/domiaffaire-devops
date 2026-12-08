@@ -21,7 +21,7 @@ const browser = await puppeteer.launch({
   executablePath: process.env.CHROME_PATH,
   headless: true,
   defaultViewport: null,
-  args: ['--no-first-run', '--no-default-browser-check'],
+  args: ['--no-first-run', '--no-default-browser-check', ...(process.env.LH_CHROME_ARGS || '').split(' ').filter(Boolean)],
 });
 try {
   const page = await browser.newPage();
