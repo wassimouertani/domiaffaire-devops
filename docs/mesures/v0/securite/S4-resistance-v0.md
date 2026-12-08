@@ -75,13 +75,17 @@ Le niveau « critique » des outils n'est pas le critère du contrat : on retien
 
 ### 3.2 Client (`npm audit`) : 5 alertes CVSS ≥ 9, toutes avec un correctif disponible
 
-| Alerte | Paquet | CVSS | Versions touchées |
-|---|---|---|---|
-| GHSA-wf6x-7x77-mvgw | immutable | 9.8 | ≥ 4.0.0-rc.1 < 4.3.8 |
-| GHSA-cpq7-6gpm-g9rc | cipher-base | 9.1 | ≤ 1.0.4 |
-| GHSA-jqcg-44mw-7w3h | proxy-addr | 9.1 | ≥ 1.1.0 < 2.0.8 |
-| GHSA-95m3-7q98-8xr5 | sha.js | 9.1 | ≤ 2.4.11 |
-| GHSA-v36f-rjg3-3v46 | websocket-driver | 9.1 | < 0.8.0 |
+| Alerte | CVE | Paquet | CVSS | Versions touchées | Version corrigée | Correctif sorti le | Plus d'un mois au 07/12/2026 ? |
+|---|---|---|---|---|---|---|---|
+| GHSA-wf6x-7x77-mvgw | CVE-2026-29063 | immutable | 9.8 | ≥ 4.0.0-rc.1 < 4.3.8 | 4.3.8 | 2026-03-03 | oui |
+| GHSA-cpq7-6gpm-g9rc | CVE-2025-9287 | cipher-base | 9.1 | ≤ 1.0.4 | 1.0.5 | 2024-11-17 | oui |
+| GHSA-jqcg-44mw-7w3h | CVE-2026-90711 | proxy-addr | 9.1 | ≥ 1.1.0 < 2.0.8 | 2.0.8 | 2026-09-15 | oui |
+| GHSA-95m3-7q98-8xr5 | CVE-2025-9288 | sha.js | 9.1 | ≤ 2.4.11 | 2.4.12 | 2025-07-01 | oui |
+| GHSA-v36f-rjg3-3v46 | CVE-2026-140004 | websocket-driver | 9.1 | < 0.8.0 | 0.8.0 | 2026-11-16 | **non** (21 jours) |
+
+Sources des dates (relevées le 08/12/2026) : alerte GitHub (`gh api advisories/<GHSA>` : CVE, versions, version
+corrigée) et date de publication de la version corrigée dans le registre npm
+(`https://registry.npmjs.org/<paquet>`, champ `time.<version>`).
 
 65 alertes sur 261 n'ont **pas de score CVSS** dans le rapport `npm audit` : elles ne peuvent pas être classées
 avec le critère du contrat.
@@ -91,7 +95,7 @@ avec le critère du contrat.
 | Mesure | API | Client | Total |
 |---|---|---|---|
 | Vulnérabilités CVSS ≥ 9 avec un correctif disponible | 18 | 5 | **23** |
-| … dont le correctif est sorti depuis plus d'un mois (au 07/12/2026) | 18 (voir limite 1) | *dates à relever sur les pages GHSA* | **≥ 18** |
+| … dont le correctif est sorti depuis plus d'un mois (au 07/12/2026) | 18 (voir limite 1) | 4 | **22** |
 
 ## 4. Vulnérabilités sans délai de correction écrit
 
@@ -117,8 +121,9 @@ confusion et ancienne version non maintenue. À traiter en Improve.
 
 ## 7. Interprétation
 
-- Le seuil S4 n'est **pas atteint** à v0 : au moins **18** vulnérabilités CVSS ≥ 9 de l'API ont un correctif publié
-  depuis plus d'un mois, et 5 alertes CVSS ≥ 9 du client ont un correctif disponible.
+- Le seuil S4 n'est **pas atteint** à v0 : **22** vulnérabilités CVSS ≥ 9 ont un correctif publié depuis plus d'un
+  mois (18 dans l'API, 4 dans le client). La 5e alerte du client (`websocket-driver`) a un correctif de 21 jours
+  seulement : elle ne compte pas encore, mais elle comptera après le 16/12/2026.
 - Côté API, presque toutes viennent de **Tomcat embarqué 10.1.19** et de **Spring 6.0 / Spring Security 6.1**,
   c'est-à-dire de la version de Spring Boot (3.1.10). Mettre à jour Spring Boot dans sa branche corrigerait une
   grande partie d'entre elles d'un coup.
@@ -131,8 +136,8 @@ confusion et ancienne version non maintenue. À traiter en Improve.
 1. **Date du correctif :** Trivy donne la date de publication de la CVE, pas celle de la version corrigée. On l'utilise
    comme approximation (le correctif sort en général au plus tard à la publication). Toutes les dates API sont
    antérieures au 27/08/2026, donc à plus d'un mois du 07/12/2026.
-2. `npm audit` ne donne aucune date : pour les 5 alertes CVSS ≥ 9 du client, la date est à relever sur la page de
-   chaque alerte GHSA.
+2. `npm audit` ne donne aucune date : pour les 5 alertes CVSS ≥ 9 du client, la date est celle de la publication de
+   la version corrigée dans le registre npm (section 3.2), relevée à la main le 08/12/2026.
 3. Les résultats dépendent de la base de vulnérabilités du jour du scan : en v1, noter la date de la base et
    comparer avec prudence.
 4. `npm audit` compte aussi les dépendances de développement (outils de build), qui ne sont pas livrées dans

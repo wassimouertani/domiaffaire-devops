@@ -136,9 +136,26 @@ refuse sans jeton et accepte un jeton valide.
   de v0 est le **secret en dur**, pas l'absence de vérification.
 - Les jetons refusés le sont avec un **403** (pas un 401) : la réponse ne distingue pas « non authentifié » de
   « non autorisé ». Constat à noter, sans seuil dans le contrat.
+- Le refus ne vient pas d'une vérification prévue dans le code, mais d'une **exception non gérée** dans le filtre JWT
+  (`JwtAuthenticationFilter.java`, lignes 40 et 44 : appels à `JwtUtil.extractUserName` et `isTokenValid`), visible dans les journaux de l'API pendant
+  les tests :
 
-**Limites :** mesure faite par requêtes HTTP sur l'application lancée, pas par des tests automatisés dans le build
-(ils viennent en Improve). Le script crée des comptes `@mesure.test` dans la base MongoDB locale de mesure.
+  | Cas | Exception levée par l'API v0 |
+  |---|---|
+  | Jeton signé avec une autre clé | `io.jsonwebtoken.security.SignatureException` (`JwtUtil.java:60`) |
+  | Jeton expiré | `io.jsonwebtoken.ExpiredJwtException` (`JwtUtil.java:60`) |
+  | Jeton sans `exp` | `java.lang.NullPointerException` : `extractExpiration` renvoie `null` (`JwtUtil.java:52`) |
+
+  L'exception remonte jusqu'au conteneur de servlets, qui renvoie une erreur ; le résultat est un refus, mais par
+  accident. Le cas « sans `exp` » est le plus fragile : un `NullPointerException` signale un cas que le code n'a pas
+  prévu. En Improve, le filtre devra attraper ces erreurs et répondre 401.
+
+**Limites :**
+- Le contrat nomme l'outil **JUnit + MockMvc** pour les deux mesures d'authenticité. La mesure v0 a été faite par
+  requêtes HTTP (script Python) sur l'application lancée : la valeur est la même que celle qu'aurait donnée un test
+  (le code HTTP renvoyé par v0), mais l'outil est différent. Les tests JUnit seront écrits en Improve et serviront à
+  la mesure v1 ; ils rejoueront les mêmes 5 cas.
+- Le script crée des comptes `@mesure.test` dans la base MongoDB locale de mesure.
 
 ---
 
