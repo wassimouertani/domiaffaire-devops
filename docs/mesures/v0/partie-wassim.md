@@ -17,17 +17,17 @@ chiffre avec les fichiers de ce dossier et écrit « identique » ou « DIFFÉRE
 
 | Métrique | Type | Valeur v0 | Outil | Commande | Ce que ça veut dire | Responsable |
 |---|---|---|---|---|---|---|
-| S3 Secrets écrits en dur (code + historique) | Mesure du contrat ISO 25010 (Authenticité) | **1** (Gitleaks, règle dédiée) ; règles par défaut : 0 ; SonarQube CWE-798 : 0 (API) et 0 (client) | Gitleaks 8.30.1 + `.gitleaks.toml` ; SonarQube 26.10.0.133078 | `gitleaks detect --source . --log-opts=v0-baseline --config .gitleaks.toml --redact --report-format json` ; `curl -u "$SONAR_TOKEN:" ".../api/issues/search?componentKeys=domiaffaire-api-v0&cwe=798"` | Le code d'inscription des comptables (`"abcd"`) est dans le code source public : n'importe qui peut créer un compte comptable. Seuil v1 : 0 | Wassim |
+| S3 Secrets écrits en dur (code + historique) | Mesure du contrat ISO 25010 (Authenticité) | **1** (Gitleaks, règle `code-acces-en-dur`) ; règles par défaut : 0 ; SonarQube CWE-798 : 0 (API) et 0 (client) | Gitleaks 8.30.1 + `.gitleaks.toml` ; SonarQube 26.10.0.133078 | `gitleaks detect --source . --log-opts=v0-baseline --config .gitleaks.toml --redact --report-format json` ; `curl -u "$SONAR_TOKEN:" ".../api/issues/search?componentKeys=domiaffaire-api-v0&cwe=798"` | Le code d'inscription des comptables (`"abcd"`) est dans le code source public : n'importe qui peut créer un compte comptable. Seuil v1 : 0 | Wassim |
 | S3 Inscription comptable sans code valide refusée | Mesure du contrat ISO 25010 (Authenticité), par requêtes HTTP | **2 / 2 = 100 %** (contrôle : le code `"abcd"` est accepté, HTTP 201) | Python 3.12.3 (bibliothèque standard), API v0 lancée | `python s3_tests_v0.py` (dans `securite-tests/s3/`) | Le contrôle existe, mais il ne protège rien tant que le code est public. Seuil v1 : 100 % | Wassim |
 | S3 Jeton JWT mal signé ou expiré refusé | Mesure du contrat ISO 25010 (Authenticité), par requêtes HTTP | **3 / 3 = 100 %** (autre clé, expiré, sans `exp` : 403) | idem | idem | Refus obtenu, mais par une exception non gérée dans le filtre JWT (voir plus bas). Seuil v1 : 100 % | Wassim |
-| S4 Vulnérabilités CVSS ≥ 9 avec correctif sorti depuis plus d'un mois | Mesure du contrat ISO 25010 (Résistance) | API **18** ; client **4** (la 5e alerte a un correctif de 21 jours) ; total **22** | Trivy 0.77.0 (API) ; npm audit (npm 10.8.2) | `trivy fs --scanners vuln --offline-scan --format json` sur `api/` ; `npm audit --json` dans le client | Presque toutes viennent de Tomcat 10.1.19 et Spring 6.0 / Security 6.1, donc de Spring Boot 3.1.10. Seuil v1 : 0 | Wassim |
-| S4 Vulnérabilités sans délai de correction écrit | Mesure du contrat ISO 25010 (Résistance) | **254** (99 API + 155 client) | idem | idem | Aucun document ne fixe de délai de correction à v0. Seuil v1 : 0 | Wassim |
+| S4 Vulnérabilités CVSS ≥ 9 avec correctif sorti depuis plus d'un mois | Mesure du contrat ISO 25010 (Résistance) | API **18** ; client **4** (la 5e alerte a un correctif de 21 jours) ; total **22** | Trivy 0.77.0 (API) ; npm audit (npm 10.8.2) | `trivy fs --scanners vuln --offline-scan --format json` sur `api/` ; `npm audit --json --package-lock-only` dans le client ; `scripts/s4_cvss9.py` (date du correctif) | Presque toutes viennent de Tomcat 10.1.19 et Spring 6.0 / Security 6.1, donc de Spring Boot 3.1.10. Seuil v1 : 0 | Wassim |
+| S4 Vulnérabilités sans délai de correction écrit | Mesure du contrat ISO 25010 (Résistance) | **360** (99 vulnérabilités API + 261 alertes uniques client ; les 155 sont des paquets) | idem | idem | Aucun document ne fixe de délai de correction à v0. Seuil v1 : 0 | Wassim |
 | S4 Appels actifs à `bypassSecurityTrustHtml` | Mesure du contrat ISO 25010 (Résistance) | **2** actifs (+ 6 en commentaire) | `grep` | `grep -rn "bypassSecurityTrustHtml" web-client-07-06-2024/src` | La protection XSS d'Angular est coupée sur 2 contenus affichés. Seuil v1 : 0 | Wassim |
 | S4 Vulnérabilités par niveau (info) | Information (pas de seuil) | API : 12 critiques, 38 hautes, 36 moyennes, 13 basses ; client : 11, 48, 83, 13 | idem | idem | Base de comparaison pour v1 | Wassim |
-| DORA Fréquence de déploiement | Métrique de processus (DORA) | **≈ 1 par mois** (estimée) | témoignage du développeur du PFE | — | 4 mises en service en ≈ 4 mois, à la main | Wassim |
-| DORA Délai de mise en production | Métrique de processus (DORA) | **≈ 2 semaines en moyenne, jusqu'à ≈ 1 mois** (estimé) | idem | — | Une modification n'arrive en « production » qu'à la démonstration suivante | Wassim |
-| DORA Taux d'échec des changements | Métrique de processus (DORA) | **25 %** (1 / 4, estimé) | idem | — | Les erreurs se découvrent pendant la démonstration | Wassim |
-| DORA Temps de rétablissement | Métrique de processus (DORA) | **< 1 heure** (estimé, 1 incident) | idem | — | Rapide, mais seulement sur le PC du développeur | Wassim |
+| DORA Fréquence de déploiement | Métrique de processus (DORA) | **≈ 1 par mois** (estimée) ; niveau DORA 2024 : faible | témoignage du développeur du PFE | — | 4 mises en service en ≈ 4 mois, à la main | Wassim |
+| DORA Délai de mise en production | Métrique de processus (DORA) | **médiane ≈ 2 semaines** (de quelques jours à ≈ 1 mois, estimé) ; niveau DORA 2024 : moyen | idem | — | Une modification n'arrive en « production » qu'à la démonstration suivante | Wassim |
+| DORA Taux d'échec des changements | Métrique de processus (DORA) | **25 %** (1 / 4, estimé) ; entre élevé (20 %) et faible (40 %) | idem | — | Les erreurs se découvrent pendant la démonstration | Wassim |
+| DORA Temps de rétablissement | Métrique de processus (DORA) | **< 1 heure** (estimé, 1 incident) ; niveau DORA 2024 : élite | idem | — | Rapide, mais seulement sur le PC du développeur | Wassim |
 | Défaut « erreur à l'envoi de la demande de domiciliation » | Défaut reproduit | **confirmé** (2 causes) | navigateur (Chrome, Network) + lecture du code | étapes dans `defauts/defaut-envoi-domiciliation-v0.md` | CIN commençant par 0 accepté par le formulaire mais refusé par l'API (400) ; fichier > 10 Mo sans contrôle, message « An error occurred: true » | Wassim |
 
 ## Texte pour le chapitre Measure
@@ -47,9 +47,9 @@ chaque membre avec des outils à version fixe.
 
 **Résultats.**
 - S3 : 1 secret écrit en dur (seuil 0, non atteint) ; contrôles d'authenticité 2 / 2 et 3 / 3 (seuils atteints).
-- S4 : 22 vulnérabilités CVSS ≥ 9 avec un correctif publié depuis plus d'un mois, 254 vulnérabilités sans
+- S4 : 22 vulnérabilités CVSS ≥ 9 avec un correctif publié depuis plus d'un mois, 360 vulnérabilités sans
   délai écrit, 2 appels actifs à `bypassSecurityTrustHtml` (seuils non atteints).
-- DORA : ≈ 1 déploiement par mois, délai ≈ 2 semaines, 25 % d'échec, rétablissement < 1 h (estimations).
+- DORA : ≈ 1 déploiement par mois, délai médian ≈ 2 semaines, 25 % d'échec, rétablissement < 1 h (estimations ; niveaux DORA 2024 : faible, moyen, entre élevé et faible, élite).
 - Défaut de la demande de domiciliation confirmé, avec deux causes.
 
 **Limites.**

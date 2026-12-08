@@ -23,6 +23,7 @@ set -euo pipefail
 REF=v0-baseline
 GITLEAKS_VERSION=8.30.1
 TRIVY_VERSION=0.77.0
+DATE_MESURE=2026-12-07   # date de la mesure v0 (base Trivy du 07/12/2026)
 PROJETS="domiaffaire-api-v0 domiaffaire-web-v0"
 DOCS="$PWD/docs/mesures/v0"
 
@@ -53,7 +54,7 @@ git cat-file -e "$REF^{commit}" || { echo "Tag $REF absent : git fetch --tags"; 
 echo "== Code de $REF (git archive, sans toucher au dépôt)"
 git archive "$REF" | tar -x -C "$TRAVAIL/v0"
 
-echo "== S3 : Gitleaks (règles par défaut + règle code-inscription-comptable), historique jusqu'à $REF"
+echo "== S3 : Gitleaks (règles par défaut + règle code-acces-en-dur), historique jusqu'à $REF"
 gitleaks detect --no-banner --source . --log-opts="$REF" --config .gitleaks.toml --redact \
   --report-format json --report-path "$SORTIE/securite/gitleaks-v0.json" || true   # code 1 = secret trouvé
 
@@ -91,6 +92,12 @@ echo "== S4 : Trivy (API, dépendances Maven)"
 ( cd "$TRAVAIL/v0/api" && bash ./mvnw -B -q -DskipTests compile ) > "$SORTIE/securite/mvnw-compile.txt" 2>&1
 trivy fs --quiet --scanners vuln --offline-scan --format json \
   --output "$SORTIE/securite/trivy-api-v0.json" "$TRAVAIL/v0/api"
+
+echo "== S4 : CVSS >= 9 dont le correctif existe depuis plus d'un mois (au $DATE_MESURE)"
+# Recalculé sur les rapports officiels de docs/ (même base de vulnérabilités que la mesure) : seules les dates
+# des correctifs sont relues en ligne (Maven Central, api.github.com, registre npm).
+"$PY" scripts/s4_cvss9.py --trivy "$DOCS/securite/trivy-api-v0.json" --npm "$DOCS/securite/npm-audit-v0.json" \
+  --date "$DATE_MESURE" --csv "$SORTIE/securite/s4-cvss9-v0.csv"
 
 echo "== S4 : appels à bypassSecurityTrustHtml (client)"
 ( cd "$TRAVAIL/v0/web-client-07-06-2024" && grep -rn "bypassSecurityTrustHtml" src || true ) \
@@ -140,6 +147,8 @@ verifier "S4 npm audit, nombre par niveau (securite/npm-audit-v0.json)" \
   meme_json npm "$SORTIE/securite/npm-audit-v0.json" "$DOCS/securite/npm-audit-v0.json"
 verifier "S4 Trivy, nombre par niveau (securite/trivy-api-v0.json)" \
   meme_json trivy "$SORTIE/securite/trivy-api-v0.json" "$DOCS/securite/trivy-api-v0.json"
+verifier "S4 CVSS >= 9 avec correctif depuis plus d'un mois : 22 (securite/s4-cvss9-v0.csv)" \
+  diff -q --strip-trailing-cr "$SORTIE/securite/s4-cvss9-v0.csv" "$DOCS/securite/s4-cvss9-v0.csv"
 verifier "S4 bypassSecurityTrustHtml (2 actifs, 6 en commentaire)" test "$actifs-$commentes" = "2-6"
 echo "  (sautés : CWE-798 $CWE_OK, tests HTTP S3 $S3_OK)"
 echo "  Note : npm audit et Trivy dépendent de la base de vulnérabilités du jour ; un écart sur ces deux lignes"

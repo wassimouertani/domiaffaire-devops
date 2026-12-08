@@ -13,8 +13,9 @@ défauts reproduits. Les mêmes mesures seront refaites sur `v1-final` (dossier 
 | Élément | Valeur |
 |---|---|
 | Code | `v0-baseline`, dans un dossier à part (`git worktree`, `git archive`) ou pris au tag par Docker ; jamais modifié |
-| SonarQube | Community Build **26.10.0.133078** (Docker `sonarqube:community`, PostgreSQL 17), mode MQR |
+| SonarQube | Community Build **26.10.0.133078** (image `sonarqube:26.10.0.133078-community`, PostgreSQL 17), mode MQR ; service `sonarqube` du `compose.yaml` : `docker compose --profile sonarqube up -d` |
 | Profil SonarQube | `DomiAffaire` = *Sonar way comprehensive* (remplace « Sonar way » dans 26.10) + S1200 (max 20), S104 (max 750 Java ; 1000 TS, valeur par défaut), S1541 (seuil 20) ; exports XML dans `securite/sonarqube-profil/`, `sonarqube/` et `sonarqube-ines/` |
+| Analyse Maven (API) | `org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar` (version de l'export de référence ; à écrire dans la commande, en v0 comme en v1) |
 | Base de données | `mongo:6.0` |
 | Environnement de l'application | `compose.yaml` à la racine : `docker compose up --build` (API :8080, client :4200) |
 | Refaire toutes les mesures | `docker compose run --rm analyse` (lance chaque `scripts/analyse-*.sh`, outils à version fixe) ; chaque script compare ses chiffres avec ce dossier et écrit « identique » ou « DIFFÉRENT » |
@@ -46,7 +47,7 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 | S3 | Inscriptions comptables sans code valide refusées | 2 / 2 = 100 % | 100 % | oui |
 | S3 | Jetons JWT mal signés ou expirés refusés | 3 / 3 = 100 % | 100 % | oui |
 | S4 | Vulnérabilités CVSS ≥ 9 avec correctif depuis plus d'un mois | **22** (API 18 ; client 4) | 0 | non |
-| S4 | Vulnérabilités sans délai de correction écrit | 254 | 0 | non |
+| S4 | Vulnérabilités sans délai de correction écrit | 360 (99 API + 261 client, en alertes uniques) | 0 | non |
 | S4 | Appels actifs à `bypassSecurityTrustHtml` | 2 | 0 | non |
 
 ## 3. Tableau détaillé
@@ -66,11 +67,11 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 | S1 Vulnérabilités et note de sécurité | Mesure du contrat ISO 25010 (Confidentialité), par SonarQube | API **4**, note **D** ; client **6**, note **E** | SonarQube 26.10.0.133078 | `api/measures/component?component=domiaffaire-api-v0&metricKeys=vulnerabilities,security_rating,…` (même chose avec `domiaffaire-web-v0`) | La pire : 2 BLOCKER côté client (`bypassSecurityTrustHtml`) | Ines |
 | S1 Hotspots et % revus | Mesure du contrat ISO 25010 (Confidentialité), par SonarQube | **0** hotspot ; % **non calculé** | SonarQube 26.10 | idem | Les hotspots sont dépréciés dans SonarQube 26.10 : ce seuil ne se mesure plus | Ines |
 | S2 Routes qui refusent de modifier les données d'un autre | Mesure du contrat ISO 25010 (Intégrité), par tests | **0 / 13** | JUnit 5 + Spring Boot Test + Testcontainers 1.18.3 | `cd api && ./mvnw -B test` sur `test/mesure-v0-ines` (classe `S2IntegriteTest` ; témoin `TemoinSecuriteTest`) | Un client peut supprimer le compte d'un autre client. Seul le rôle est vérifié | Ines |
-| S3 Secrets écrits en dur (code + historique) | Mesure du contrat ISO 25010 (Authenticité) | **1** (Gitleaks, règle dédiée) ; règles par défaut : 0 ; SonarQube CWE-798 : 0 (API) et 0 (client) | Gitleaks 8.30.1 + `.gitleaks.toml` ; SonarQube 26.10.0.133078 | `gitleaks detect --source . --log-opts=v0-baseline --config .gitleaks.toml --redact --report-format json` ; `api/issues/search?componentKeys=domiaffaire-api-v0&cwe=798` | Le code d'inscription des comptables est dans le code source public : n'importe qui peut créer un compte comptable. Seuil v1 : 0 | Wassim |
+| S3 Secrets écrits en dur (code + historique) | Mesure du contrat ISO 25010 (Authenticité) | **1** (Gitleaks, règle `code-acces-en-dur`) ; règles par défaut : 0 ; SonarQube CWE-798 : 0 (API) et 0 (client) | Gitleaks 8.30.1 + `.gitleaks.toml` ; SonarQube 26.10.0.133078 | `gitleaks detect --source . --log-opts=v0-baseline --config .gitleaks.toml --redact --report-format json` ; `api/issues/search?componentKeys=domiaffaire-api-v0&cwe=798` | Le code d'inscription des comptables est dans le code source public : n'importe qui peut créer un compte comptable. Seuil v1 : 0 | Wassim |
 | S3 Inscription comptable sans code valide refusée | Mesure du contrat ISO 25010 (Authenticité), par requêtes HTTP | **2 / 2 = 100 %** (contrôle : le code écrit en dur est accepté, HTTP 201) | Python 3.12.3 (bibliothèque standard), API v0 lancée | `python s3_tests_v0.py` (dans `securite-tests/s3/`) | Le contrôle existe, mais il ne protège rien tant que le code est public. Seuil v1 : 100 % | Wassim |
 | S3 Jeton JWT mal signé ou expiré refusé | Mesure du contrat ISO 25010 (Authenticité), par requêtes HTTP | **3 / 3 = 100 %** (autre clé, expiré, sans `exp` : 403) | idem | idem | Refus obtenu, mais par une exception non gérée dans le filtre JWT. Seuil v1 : 100 % | Wassim |
-| S4 Vulnérabilités CVSS ≥ 9 avec correctif sorti depuis plus d'un mois | Mesure du contrat ISO 25010 (Résistance) | API **18** ; client **4** (la 5e alerte a un correctif de 21 jours) ; total **22** | Trivy 0.77.0 (API) ; npm audit (npm 10.8.2) | `trivy fs --scanners vuln --offline-scan --format json` sur `api/` ; `npm audit --json` dans le client | Presque toutes viennent de Tomcat 10.1.19 et Spring 6.0 / Security 6.1, donc de Spring Boot 3.1.10. Seuil v1 : 0 | Wassim |
-| S4 Vulnérabilités sans délai de correction écrit | Mesure du contrat ISO 25010 (Résistance) | **254** (99 API + 155 client) | idem | idem | Aucun document ne fixe de délai de correction à v0. Seuil v1 : 0 | Wassim |
+| S4 Vulnérabilités CVSS ≥ 9 avec correctif sorti depuis plus d'un mois | Mesure du contrat ISO 25010 (Résistance) | API **18** ; client **4** (la 5e alerte a un correctif de 21 jours) ; total **22** | Trivy 0.77.0 (API) ; npm audit (npm 10.8.2) | `trivy fs --scanners vuln --offline-scan --format json` sur `api/` ; `npm audit --json --package-lock-only` dans le client ; `scripts/s4_cvss9.py` (date du correctif) | Presque toutes viennent de Tomcat 10.1.19 et Spring 6.0 / Security 6.1, donc de Spring Boot 3.1.10. Seuil v1 : 0 | Wassim |
+| S4 Vulnérabilités sans délai de correction écrit | Mesure du contrat ISO 25010 (Résistance) | **360** (99 vulnérabilités API + 261 alertes uniques client ; les 155 sont des paquets) | idem | idem | Aucun document ne fixe de délai de correction à v0. Seuil v1 : 0 | Wassim |
 | S4 Appels actifs à `bypassSecurityTrustHtml` | Mesure du contrat ISO 25010 (Résistance) | **2** actifs (+ 6 en commentaire) | `grep` | `grep -rn "bypassSecurityTrustHtml" web-client-07-06-2024/src` | La protection XSS d'Angular est coupée sur 2 contenus affichés. Seuil v1 : 0 | Wassim |
 | S4 Vulnérabilités par niveau (info) | Information (pas de seuil) | API : 12 critiques, 38 hautes, 36 moyennes, 13 basses ; client : 11, 48, 83, 13 | idem | idem | Base de comparaison pour v1 | Wassim |
 | ISO 5055 Sécurité | Famille ISO 5055 | API **2** (0,36 par 1 000 lignes) ; client **17** (0,46) | `sonarqube-iso5055` eeeb61f + SonarQube 26.10 | `python iso5055_report.py --project domiaffaire-api-v0 --details --json iso5055-api-v0.json` puis `python scripts/iso5055_compter.py --outil iso5055-api-v0.json --cwes iso5055-cwes.json` (même chose avec `domiaffaire-web-v0`) | Client : 15 fonctions dépassées (CWE-477) + 2 failles XSS (CWE-79). Seuil v1 : 0 nouveau | Ines |
@@ -80,10 +81,10 @@ Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes
 | OO Complexité moyenne / max (WMC) | Famille orientée objet | moyenne 6,50 ; max 206 | CK | même commande CK | Max dans `DomiAffaireServiceImpl`, puis `AdminController` (157) | Rihab |
 | OO Taille moyenne / max (LOC) | Famille orientée objet | moyenne 29,81 ; max 1 179 | CK | même commande CK | Même classe en tête que pour S104 | Rihab |
 | Web (Lighthouse, axe) | Famille web | *à venir* | Lighthouse, axe | *à venir* | | Firas |
-| DORA Fréquence de déploiement | Métrique de processus (DORA) | **≈ 1 par mois** (estimée) | témoignage du développeur du PFE | — | 4 mises en service en ≈ 4 mois, à la main | Wassim |
-| DORA Délai de mise en production | Métrique de processus (DORA) | **≈ 2 semaines en moyenne, jusqu'à ≈ 1 mois** (estimé) | idem | — | Une modification n'arrive en « production » qu'à la démonstration suivante | Wassim |
-| DORA Taux d'échec des changements | Métrique de processus (DORA) | **25 %** (1 / 4, estimé) | idem | — | Les erreurs se découvrent pendant la démonstration | Wassim |
-| DORA Temps de rétablissement | Métrique de processus (DORA) | **< 1 heure** (estimé, 1 incident) | idem | — | Rapide, mais seulement sur le PC du développeur | Wassim |
+| DORA Fréquence de déploiement | Métrique de processus (DORA) | **≈ 1 par mois** (estimée) ; niveau DORA 2024 : faible | témoignage du développeur du PFE | — | 4 mises en service en ≈ 4 mois, à la main | Wassim |
+| DORA Délai de mise en production | Métrique de processus (DORA) | **médiane ≈ 2 semaines** (de quelques jours à ≈ 1 mois, estimé) ; niveau DORA 2024 : moyen | idem | — | Une modification n'arrive en « production » qu'à la démonstration suivante | Wassim |
+| DORA Taux d'échec des changements | Métrique de processus (DORA) | **25 %** (1 / 4, estimé) ; entre élevé (20 %) et faible (40 %) | idem | — | Les erreurs se découvrent pendant la démonstration | Wassim |
+| DORA Temps de rétablissement | Métrique de processus (DORA) | **< 1 heure** (estimé, 1 incident) ; niveau DORA 2024 : élite | idem | — | Rapide, mais seulement sur le PC du développeur | Wassim |
 
 ## 4. Défauts reproduits sur v0
 
