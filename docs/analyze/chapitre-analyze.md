@@ -1,4 +1,4 @@
-# Chapitre Analyze — remonter aux causes
+# Chapitre Analyze : remonter aux causes
 
 Travail d'équipe (note de groupe) : Ines Cherif, Firas Chabouh, Rihab Gharbi, Wassim Ouertani.
 
@@ -94,6 +94,14 @@ part du nombre de défauts, pour comparer.
   - la page blanche du blog : l'erreur n'est écrite que dans la console ;
   - le message « An error occurred: true » à l'envoi de la demande de domiciliation.
 
+**Le 20 / 80 au niveau des règles.** Avec 10 motifs, 5 motifs portent 80 % du score : c'est un 50 / 80, pas un
+20 / 80. La règle des 20 / 80 se vérifie au niveau plus fin des règles (`pareto-v0-regles.csv`, trié par score
+pondéré) :
+- **13 règles sur 86 (15 %) portent 81,9 % du score** ;
+- les 6 premières (7 % des règles) en portent déjà 63,3 % : `npm audit`, `no-explicit-any`, blocs dupliqués,
+  `java:S1452` (`ResponseEntity<?>`), `no-console`, Trivy. Elles appartiennent toutes aux 3 défauts dominants ou à la
+  duplication.
+
 **Contrôle de sensibilité.** En comptant les défauts uniques sans gravité, les mêmes motifs restent dans les 5
 premiers (typage, conventions, dépendances, erreurs, duplication), seul l'ordre change. Les poids ne décident donc
 pas à eux seuls des défauts dominants.
@@ -106,11 +114,31 @@ pas à eux seuls des défauts dominants.
 - **La classe surdimensionnée a peu de règles qui la signalent** (8 défauts). Elle apparaît surtout dans les points
   chauds (section 3) et dans les métriques CK.
 - **La duplication est une borne haute.** Son nombre réel de duplications distinctes peut être plus bas, donc son
-  rang aussi. Il ne peut pas être plus haut.
+  rang aussi. Il ne peut pas être plus haut. Le motif compte 197 défauts : au plus 181 duplications (blocs / 2) et
+  16 chaînes de caractères répétées (`java:S1192`).
 - **Environ 15 % des constats** viennent de fichiers de `src/assets/` (thème et scripts de la page d'accueil). Ils
   sont comptés, mais traités à part dans le plan d'action.
 - **Deux analyses SonarQube différentes** sont utilisées : l'export complet des issues ne contient pas la règle S104,
   qui est prise dans l'export M1 de l'analyse de référence.
+- **ISO/IEC 5055 n'est pas une source de plus dans le Pareto.** Ses occurrences sont des issues SonarQube
+  (`docs/mesures/v0/iso5055/iso5055-v0.md`), rangées dans les motifs comme les autres issues :
+  - Fiabilité API : 46 (CWE-476, valeur nulle possible : `java:S2259` ×36, `java:S3655` ×10), motif « Erreurs mal
+    gérées ». Le Pareto en compte 45 (36 + 9) : l'export complet des issues est antérieur au rejeu sur poste vierge,
+    qui a trouvé un `java:S3655` de plus ;
+  - Sécurité client : 2 CWE-79 (`typescript:S6268`, les 2 `bypassSecurityTrustHtml`), motif « Contrôle d'accès
+    incomplet », et 15 CWE-477 (`typescript:S1874`, API dépréciée), motif « Conventions et code mort » ;
+  - Sécurité et Maintenabilité API : les 2 mêmes issues CWE-571 (`java:S2589`, condition toujours vraie), motif
+    « Conventions et code mort ».
+
+  **Écart vérifié sur CWE-477 :** l'export complet des issues du client (`securite/sonarqube/web-issues-toutes.json`)
+  ne contient que 4 `typescript:S1874`, contre 15 dans l'analyse ISO 5055. Les deux exports ne viennent pas de la
+  même analyse : 386 issues ouvertes dans l'export du Pareto, 413 dans l'analyse ISO 5055. La règle S1874 a besoin
+  des types d'Angular, donc de `node_modules` installé avant l'analyse (correctif de `preparer-sonarqube.sh`) :
+  l'analyse de l'export a très probablement été faite sans eux. Les 11 issues manquantes (gravité 2) ajouteraient 22 points au motif
+  « Conventions et code mort » (1 001 → 1 023) : aucun rang ne change. Le Pareto v1 sera calculé sur une analyse
+  faite avec `node_modules`, comme l'analyse ISO 5055.
+
+  Le seuil du contrat (0 nouvelle occurrence en Maintenabilité et en Sécurité) devient l'action 19 du plan.
 
 ---
 
@@ -120,7 +148,7 @@ Méthode des 6M vue en cours. Dans les diagrammes, chaque cause porte sa nature 
 diagramme, un tableau dit si le **lien** entre la cause et le défaut est montré par une mesure ou reste une
 hypothèse [H].
 
-### 2.1 Défaut 1 — Typage faible
+### 2.1 Défaut 1 : typage faible
 
 **Effet [M] :**
 - client : 405 `any` (ESLint) ;
@@ -130,7 +158,7 @@ hypothèse [H].
 ```mermaid
 flowchart LR
     MO["<b>Main d'œuvre</b><br/>Spring Boot et Angular appris quelques jours<br/>avant le développement [E]"] --> E
-    ME["<b>Méthode</b><br/>Copier-coller pour aller vite sur des fonctions proches [E]"] --> E
+    ME["<b>Méthode</b><br/>Copier-coller pour aller vite sur des fonctions proches [E]<br/>Développeur seul, une seule branche,<br/>aucune revue de code : 1 commit, 0 PR [E] [M]"] --> E
     MA["<b>Machine</b><br/>tsconfig strict, mais any explicite permis [M]<br/>Aucun linter dans le projet [M]"] --> E
     MT["<b>Matière</b><br/>ResponseEntity&lt;?&gt; dans tous les contrôleurs [M]"] --> E
     MS["<b>Mesure</b><br/>Aucune règle sur any ni sur les types joker avant ce projet [M]"] --> E
@@ -143,23 +171,26 @@ flowchart LR
 | Aucun linter, `any` explicite permis par le `tsconfig` | [M] | **Montré** : aucun outil ne pouvait signaler les 405 `any` |
 | Aucune règle de typage avant ce projet | [M] | **Montré** : rien n'interdisait ces types |
 | Le même `ResponseEntity<?>` dans les 4 contrôleurs | [M] | [H] : la répétition fait penser à un modèle recopié, mais la copie elle-même n'est pas prouvée |
+| Développeur seul, sans revue de code (1 commit, 0 PR) | [E] [M] | [H] : un relecteur aurait pu refuser les `any`, ce n'est pas prouvé |
 | Frameworks appris juste avant le développement | [E] | [H] |
 | Priorité aux fonctionnalités | [E] | [H] |
 
 **Cause racine retenue :** **aucune règle de typage appliquée automatiquement** : pas de linter, pas de pipeline,
 pas de Quality Gate. C'est le seul lien montré par les mesures.
 
-### 2.2 Défaut 2 — Dépendances obsolètes et vulnérables
+### 2.2 Défaut 2 : dépendances obsolètes et vulnérables
 
 **Effet [M] :**
 - API : 94 CVE (Trivy, 12 constats critiques) ;
 - client : 261 alertes (`npm audit`, 13 critiques) ;
-- **22 vulnérabilités CVSS ≥ 9 dont le correctif public est sorti depuis plus d'un mois** (seuil du contrat : 0).
+- **22 vulnérabilités CVSS ≥ 9 dont le correctif public est sorti depuis plus d'un mois** (seuil du contrat : 0) ;
+- 360 vulnérabilités sans délai de correction écrit (compte de S4 : 99 constats Trivy + 261 alertes `npm audit` ; le
+  Pareto, lui, compte 94 CVE uniques côté API).
 
 ```mermaid
 flowchart LR
     MO["<b>Main d'œuvre</b><br/>Aucune mise à jour depuis la livraison :<br/>Spring Boot 3.1.10, Angular 15.2 [M]"] --> E
-    ME["<b>Méthode</b><br/>Aucun délai de correction écrit :<br/>360 vulnérabilités sans délai [M]"] --> E
+    ME["<b>Méthode</b><br/>Aucun délai de correction écrit :<br/>360 vulnérabilités sans délai [M]<br/>Développeur seul, aucune revue : personne d'autre<br/>ne suivait les versions [E] [M]"] --> E
     MA["<b>Machine</b><br/>Aucun scan automatique des dépendances [M]"] --> E
     MT["<b>Matière</b><br/>Spring Boot 3.1.10 apporte Tomcat 10.1.19 et Spring 6.0 [M]<br/>Deux versions de jjwt (0.9.1 et 0.11.5) [M]<br/>Client : 11 paquets critiques, tous indirects [M]"] --> E
     MS["<b>Mesure</b><br/>Aucune mesure de sécurité des dépendances avant ce projet [M]"] --> E
@@ -173,16 +204,18 @@ flowchart LR
 | Correctifs publiés après la livraison | [M] | **Montré** : dates de sortie des correctifs (`s4-cvss9-v0.csv`) |
 | Aucun scan, aucun délai écrit | [M] | **Montré** : rien ne pouvait signaler ces 355 défauts |
 | Projet arrêté après la soutenance | [E] | [H] : explique pourquoi personne n'a mis à jour, mais n'est pas mesurable |
+| Développeur seul, sans revue de code | [E] [M] | [H] : une seule personne pour coder et suivre les versions |
 
 **Cause racine retenue :** **aucune surveillance automatique des dépendances** dans un projet qui n'a plus été mis
 à jour après sa livraison.
 
-### 2.3 Défaut 3 — Erreurs mal gérées et traces de débogage
+### 2.3 Défaut 3 : erreurs mal gérées et traces de débogage
 
 **Effet [M] :**
 - client : 152 `console.*` ;
 - API : 5 `System.out` et 2 `printStackTrace` ;
-- API : 45 déréférencements possibles de valeur nulle (java:S2259 36, java:S3655 9) ;
+- API : 45 déréférencements possibles de valeur nulle dans l'export complet des issues (java:S2259 36, java:S3655 9),
+  46 au rejeu sur poste vierge (un java:S3655 de plus ; ISO 5055 Fiabilité, CWE-476) ;
 - API : 21 `catch` identiques à fusionner (java:S2147) ;
 - 2 défauts reproduits : la page blanche du blog (erreurs seulement dans la console) et le message
   « An error occurred: true » à l'envoi de la demande de domiciliation.
@@ -190,7 +223,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     MO["<b>Main d'œuvre</b><br/>System.out, printStackTrace et try/catch :<br/>pratiques apprises à l'époque [E]"] --> E
-    ME["<b>Méthode</b><br/>Vérification à la main (Postman, navigateur) [E]<br/>Traduction des exceptions dans chaque contrôleur :<br/>AdminController 44 try / 56 catch [M]"] --> E
+    ME["<b>Méthode</b><br/>Vérification à la main (Postman, navigateur) [E]<br/>Aucune revue de code : 1 commit, 0 PR [E] [M]<br/>Traduction des exceptions dans chaque contrôleur :<br/>AdminController 46 try / 56 catch [M]"] --> E
     MA["<b>Machine</b><br/>Aucun outil d'analyse statique [E] [M]<br/>Logger Slf4j présent dans 4 classes seulement [M]"] --> E
     MT["<b>Matière</b><br/>Composants Angular sans affichage d'erreur :<br/>page blanche du blog [M]"] --> E
     MS["<b>Mesure</b><br/>0 test automatisé [M]"] --> E
@@ -228,21 +261,50 @@ travail ne sont pas un livrable de Define. Voici chacune face aux résultats :
 | H8 | Identifiant codé en dur | **Confirmée** | [M] Gitleaks : 1 (`AuthServiceImpl.java:46`). [E] compromis gardé faute de temps |
 | H9 | Dépendances anciennes et vulnérables | **Confirmée** | [M] S4 : 22 CVSS ≥ 9 corrigeables |
 | H10 | Contrôle d'accès absent ou incomplet | **Confirmée** | [M] S1 0 / 4, S2 0 / 13 |
-| H11 | Gestion d'erreurs recopiée | **Confirmée** | [M] AdminController 44 `try` / 56 `catch` ; S2147 : 21 |
+| H11 | Gestion d'erreurs recopiée | **Confirmée** | [M] AdminController 46 `try` / 56 `catch` ; S2147 : 21 |
 | H12 | Aucune CI : les défauts ne sont pas vus | **Confirmée** | [M] build de production Angular en échec à v0, sans que rien ne le signale |
-| H13 | Aucun seuil de qualité | **Confirmée** | [M] 14 seuils du contrat sur 22 non atteints à v0 |
+| H13 | Aucun seuil de qualité | **Confirmée** | [M] seulement 5 seuils du contrat atteints à v0, la plupart non atteints (chapitre Measure, section 6) |
 | H14 | Contexte PFE : une seule mise en service | **Confirmée en partie** | [E] 4 mises en service (démonstrations), pas 1 |
 | H15 | Pas d'historique Git d'origine | **Confirmée** | [M] 1 seul commit |
 
 Les valeurs DORA v0 sont des estimations tirées de l'entretien : elles sont marquées [E].
 
+### 2.5 La cause racine, technique et organisationnelle
+
+Les trois diagrammes mènent à la même cause racine, vue de deux côtés :
+
+- **Technique [M] :** aucun contrôle automatique. Pas de linter, pas de test, pas de pipeline, pas de scan des
+  dépendances, pas de Quality Gate. Rien ne pouvait signaler les défauts mesurés (H3, H12, H13).
+- **Organisationnelle [E] + [M] :** un seul développeur, sans revue de code ni workflow Git (1 commit, 0 PR), qui
+  travaillait pour une date de soutenance et a arrêté le projet après (H1, H2, H4, H15). Le lien entre ce contexte et
+  chaque défaut reste une hypothèse [H] ; l'absence de revue et de workflow, elle, est mesurée.
+
+Chaque cause se corrige par une pratique DevOps, reprise dans le plan d'action (section 5) :
+
+| Cause (preuve) | Défauts concernés | Pratique DevOps qui la corrige | Actions |
+|---|---|---|---|
+| Aucune revue de code, développeur seul, 1 commit, 0 PR [E] [M] | les 3 | Workflow Git, PR relues par un autre membre, `main` protégée | 13 |
+| Aucun test automatisé [M] | erreurs mal gérées | Tests unitaires et d'intégration exécutés par la CI | 12 |
+| Aucun pipeline : les défauts ne sont pas vus (build en échec) [M] | les 3 | Intégration continue | 14 |
+| Aucun linter ni seuil de qualité [M] | typage faible, erreurs mal gérées | Analyse statique et Quality Gate bloquant dans la CI | 2, 18, 19 |
+| Aucune surveillance des dépendances ni des secrets [M] | dépendances vulnérables | DevSecOps : Trivy / `npm audit` et Gitleaks dans la CI | 3, 17 |
+| Environnement monté à la main, mise en service manuelle [M] [E] | livraison fragile (section 4) | Conteneurisation, IaC, déploiement continu | 15, 16 |
+
 ---
 
 ## 3. Localiser : les points chauds de dette technique
 
-Le dépôt ne contient pas l'historique de développement d'origine : la fréquence de modification des fichiers ne
-peut pas être mesurée. Les points chauds sont donc classés sur les **mesures seules** : score pondéré des
-constats SonarQube et ESLint de chaque fichier.
+Le dépôt ne contient pas l'historique de développement d'origine. La commande de l'énoncé, lancée sur
+`v0-baseline`, le montre [M] :
+
+```bash
+git log --format=format: --name-only v0-baseline | sort | uniq -c | sort -rn
+```
+
+Chaque fichier apparaît **1 fois** : le dépôt n'a qu'un commit à `v0-baseline`. La fréquence de modification ne
+sépare donc aucun fichier. Les points chauds sont classés sur les **mesures seules** : score pondéré des constats
+SonarQube et ESLint de chaque fichier. Le croisement avec l'historique sera possible en phase Control, sur
+l'historique de la phase Improve (`v0-baseline..v1-final`).
 
 | Rang | Fichier | Constats | Score pondéré | CBO | WMC | Lignes |
 |---|---|---|---|---|---|---|
@@ -318,11 +380,12 @@ périmètres de la phase Measure et validé par l'équipe.
 | 11 | Contrôle d'accès limité au rôle | S1 0 / 4 ; S2 0 / 13 [M] | Pas de tests de sécurité (H3, H10) | Vérifier le propriétaire de la ressource sur les 13 routes ; fermer les lectures publiques | 4 / 4 ; 13 / 13 | Ines |
 | 12 | Aucun filet de sécurité | M5 : 0 test, 0 % sur `services` [M] | Vérification manuelle seulement (H3) | ≥ 5 tests unitaires sur les points chauds + 2 tests d'intégration ; couverture publiée par la CI | ≥ 5 + 2, 0 en échec ; ≥ 60 % sur `services` | Ines |
 | 13 | Pas de revue de code formelle | [E] aucune revue du code ; [M] 0 PR | Pas de revue (H1, H4) | Workflow `main` / `develop` / `feature/*`, `main` protégée, PR relues et commentées | ≥ 4 PR relues ; 0 push direct sur `main` | Rihab |
-| 14 | Défauts vus trop tard | Build en échec ; aucune analyse automatique [M] | Aucune CI (H12) | Pipeline GitHub Actions en stages : build → tests → analyse → artefact | Pipeline vert à chaque PR | Rihab |
-| 15 | Environnement monté à la main | Mise en service manuelle [E] | Pas de Docker ni de staging (H7) | Dockerfile multi-étapes + `compose.yaml` avec volume ; IaC | `docker compose up` sur un poste vierge ; taille d'image avant / après | Firas |
-| 16 | Livraison rare et manuelle | DORA : ≈ 1 / mois ; délai médian ≈ 2 semaines [E] | Pas de déploiement automatisé (H7, H14) | CD : image taguée, registre, `scripts/deploy.sh` vers le staging | Déploiement à chaque fusion sur `main` | Ines |
+| 14 | Défauts vus trop tard | Build en échec ; aucune analyse automatique [M] | Aucune CI (H12) | Pipeline GitHub Actions en stages : build → tests → analyse → artefact | Pipeline vert à chaque PR | Ines |
+| 15 | Environnement monté à la main | Aucun `Dockerfile` ni fichier compose dans le dépôt, MongoDB installé à la main (audit DevOps) [M] ; mise en service manuelle [E] | Pas de Docker ni de staging (H7) | Dockerfile multi-étapes + `compose.yaml` avec volume ; IaC | `docker compose up` sur un poste vierge ; taille d'image avant / après | Firas |
+| 16 | Livraison rare et manuelle | DORA : ≈ 1 / mois ; délai médian ≈ 2 semaines [E] | Pas de déploiement automatisé (H7, H14) | CD : image taguée, registre, `scripts/deploy.sh` vers le staging | Déploiement à chaque fusion sur `main` | Wassim |
 | 17 | Défauts de sécurité non détectés | S3, S4 mesurés à la main [M] | Aucune surveillance automatique (2.2) | 2 contrôles dans la CI : Gitleaks + Trivy / `npm audit` | Pipeline rouge si secret ou CVSS ≥ 9 | Wassim |
-| 18 | Retour en arrière possible | Aucun seuil appliqué (H13) [M] | Aucun seuil de qualité (H13) | Quality Gate bloquant avec les seuils du contrat (1 pipeline vert + 1 rouge) | Fusion refusée si un seuil est franchi | Rihab |
+| 18 | Retour en arrière possible | Aucun seuil appliqué (H13) [M] | Aucun seuil de qualité (H13) | Quality Gate bloquant avec les seuils du contrat (1 pipeline vert + 1 rouge) | Fusion refusée si un seuil est franchi | Rihab (seuils SonarQube), Ines (étape bloquante du pipeline) |
+| 19 | Faiblesses ISO/IEC 5055 | Sécurité : API 2, client 17 ; Maintenabilité : API 2 ; Fiabilité API 46 pour information [M] | Aucun contrôle automatique (2.5) | Profil SonarQube des règles ISO, rapport ISO 5055 produit par la CI, condition du Quality Gate sur les nouvelles occurrences | 0 nouvelle occurrence en Maintenabilité et en Sécurité | Ines |
 
 **Laissé en l'état, volontairement :**
 - **Fichiers du thème** (`src/assets/` : `maps.js`, `chart.js`, `animated.css`) : aucun défaut reproduit ni seuil du
@@ -348,3 +411,5 @@ périmètres de la phase Measure et validé par l'équipe.
   dit « montré » que si une mesure l'appuie.
 - **Deux analyses SonarQube** (export complet des issues et export M1 de référence) : le Pareto v1 devra être
   recalculé avec le même profil et le même script.
+- **Export du client sans les types d'Angular :** 4 `typescript:S1874` au lieu de 15 (section 1.3). L'écart ne
+  change aucun rang ; le Pareto v1 sera calculé sur une analyse faite avec `node_modules`.
