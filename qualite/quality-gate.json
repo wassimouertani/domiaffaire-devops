@@ -1,0 +1,13 @@
+{
+  "nom": "DomiAffaire",
+  "description": "Quality Gate du contrat qualité (docs/contrat-qualite.md), appliqué par le pipeline à chaque analyse. Les conditions portent sur le nouveau code (code modifié depuis la base de la PR).",
+  "conditions": [
+    {
+      "metric": "new_security_rating",
+      "op": "GT",
+      "error": "1",
+      "contrat": "S1 Confidentialité : 0 vulnérabilité, note de sécurité A ([SQ-QG])",
+      "action": "19 et 21 (Ines)"
+    }
+  ]
+}

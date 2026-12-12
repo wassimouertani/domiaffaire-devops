@@ -1,0 +1,11 @@
+{
+  "description": "Alertes de sécurité SonarQube revues par l'équipe : règle, fichier, justification écrite et relecteur. Appliqué par scripts/sonar_ci.py revues (pipeline et re-mesure v1). Une alerte n'entre ici qu'avec une justification acceptée en revue de PR.",
+  "revues": [
+    {
+      "regle": "java:S4502",
+      "fichier": "api/src/main/java/com/domiaffaire/api/config/WebSecurityConfiguration.java",
+      "justification": "Protection CSRF désactivée volontairement : l'API est sans session (SessionCreationPolicy.STATELESS) et chaque requête porte un jeton JWT dans l'en-tête Authorization, jamais dans un cookie. Le navigateur n'ajoute pas cet en-tête tout seul, une requête forgée depuis un autre site n'est donc pas authentifiée. Source : OWASP Cross-Site Request Forgery Prevention Cheat Sheet (jetons non stockés en cookie).",
+      "revue_par": "Ines (action 24), relue en PR"
+    }
+  ]
+}
