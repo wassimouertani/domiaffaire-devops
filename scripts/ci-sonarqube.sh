@@ -79,10 +79,16 @@ echo "== 4. Analyse du code de la PR ($(git rev-parse --short HEAD)), Quality Ga
 OPTS_PR=()
 JACOCO=api/target/site/jacoco-total/jacoco.xml
 [ "$PARTIE" = api ] && [ -f "$JACOCO" ] && OPTS_PR+=(-Dsonar.coverage.jacoco.xmlReportPaths="$PWD/$JACOCO")
-QG=0
-analyser "$PWD" "pr-$(git rev-parse --short HEAD)" "" "${OPTS_PR[@]}" || QG=$?
+# Un échec d'analyse autre que le Quality Gate (compilation, réseau) arrête tout de suite le pipeline.
+analyser "$PWD" "pr-$(git rev-parse --short HEAD)" "" "${OPTS_PR[@]}" 2>&1 | tee "$SORTIE/analyse-$PARTIE-pr.log" \
+  || grep -q "QUALITY GATE STATUS: FAILED" "$SORTIE/analyse-$PARTIE-pr.log" || { echo "Analyse en échec (hors Quality Gate)"; exit 1; }
 echo "== Revues de sécurité écrites dans le dépôt (qualite/revues-securite.json)"
 python3 scripts/sonar_ci.py revues qualite/revues-securite.json --projet "$KEY"
+# Verdict final lu après les revues : SonarQube recalcule le Quality Gate quand une alerte est acceptée.
+echo "== Quality Gate après les revues"
+sleep 5
+QG=0
+python3 scripts/sonar_ci.py statut --projet "$KEY" | tee "$SORTIE/quality-gate-$PARTIE.txt" || QG=$?
 rapport_iso pr
 
 echo "== 5. ISO 5055 : nouvelles occurrences (base -> PR)"
@@ -93,7 +99,7 @@ python3 scripts/sonar_ci.py iso-ecart "$SORTIE/iso5055-$PARTIE-base-retenu.json"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
     echo "## SonarQube ($PARTIE) : Quality Gate $([ "$QG" -eq 0 ] && echo "vert" || echo "**ROUGE**")"
-    echo '```'; cat "$SORTIE/iso5055-$PARTIE-ecart.txt"; echo '```'
+    echo '```'; cat "$SORTIE/quality-gate-$PARTIE.txt"; echo; cat "$SORTIE/iso5055-$PARTIE-ecart.txt"; echo '```'
   } >> "$GITHUB_STEP_SUMMARY"
 fi
 [ "$QG" -eq 0 ] || { echo "Quality Gate DomiAffaire rouge : pipeline en échec (action 21)"; exit 1; }
