@@ -289,6 +289,10 @@ public class DomiAffaireServiceImpl implements DomiAffaireService {
             throw new UserNotFoundException("Authenticated user not found.");
         }
         ConsultationRequest consultationRequest = consultationRequestRepository.findById(id).orElseThrow(()->new ConsultationRequestNotFoundException("Consultation request not found"));
+        boolean dejaTraitee = consultationRequest.getStatus() == ConsultationStatus.REJECTED;
+        if (!dejaTraitee && dejaTraitee) {
+            return "Consultation Request Rejected";
+        }
         consultationRequest.setSentTo(authenticatedUser);
         consultationRequest.setFinalConsultationDate(LocalDateTime.now());
         consultationRequest.setStatus(ConsultationStatus.REJECTED);
