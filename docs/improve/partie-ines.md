@@ -98,4 +98,19 @@ appliquée par le pipeline, et par la re-mesure v1 avec le même fichier.
 ## Preuves
 
 - Pipelines : onglet Actions du dépôt, workflow `ci` (un pipeline par PR).
-- Pipeline vert et pipeline rouge provoqué (§5.1) : `docs/improve/captures/`.
+- Pipeline vert et pipeline rouge provoqué (§5.1), dans `docs/improve/captures/` :
+
+| Capture | Ce qu'elle montre | Source |
+|---|---|---|
+| `01-pipeline-vert.png` | les 8 jobs verts, dans l'ordre des stages | run 49015729223 (PR #29) |
+| `02-pipeline-rouge.png` | « Analyse : SonarQube API » en échec, publication non lancée | run 49016520908 (PR #32, fermée sans fusion) |
+| `03-iso5055-ecart-vert.png` | écart ISO base / PR : +0 partout | artefacts `rapport-sonarqube-iso5055-*` du run 49015729223 |
+| `04-iso5055-ecart-rouge.png` | Security 2 → 3 et Maintainability 2 → 3 sur l'API, donc échec | artefacts du run 49016520908 |
+| `05-couverture-api.png` | rapport JaCoCo de l'API (unitaires + intégration) | artefact `couverture-jacoco` du run 49015662908 (PR #28) |
+| `06-couverture-services.png` | paquet `services` : 1 202 lignes, 208 non couvertes, soit 82,7 % (seuil 60 %) | même artefact |
+
+Le résumé d'un job GitHub n'est visible qu'avec un compte connecté : les captures 03 et 04 reprennent donc le texte
+des fichiers `iso5055-*-ecart.txt` des artefacts, le même texte que le pipeline écrit dans son résumé.
+Sur les captures 01 et 02, l'erreur « Artifact not found: tests-unitaires » vient de ce que ces branches n'ont pas
+encore les tests unitaires de la PR #28 (le téléchargement est non bloquant) ; elle disparaît dès que #28 est
+fusionnée (aucune erreur sur le run 49015662908).
