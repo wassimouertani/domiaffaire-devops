@@ -129,6 +129,8 @@ jobs:
         with: { name: tests-integration, path: api/target }
       - name: Fusion des fichiers de couverture et rapport
         run: ./mvnw $MAVEN_ARGS compile jacoco:merge@fusion jacoco:report@rapport-total
+      - name: Seuil du contrat M5 (services >= 60 % des lignes), bloquant
+        run: ./mvnw $MAVEN_ARGS jacoco:check@seuil-services
       - name: Couverture publiée dans le résumé du pipeline
         run: |
           python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
