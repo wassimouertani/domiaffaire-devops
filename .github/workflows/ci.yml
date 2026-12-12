@@ -31,6 +31,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+      # Maven lui-même (téléchargé par mvnw) gardé en cache, avec 3 essais : Maven Central répond parfois 429
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
       - name: Compilation et packaging (sans les tests)
         run: ./mvnw $MAVEN_ARGS package -DskipTests
       - uses: actions/upload-artifact@v4
@@ -73,6 +79,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+      # Maven lui-même (téléchargé par mvnw) gardé en cache, avec 3 essais : Maven Central répond parfois 429
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
       - name: Clé JWT de test (aléatoire, jamais écrite dans le dépôt)
         run: |
           k="$(openssl rand -base64 48 | tr -d '\n')"; echo "::add-mask::$k"; echo "JWT_SECRET=$k" >> "$GITHUB_ENV"
@@ -96,6 +108,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+      # Maven lui-même (téléchargé par mvnw) gardé en cache, avec 3 essais : Maven Central répond parfois 429
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
       - name: Clé JWT de test (aléatoire, jamais écrite dans le dépôt)
         run: |
           k="$(openssl rand -base64 48 | tr -d '\n')"; echo "::add-mask::$k"; echo "JWT_SECRET=$k" >> "$GITHUB_ENV"
@@ -123,6 +141,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+      # Maven lui-même (téléchargé par mvnw) gardé en cache, avec 3 essais : Maven Central répond parfois 429
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
       - uses: actions/download-artifact@v4
         with: { name: tests-unitaires, path: api/target }
         continue-on-error: true
@@ -130,6 +154,8 @@ jobs:
         with: { name: tests-integration, path: api/target }
       - name: Fusion des fichiers de couverture et rapport
         run: ./mvnw $MAVEN_ARGS compile jacoco:merge@fusion jacoco:report@rapport-total
+      - name: Seuil du contrat M5 (services >= 60 % des lignes), bloquant
+        run: ./mvnw $MAVEN_ARGS jacoco:check@seuil-services
       - name: Couverture publiée dans le résumé du pipeline
         run: |
           python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
@@ -163,6 +189,12 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "${{ env.JAVA_VERSION }}", cache: maven }
+      # Maven lui-même (téléchargé par mvnw) gardé en cache, avec 3 essais : Maven Central répond parfois 429
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
       - uses: actions/download-artifact@v4
         with: { name: couverture-jacoco, path: api/target/site/jacoco-total }
       - name: Commit de base (avant la PR ou avant le push)

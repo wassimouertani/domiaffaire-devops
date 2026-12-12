@@ -62,8 +62,15 @@ export class CategoriesComponent implements OnInit {
   }
   
   getRandomImages(): string[] {
-    const shuffled = this.images.sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, 3);
+    // Mélange de Fisher-Yates avec crypto.getRandomValues (et non Math.random, typescript:S2245, action 24)
+    const melange = [...this.images];
+    const tirages = new Uint32Array(melange.length);
+    crypto.getRandomValues(tirages);
+    for (let i = melange.length - 1; i > 0; i--) {
+      const j = tirages[i] % (i + 1);
+      [melange[i], melange[j]] = [melange[j], melange[i]];
+    }
+    return melange.slice(0, 3);
   }
   
 
