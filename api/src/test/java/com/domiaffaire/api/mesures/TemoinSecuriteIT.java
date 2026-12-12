@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * Résultat brut : target/mesures/temoin-v0.csv.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class TemoinSecuriteTest extends MesureSupport {
+class TemoinSecuriteIT extends MesureSupport {
 
     private static final String CSV = "temoin-v0.csv";
     private static final String ENTETE = "temoin;requete;appelant;code_http;objet_de_B_intact;verdict";
