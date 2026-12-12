@@ -37,6 +37,11 @@ def porte(fichier):
     existants = {g["name"] for g in api("GET", "qualitygates/list")["qualitygates"]}
     if nom not in existants:
         api("POST", "qualitygates/create", name=nom)
+    # SonarQube ajoute ses conditions par défaut à un Quality Gate neuf : on les retire,
+    # pour que le Quality Gate soit exactement celui du fichier (et du contrat qualité).
+    for c in api("GET", "qualitygates/show", name=nom).get("conditions", []):
+        api("POST", "qualitygates/delete_condition", id=c["id"])
+        print(f"  condition par défaut retirée : {c['metric']} {c['op']} {c['error']}")
     for c in gate["conditions"]:
         api("POST", "qualitygates/create_condition", gateName=nom, metric=c["metric"], op=c["op"], error=c["error"])
         print(f"  condition {c['metric']} {c['op']} {c['error']}  ({c['contrat']})")
