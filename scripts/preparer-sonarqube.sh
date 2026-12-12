@@ -8,7 +8,7 @@
 # 3. crée un jeton (gardé en mémoire, jamais écrit dans un fichier) ;
 # 4. restaure le profil d'équipe DomiAffaire (export de référence docs/mesures/v0/sonarqube/, Java et TS)
 #    et le met par défaut ;
-# 5. analyse v0-baseline si les projets n'existent pas : domiaffaire-api-v0 (Maven) et domiaffaire-web-v0
+# 5. analyse v0-baseline si les projets n'existent pas (sauf SANS_V0=1, pour le pipeline) : domiaffaire-api-v0 (Maven) et domiaffaire-web-v0
 #    (sonar-scanner), mêmes versions que scripts/analyse-rihab.sh.
 #
 # Serveur déjà préparé à la main : donner SONAR_TOKEN, ce script n'est pas lancé.
@@ -61,6 +61,13 @@ for lang in java ts; do
     --data-urlencode "language=$lang" --data-urlencode qualityProfile=DomiAffaire >/dev/null
   log "  profil DomiAffaire ($lang) restauré depuis $PROFILS et mis par défaut"
 done
+
+# Pipeline CI (scripts/ci-sonarqube.sh) : SANS_V0=1, le serveur est préparé sans analyser v0-baseline.
+if [ "${SANS_V0:-0}" = "1" ]; then
+  log "== SonarQube prêt (sans analyse de v0-baseline)"
+  echo "$TOKEN"
+  exit 0
+fi
 
 # 5. Analyses de v0-baseline (seulement si le projet n'a pas encore d'analyse)
 a_une_analyse() { api "$SONAR_HOST_URL/api/project_analyses/search?project=$1&ps=1" 2>/dev/null | grep -q '"date"'; }

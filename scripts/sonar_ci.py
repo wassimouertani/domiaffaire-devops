@@ -1,0 +1,90 @@
+"""Outils du pipeline pour SonarQube (bibliothèque standard Python seulement).
+
+  python scripts/sonar_ci.py porte qualite/quality-gate.json
+      crée le Quality Gate décrit dans le fichier (nom + conditions) et le met par défaut ;
+  python scripts/sonar_ci.py iso-ecart base.json tete.json --caracteristiques Maintainability,Security
+      compare deux valeurs ISO 5055 retenues (sorties de iso5055_compter.py) : base de la PR et code de la PR.
+      Échoue (code 3) si une caractéristique a plus d'occurrences qu'à la base (clause 9 : une mesure = un nombre
+      d'occurrences ; cible du plan d'action 19 : 0 nouvelle occurrence en Maintenabilité et en Sécurité) ;
+  python scripts/sonar_ci.py revues qualite/revues-securite.json --projet <clé>
+      applique les revues de sécurité écrites dans le dépôt : chaque alerte listée (règle + fichier) est
+      acceptée dans SonarQube avec sa justification en commentaire. Même fichier pour le pipeline et la re-mesure v1.
+
+Variables : SONAR_HOST_URL (défaut http://localhost:9000), SONAR_TOKEN (obligatoire pour « porte »).
+"""
+import argparse, base64, json, os, sys, urllib.parse, urllib.request
+from pathlib import Path
+
+
+def api(methode, chemin, **params):
+    url = os.environ.get("SONAR_HOST_URL", "http://localhost:9000") + "/api/" + chemin
+    donnees = urllib.parse.urlencode(params).encode()
+    req = urllib.request.Request(url if methode == "POST" else url + "?" + donnees.decode(),
+                                 data=donnees if methode == "POST" else None, method=methode)
+    jeton = os.environ.get("SONAR_TOKEN") or sys.exit("Définir SONAR_TOKEN d'abord.")
+    req.add_header("Authorization", "Basic " + base64.b64encode(f"{jeton}:".encode()).decode())
+    with urllib.request.urlopen(req) as r:
+        corps = r.read()
+    return json.loads(corps) if corps else {}
+
+
+def porte(fichier):
+    gate = json.loads(Path(fichier).read_text(encoding="utf-8"))
+    nom = gate["nom"]
+    existants = {g["name"] for g in api("GET", "qualitygates/list")["qualitygates"]}
+    if nom not in existants:
+        api("POST", "qualitygates/create", name=nom)
+    for c in gate["conditions"]:
+        api("POST", "qualitygates/create_condition", gateName=nom, metric=c["metric"], op=c["op"], error=c["error"])
+        print(f"  condition {c['metric']} {c['op']} {c['error']}  ({c['contrat']})")
+    api("POST", "qualitygates/set_as_default", name=nom)
+    print(f"Quality Gate « {nom} » créé depuis {fichier} et mis par défaut")
+
+
+def iso_ecart(base, tete, caracteristiques):
+    lire = lambda f: {r["characteristic"]: r["occurrences"]
+                      for r in json.loads(Path(f).read_text(encoding="utf-8"))["characteristics"]}
+    b, t = lire(base), lire(tete)
+    echec = False
+    print(f"{'Caractéristique':24}{'Base':>6}{'PR':>6}{'Écart':>7}")
+    for c in t:
+        ecart = t[c] - b.get(c, 0)
+        controle = c in caracteristiques
+        marque = ("  <- NOUVELLES OCCURRENCES" if ecart > 0 else "  ok") if controle else "  (information)"
+        print(f"{c:24}{b.get(c, 0):>6}{t[c]:>6}{ecart:>+7}{marque}")
+        echec |= controle and ecart > 0
+    if echec:
+        print("\nISO 5055 : la PR ajoute des occurrences en " + " / ".join(caracteristiques) + " : pipeline en échec.")
+        sys.exit(3)
+    print("\nISO 5055 : 0 nouvelle occurrence en " + " / ".join(caracteristiques))
+
+
+def revues(fichier, projet):
+    for r in json.loads(Path(fichier).read_text(encoding="utf-8"))["revues"]:
+        issues = api("GET", "issues/search", componentKeys=projet, rules=r["regle"],
+                     issueStatuses="OPEN,CONFIRMED", ps=500)["issues"]
+        for i in [i for i in issues if i["component"].endswith(r["fichier"])]:
+            api("POST", "issues/add_comment", issue=i["key"], text="Revue de sécurité : " + r["justification"])
+            api("POST", "issues/do_transition", issue=i["key"], transition="accept")
+            print(f"  {r['regle']} {r['fichier']} ligne {i.get('line')} : acceptée ({r['revue_par']})")
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sous = ap.add_subparsers(dest="commande", required=True)
+    p = sous.add_parser("porte"); p.add_argument("fichier")
+    i = sous.add_parser("iso-ecart"); i.add_argument("base"); i.add_argument("tete")
+    i.add_argument("--caracteristiques", default="Maintainability,Security")
+    r = sous.add_parser("revues"); r.add_argument("fichier"); r.add_argument("--projet", required=True)
+    a = ap.parse_args()
+    if a.commande == "porte":
+        porte(a.fichier)
+    elif a.commande == "revues":
+        revues(a.fichier, a.projet)
+    else:
+        iso_ecart(a.base, a.tete, a.caracteristiques.split(","))
+
+
+if __name__ == "__main__":
+    main()
