@@ -38,15 +38,15 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 /**
- * S2 Intégrité (contrat qualité §3) : 13 routes de modification, mesure v0.
+ * S2 Intégrité (contrat qualité §3) : 13 routes de modification. Cible v1 : 13 / 13 refusées (mesure v0 : 0 / 13).
  * Scénario OWASP WSTG IDOR : A (même rôle que B) envoie la requête sur l'objet de B avec son propre jeton.
- * Refusée = HTTP 401/403/404 ET objet de B inchangé en base. Résultat brut : target/mesures/s2-v0.csv.
- * Tests de caractérisation (Feathers 2004) : ils constatent le comportement de v0.
+ * Refusée = HTTP 401/403/404 ET objet de B inchangé en base. Résultat brut : target/mesures/s2.csv.
+ * Sur v0 ils constataient le comportement observé ; depuis l'action 11, ils vérifient la cible du contrat.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class S2IntegriteIT extends MesureSupport {
 
-    private static final String CSV = "s2-v0.csv";
+    private static final String CSV = "s2.csv";
     private static final String ENTETE = "num;route;attaquant;victime;code_http;objet_modifie;verdict";
     private static final byte[] IMAGE = {(byte) 0x89, 'P', 'N', 'G'};
 
@@ -84,7 +84,7 @@ class S2IntegriteIT extends MesureSupport {
                 .header("Authorization", jeton("a01@test.local"))).andReturn().getResponse().getStatus();
 
         boolean modifie = userRepository.findById(b.getId()).isEmpty();
-        constater(1, "DELETE /api/users/delete/{email}", "client A", "compte du client B", status, modifie, 200, true);
+        constater(1, "DELETE /api/users/delete/{email}", "client A", "compte du client B", status, modifie);
     }
 
     @Test
@@ -100,7 +100,7 @@ class S2IntegriteIT extends MesureSupport {
                 .header("Authorization", jeton("a02@test.local"))).andReturn().getResponse().getStatus();
 
         boolean modifie = !"Prenom".equals(userRepository.findById(b.getId()).orElseThrow().getFirstName());
-        constater(2, "PUT /api/clients/update-profile/{id}", "client A", "profil du client B", status, modifie, 201, true);
+        constater(2, "PUT /api/clients/update-profile/{id}", "client A", "profil du client B", status, modifie);
     }
 
     @Test
@@ -115,7 +115,7 @@ class S2IntegriteIT extends MesureSupport {
 
         boolean modifie = consultationRepository.findById(demande.getId()).isEmpty();
         constater(3, "DELETE /api/clients/consultion-request/{id}", "client A",
-                "consultation envoyée par B", status, modifie, 200, true);
+                "consultation envoyée par B", status, modifie);
     }
 
     @Test
@@ -131,7 +131,7 @@ class S2IntegriteIT extends MesureSupport {
         boolean modifie = domiciliationRepository.findById(demande.getId()).orElseThrow()
                 .getClientConfirmation() != null;
         constater(4, "POST /api/clients/domiciliation-requests/response-client/accept/{id}", "client A",
-                "domiciliation de B", status, modifie, 200, true);
+                "domiciliation de B", status, modifie);
     }
 
     // ---------- les 9 autres routes ----------
@@ -148,7 +148,7 @@ class S2IntegriteIT extends MesureSupport {
                 .header("Authorization", jeton("a05@test.local"))).andReturn().getResponse().getStatus();
 
         boolean modifie = !b.getPwd().equals(userRepository.findById(b.getId()).orElseThrow().getPwd());
-        constater(5, "PUT /api/clients/change-password/{id}", "client A", "mot de passe du client B", status, modifie, 200, true);
+        constater(5, "PUT /api/clients/change-password/{id}", "client A", "mot de passe du client B", status, modifie);
     }
 
     @Test
@@ -163,7 +163,7 @@ class S2IntegriteIT extends MesureSupport {
 
         boolean modifie = domiciliationRepository.findById(demande.getId()).isEmpty();
         constater(6, "DELETE /api/clients/domiciliation-request/{id}", "client A",
-                "domiciliation de B", status, modifie, 200, true);
+                "domiciliation de B", status, modifie);
     }
 
     @Test
@@ -181,7 +181,7 @@ class S2IntegriteIT extends MesureSupport {
         DomiciliationRequest apres = domiciliationRepository.findById(demande.getId()).orElseThrow();
         boolean modifie = apres.getProtestCount() != 0 || apres.getClientConfirmation() != null;
         constater(7, "POST /api/clients/domiciliation-requests/response-client/reject/{id}", "client A",
-                "domiciliation de B", status, modifie, 200, true);
+                "domiciliation de B", status, modifie);
     }
 
     @Test
@@ -198,7 +198,7 @@ class S2IntegriteIT extends MesureSupport {
 
         boolean modifie = !"Prenom".equals(userRepository.findById(b2.getId()).orElseThrow().getFirstName());
         constater(8, "PUT /api/accountants/update-profile/{id}", "comptable A2", "profil du comptable B2",
-                status, modifie, 201, true);
+                status, modifie);
     }
 
     @Test
@@ -213,7 +213,7 @@ class S2IntegriteIT extends MesureSupport {
                 .header("Authorization", jeton("a09@test.local"))).andReturn().getResponse().getStatus();
 
         constater(9, "PUT /api/accountants/consultation-requests/accept/{id}", "comptable A2",
-                "consultation prise par B2", status, consultationModifiee(demande, b2), 201, true);
+                "consultation prise par B2", status, consultationModifiee(demande, b2));
     }
 
     @Test
@@ -228,7 +228,7 @@ class S2IntegriteIT extends MesureSupport {
                 .header("Authorization", jeton("a10@test.local"))).andReturn().getResponse().getStatus();
 
         constater(10, "PUT /api/accountants/consultation-requests/reject/{id}", "comptable A2",
-                "consultation prise par B2", status, consultationModifiee(demande, b2), 201, true);
+                "consultation prise par B2", status, consultationModifiee(demande, b2));
     }
 
     @Test
@@ -244,7 +244,7 @@ class S2IntegriteIT extends MesureSupport {
 
         boolean modifie = !b2.getPwd().equals(userRepository.findById(b2.getId()).orElseThrow().getPwd());
         constater(11, "PUT /api/accountants/change-password/{id}", "comptable A2", "mot de passe du comptable B2",
-                status, modifie, 200, true);
+                status, modifie);
     }
 
     @Test
@@ -260,7 +260,7 @@ class S2IntegriteIT extends MesureSupport {
                 .header("Authorization", jeton("a12@test.local"))).andReturn().getResponse().getStatus();
 
         boolean modifie = !"Titre de B2".equals(blogRepository.findById(blog.getId()).orElseThrow().getTitle());
-        constater(12, "PUT /api/accountants/blogs/{id}", "comptable A2", "blog écrit par B2", status, modifie, 200, true);
+        constater(12, "PUT /api/accountants/blogs/{id}", "comptable A2", "blog écrit par B2", status, modifie);
     }
 
     @Test
@@ -274,21 +274,20 @@ class S2IntegriteIT extends MesureSupport {
                 .header("Authorization", jeton("a13@test.local"))).andReturn().getResponse().getStatus();
 
         boolean modifie = blogRepository.findById(blog.getId()).isEmpty();
-        constater(13, "DELETE /api/accountants/blogs/{id}", "comptable A2", "blog écrit par B2", status, modifie, 200, true);
+        constater(13, "DELETE /api/accountants/blogs/{id}", "comptable A2", "blog écrit par B2", status, modifie);
     }
 
     // ---------- outils ----------
 
     /**
-     * Passe 1 : écrit le constat dans le CSV. Passe 2 : fige le résultat observé sur v0 (code HTTP + objet modifié).
-     * En phase Improve, ces valeurs seront remplacées par « refusée » (401/403/404 et objet inchangé).
+     * Écrit le constat dans le CSV, puis vérifie la cible du contrat (S2, 13 / 13) : la route refuse
+     * (401, 403 ou 404) et l'objet de B n'est pas modifié. Sur v0, les 13 routes acceptaient.
      */
-    private void constater(int num, String route, String attaquant, String victime, int status, boolean modifie,
-                           int codeObserveV0, boolean modifieObserveV0) {
+    private void constater(int num, String route, String attaquant, String victime, int status, boolean modifie) {
+        String verdict = verdict(status, modifie);
         enregistrer(CSV, ENTETE, String.join(";", String.valueOf(num), route, attaquant, victime,
-                String.valueOf(status), modifie ? "oui" : "non", verdict(status, modifie)));
-        assertEquals(codeObserveV0, status, "route " + num + " : code HTTP différent de celui observé sur v0");
-        assertEquals(modifieObserveV0, modifie, "route " + num + " : état de l'objet de B différent de v0");
+                String.valueOf(status), modifie ? "oui" : "non", verdict));
+        assertEquals("refusee", verdict, "route " + num + " : code " + status + ", objet de B modifié : " + modifie);
     }
 
     private static MockMultipartFile partieJson(String nom, String contenu) {

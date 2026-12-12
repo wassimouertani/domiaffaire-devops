@@ -13,21 +13,20 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * S1 Confidentialité (contrat qualité §3, liste L1) : 4 cas, mesure v0.
+ * S1 Confidentialité (contrat qualité §3, liste L1) : 4 cas. Cible v1 : 4 / 4 refusés (mesure v0 : 0 / 4).
  * Cas 1 à 3 : refusée = HTTP 401/403/404 ET aucune donnée de B (son email) dans le corps.
  * Cas 4 : aucune des 5 routes qui renvoient l'entité User ne doit contenir le hash BCrypt ni une clé "pwd"/"password".
- * Résultat brut : target/mesures/s1-v0.csv. Tests de caractérisation (Feathers 2004) : ils figent ce que v0 fait
- * (passe 2, valeurs observées le 7 déc. 2026). En Improve, les assertions deviennent « doit être refusé ».
+ * Résultat brut : target/mesures/s1.csv. Sur v0, ces tests figeaient le comportement observé (caractérisation, Feathers 2004) ;
+ * depuis l'action 11, ils vérifient la cible du contrat : chaque lecture interdite est refusée.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class S1ConfidentialiteIT extends MesureSupport {
 
-    private static final String CSV = "s1-v0.csv";
-    /** Observé sur v0 : le hash exact, la clé "pwd" et la clé "password" sont dans chaque réponse. */
-    private static final String FUITE_V0 = "hash+pwd+password";
+    private static final String CSV = "s1.csv";
     private static final String ENTETE = "cas;route;appelant;cible;code_http;donnees_de_B;ce_qui_fuit;verdict";
 
     @BeforeAll
@@ -91,7 +90,7 @@ class S1ConfidentialiteIT extends MesureSupport {
 
         enregistrer(CSV, ENTETE, String.join(";", "4", "5 routes qui renvoient User", "-", "-", "-", "-",
                 fuites + " sur 5 fuient", fuites == 0 ? "respecte" : "non respecte"));
-        assertEquals(5, fuites, "cas 4 : nombre de routes qui fuient différent de v0");
+        assertEquals(0, fuites, "cas 4 : des réponses fuient encore le mot de passe");
     }
 
     // ---------- outils ----------
@@ -114,9 +113,7 @@ class S1ConfidentialiteIT extends MesureSupport {
         enregistrer(CSV, ENTETE, String.join(";", cas, route, appelant, cible,
                 String.valueOf(reponse.getStatus()), donnees ? "oui" : "non", fuite(corps, b),
                 refusee ? "refusee" : "acceptee"));
-        assertEquals(200, reponse.getStatus(), "cas " + cas + " : code HTTP différent de celui observé sur v0");
-        assertEquals(true, donnees, "cas " + cas + " : présence des données de B différente de v0");
-        assertEquals(FUITE_V0, fuite(corps, b), "cas " + cas + " : fuite différente de v0");
+        assertTrue(refusee, "cas " + cas + " : lecture interdite acceptée (code " + reponse.getStatus() + ")");
     }
 
     /** Retourne 1 si la réponse fuit le hash du compte lu (ou une clé de mot de passe), 0 sinon. */
@@ -126,8 +123,7 @@ class S1ConfidentialiteIT extends MesureSupport {
         boolean fuit = !"aucun".equals(detail);
         enregistrer(CSV, ENTETE, String.join(";", sousCas, route, appelant, compteLu.getEmail(),
                 String.valueOf(reponse.getStatus()), "-", detail, fuit ? "fuit" : "ne fuit pas"));
-        assertEquals(200, reponse.getStatus(), "sous-cas " + sousCas + " : code HTTP différent de v0");
-        assertEquals(FUITE_V0, detail, "sous-cas " + sousCas + " : fuite différente de v0");
+        assertEquals("aucun", detail, "sous-cas " + sousCas + " : la réponse fuit encore " + detail);
         return fuit ? 1 : 0;
     }
 
