@@ -1,5 +1,6 @@
 package com.domiaffaire.api.controllers;
 
+import com.domiaffaire.api.config.ControleProprietaire;
 import com.domiaffaire.api.dto.*;
 import com.domiaffaire.api.entities.DomiciliationRequest;
 import com.domiaffaire.api.entities.User;
@@ -27,12 +28,16 @@ import java.io.IOException;
 @RequestMapping("/api/clients")
 @CrossOrigin(origins = "http://localhost:4200")
 public class ClientController {
+    private final ControleProprietaire controle;
     private final DomiAffaireServiceImpl service;
     private final DeadlineServiceImpl deadlineService;
     private final ReservationServiceImpl reservationService;
 
     @GetMapping("/{email}")
     public ResponseEntity<?> findUserByEmail(@PathVariable String email){
+        if (!controle.estMonEmail(email)) {
+            return ControleProprietaire.refus();
+        }
         try {
             User client = service.findUserByEmail(email);
             return ResponseEntity.ok(client);
@@ -45,6 +50,9 @@ public class ClientController {
     public ResponseEntity<?> updateUser(@RequestPart("image") MultipartFile file,
                                         @RequestPart("updateRequest") @Valid UpdateProfileRequest updateProfileRequest,
                                         @PathVariable String id) {
+        if (!controle.estMonCompte(id)) {
+            return ControleProprietaire.refus();
+        }
 
         try {
             byte[] imageBytes = file.getBytes();
@@ -61,6 +69,9 @@ public class ClientController {
 
     @PutMapping("/change-password/{id}")
     public ResponseEntity<?> changePassword(@RequestBody @Valid ChangePasswordRequest changePasswordRequest, @PathVariable String id){
+        if (!controle.estMonCompte(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.changePassword(id,changePasswordRequest);
             return  ResponseEntity.ok().body("{\"message\": \"Password has been changed successfully\"}");
@@ -80,6 +91,9 @@ public class ClientController {
 
     @DeleteMapping("/consultion-request/{id}")
     public ResponseEntity<?> cancelConsultationRequest(@PathVariable String id){
+        if (!controle.consultationEnvoyeeParMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.cancelConsultationRequest(id);
             return ResponseEntity.ok().body("{\"message\": \"Consultation request has been canceled successfully\"}");
@@ -90,6 +104,9 @@ public class ClientController {
 
     @DeleteMapping("/domiciliation-request/{id}")
     public ResponseEntity<?> cancelDomiciliationRequest(@PathVariable String id){
+        if (!controle.domiciliationAMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.cancelDomiciliationRequest(id);
             return ResponseEntity.ok().body("{\"message\": \"Domiciliation request has been canceled successfully\"}");
@@ -199,6 +216,9 @@ public class ClientController {
 
     @PostMapping("/domiciliation-requests/response-client/accept/{id}")
     public ResponseEntity<?> acceptContractTerms(@PathVariable String id) {
+        if (!controle.domiciliationAMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             String message = service.acceptContractTermsClient(id);
             return ResponseEntity.ok().body("{\"message\":\"" + message + "\"}");
@@ -209,6 +229,9 @@ public class ClientController {
 
     @PostMapping("/domiciliation-requests/response-client/reject/{id}")
     public ResponseEntity<?> protestContractTerms(@PathVariable String id, @RequestBody @Valid ClientResponse clientResponse) {
+        if (!controle.domiciliationAMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             String message = service.protestContractTermsClient(id,clientResponse);
             return ResponseEntity.ok().body("{\"message\":\"" + message + "\"}");

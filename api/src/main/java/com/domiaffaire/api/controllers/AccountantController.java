@@ -1,5 +1,6 @@
 package com.domiaffaire.api.controllers;
 
+import com.domiaffaire.api.config.ControleProprietaire;
 import com.domiaffaire.api.dto.BlogRequest;
 import com.domiaffaire.api.dto.ChangePasswordRequest;
 import com.domiaffaire.api.dto.UpdateProfileRequest;
@@ -22,6 +23,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 @RequestMapping("/api/accountants")
 public class AccountantController {
+    private final ControleProprietaire controle;
     private final DomiAffaireServiceImpl service;
 
     @GetMapping("/{email}")
@@ -38,6 +40,9 @@ public class AccountantController {
     public ResponseEntity<?> updateUser(@RequestPart("image") MultipartFile file,
                                         @RequestPart("updateRequest") @Valid UpdateProfileRequest updateProfileRequest,
                                         @PathVariable String id) {
+        if (!controle.estMonCompte(id)) {
+            return ControleProprietaire.refus();
+        }
 
         try {
             byte[] imageBytes = file.getBytes();
@@ -54,6 +59,9 @@ public class AccountantController {
 
     @PutMapping("/consultation-requests/accept/{id}")
     public ResponseEntity<?> validateConsultatiionRequest(@PathVariable String id){
+        if (!controle.consultationLibreOuAMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(service.validateConsultationRequest(id));
         } catch (UserNotFoundException e) {
@@ -65,6 +73,9 @@ public class AccountantController {
 
     @PutMapping("/consultation-requests/reject/{id}")
     public ResponseEntity<?> rejectConsultatiionRequest(@PathVariable String id){
+        if (!controle.consultationLibreOuAMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body("{\"message\":\"" + service.rejectConsultationRequest(id) + "\"}");
         } catch (UserNotFoundException e) {
@@ -76,6 +87,9 @@ public class AccountantController {
 
     @PutMapping("/change-password/{id}")
     public ResponseEntity<?> changePassword(@RequestBody @Valid ChangePasswordRequest changePasswordRequest, @PathVariable String id){
+        if (!controle.estMonCompte(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.changePassword(id,changePasswordRequest);
             return  ResponseEntity.ok().body("{\"message\": \"Password has been changed successfully\"}");
@@ -168,6 +182,9 @@ public class AccountantController {
     public ResponseEntity<?> updateBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
             ,@PathVariable String id
             ,@RequestPart("image") MultipartFile image) throws IOException{
+        if (!controle.blogEcritParMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             if (image != null && (image.getContentType().equals("image/jpeg")
                     ||  image.getContentType().equals("image/png")
@@ -194,6 +211,9 @@ public class AccountantController {
 
     @DeleteMapping("/blogs/{id}")
     public ResponseEntity<?> deleteBlog(@PathVariable String id){
+        if (!controle.blogEcritParMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.deleteBlog(id);
             return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Blog deleted successfully\"}");

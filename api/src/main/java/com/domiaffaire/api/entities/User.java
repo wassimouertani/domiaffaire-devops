@@ -1,5 +1,7 @@
 package com.domiaffaire.api.entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import com.domiaffaire.api.enums.UserRole;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
@@ -24,6 +26,7 @@ public class User implements UserDetails {
     @Id
     private String id;
     private String email;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String pwd;
     private byte[] image;
     private String name;
@@ -65,6 +68,7 @@ public class User implements UserDetails {
     }
 
     @Override
+    @JsonIgnore
     public String getPassword() {
         return pwd;
     }

@@ -1,5 +1,6 @@
 package com.domiaffaire.api.controllers;
 
+import com.domiaffaire.api.config.ControleProprietaire;
 import com.domiaffaire.api.dto.ChangePasswordRequest;
 import com.domiaffaire.api.dto.RecommendationRequest;
 import com.domiaffaire.api.dto.UpdateProfileRequest;
@@ -22,6 +23,7 @@ import java.io.IOException;
 @RequiredArgsConstructor
 @RequestMapping("/api/users")
 public class UserController {
+    private final ControleProprietaire controle;
     private final DomiAffaireServiceImpl service;
     final ReservationServiceImpl reservationService;
 
@@ -108,6 +110,9 @@ public class UserController {
 
     @DeleteMapping("/delete/{email}")
     public ResponseEntity<?> deleteUser(@PathVariable String email){
+        if (!controle.estMonEmail(email)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.deleteAccount(email);
             return ResponseEntity.ok().body("{\"message\": \"User has been deleted successfully\"}");
