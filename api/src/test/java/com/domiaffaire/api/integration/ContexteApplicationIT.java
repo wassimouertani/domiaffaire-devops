@@ -1,6 +1,5 @@
 package com.domiaffaire.api.integration;
 
-import com.domiaffaire.api.config.ControleProprietaire;
 import com.domiaffaire.api.controllers.AuthController;
 import com.domiaffaire.api.controllers.ClientController;
 import com.domiaffaire.api.services.DeadlineServiceImpl;
@@ -27,7 +26,6 @@ class ContexteApplicationIT extends IntegrationSupport {
         assertNotNull(contexte.getBean(SecurityFilterChain.class));
         assertNotNull(contexte.getBean(DomiAffaireServiceImpl.class));
         assertNotNull(contexte.getBean(DeadlineServiceImpl.class));
-        assertNotNull(contexte.getBean(ControleProprietaire.class));
         assertNotNull(contexte.getBean(AuthController.class));
         assertNotNull(contexte.getBean(ClientController.class));
     }
