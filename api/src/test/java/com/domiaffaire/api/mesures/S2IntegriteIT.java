@@ -44,7 +44,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * Tests de caractérisation (Feathers 2004) : ils constatent le comportement de v0.
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class S2IntegriteTest extends MesureSupport {
+class S2IntegriteIT extends MesureSupport {
 
     private static final String CSV = "s2-v0.csv";
     private static final String ENTETE = "num;route;attaquant;victime;code_http;objet_modifie;verdict";

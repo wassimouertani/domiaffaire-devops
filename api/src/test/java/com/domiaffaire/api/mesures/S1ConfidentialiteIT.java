@@ -23,7 +23,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * (passe 2, valeurs observées le 7 déc. 2026). En Improve, les assertions deviennent « doit être refusé ».
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class S1ConfidentialiteTest extends MesureSupport {
+class S1ConfidentialiteIT extends MesureSupport {
 
     private static final String CSV = "s1-v0.csv";
     /** Observé sur v0 : le hash exact, la clé "pwd" et la clé "password" sont dans chaque réponse. */
