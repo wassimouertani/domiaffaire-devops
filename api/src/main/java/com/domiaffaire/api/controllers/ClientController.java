@@ -66,6 +66,9 @@ public class ClientController {
 
     @PutMapping("/change-password/{id}")
     public ResponseEntity<?> changePassword(@RequestBody @Valid ChangePasswordRequest changePasswordRequest, @PathVariable String id){
+        if (!controle.estMonCompte(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.changePassword(id,changePasswordRequest);
             return  ResponseEntity.ok().body("{\"message\": \"Password has been changed successfully\"}");
@@ -98,6 +101,9 @@ public class ClientController {
 
     @DeleteMapping("/domiciliation-request/{id}")
     public ResponseEntity<?> cancelDomiciliationRequest(@PathVariable String id){
+        if (!controle.domiciliationAMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             service.cancelDomiciliationRequest(id);
             return ResponseEntity.ok().body("{\"message\": \"Domiciliation request has been canceled successfully\"}");
@@ -220,6 +226,9 @@ public class ClientController {
 
     @PostMapping("/domiciliation-requests/response-client/reject/{id}")
     public ResponseEntity<?> protestContractTerms(@PathVariable String id, @RequestBody @Valid ClientResponse clientResponse) {
+        if (!controle.domiciliationAMoi(id)) {
+            return ControleProprietaire.refus();
+        }
         try {
             String message = service.protestContractTermsClient(id,clientResponse);
             return ResponseEntity.ok().body("{\"message\":\"" + message + "\"}");
