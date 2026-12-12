@@ -5,7 +5,10 @@
   python scripts/sonar_ci.py iso-ecart base.json tete.json --caracteristiques Maintainability,Security
       compare deux valeurs ISO 5055 retenues (sorties de iso5055_compter.py) : base de la PR et code de la PR.
       Échoue (code 3) si une caractéristique a plus d'occurrences qu'à la base (clause 9 : une mesure = un nombre
-      d'occurrences ; cible du plan d'action 19 : 0 nouvelle occurrence en Maintenabilité et en Sécurité).
+      d'occurrences ; cible du plan d'action 19 : 0 nouvelle occurrence en Maintenabilité et en Sécurité) ;
+  python scripts/sonar_ci.py revues qualite/revues-securite.json --projet <clé>
+      applique les revues de sécurité écrites dans le dépôt : chaque alerte listée (règle + fichier) est
+      acceptée dans SonarQube avec sa justification en commentaire. Même fichier pour le pipeline et la re-mesure v1.
 
 Variables : SONAR_HOST_URL (défaut http://localhost:9000), SONAR_TOKEN (obligatoire pour « porte »).
 """
@@ -56,6 +59,16 @@ def iso_ecart(base, tete, caracteristiques):
     print("\nISO 5055 : 0 nouvelle occurrence en " + " / ".join(caracteristiques))
 
 
+def revues(fichier, projet):
+    for r in json.loads(Path(fichier).read_text(encoding="utf-8"))["revues"]:
+        issues = api("GET", "issues/search", componentKeys=projet, rules=r["regle"],
+                     issueStatuses="OPEN,CONFIRMED", ps=500)["issues"]
+        for i in [i for i in issues if i["component"].endswith(r["fichier"])]:
+            api("POST", "issues/add_comment", issue=i["key"], text="Revue de sécurité : " + r["justification"])
+            api("POST", "issues/do_transition", issue=i["key"], transition="accept")
+            print(f"  {r['regle']} {r['fichier']} ligne {i.get('line')} : acceptée ({r['revue_par']})")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -63,9 +76,12 @@ def main():
     p = sous.add_parser("porte"); p.add_argument("fichier")
     i = sous.add_parser("iso-ecart"); i.add_argument("base"); i.add_argument("tete")
     i.add_argument("--caracteristiques", default="Maintainability,Security")
+    r = sous.add_parser("revues"); r.add_argument("fichier"); r.add_argument("--projet", required=True)
     a = ap.parse_args()
     if a.commande == "porte":
         porte(a.fichier)
+    elif a.commande == "revues":
+        revues(a.fichier, a.projet)
     else:
         iso_ecart(a.base, a.tete, a.caracteristiques.split(","))
 

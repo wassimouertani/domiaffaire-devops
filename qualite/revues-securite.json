@@ -1,0 +1,4 @@
+{
+  "description": "Alertes de sécurité SonarQube revues par l'équipe : règle, fichier, justification écrite et relecteur. Appliqué par scripts/sonar_ci.py revues (pipeline et re-mesure v1). Une alerte n'entre ici qu'avec une justification acceptée en revue de PR.",
+  "revues": []
+}

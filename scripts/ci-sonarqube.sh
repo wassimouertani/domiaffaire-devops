@@ -81,6 +81,8 @@ JACOCO=api/target/site/jacoco-total/jacoco.xml
 [ "$PARTIE" = api ] && [ -f "$JACOCO" ] && OPTS_PR+=(-Dsonar.coverage.jacoco.xmlReportPaths="$PWD/$JACOCO")
 QG=0
 analyser "$PWD" "pr-$(git rev-parse --short HEAD)" "" "${OPTS_PR[@]}" || QG=$?
+echo "== Revues de sécurité écrites dans le dépôt (qualite/revues-securite.json)"
+python3 scripts/sonar_ci.py revues qualite/revues-securite.json --projet "$KEY"
 rapport_iso pr
 
 echo "== 5. ISO 5055 : nouvelles occurrences (base -> PR)"
