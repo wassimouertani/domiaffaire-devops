@@ -35,6 +35,9 @@ public class ClientController {
 
     @GetMapping("/{email}")
     public ResponseEntity<?> findUserByEmail(@PathVariable String email){
+        if (!controle.estMonEmail(email)) {
+            return ControleProprietaire.refus();
+        }
         try {
             User client = service.findUserByEmail(email);
             return ResponseEntity.ok(client);

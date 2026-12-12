@@ -2,7 +2,6 @@ package com.domiaffaire.api.controllers;
 
 import com.domiaffaire.api.dto.*;
 import com.domiaffaire.api.entities.User;
-import com.domiaffaire.api.exceptions.UserNotFoundException;
 import com.domiaffaire.api.exceptions.WrongCodeAccountantException;
 import com.domiaffaire.api.mappers.Mapper;
 import com.domiaffaire.api.repositories.UserRepository;
@@ -39,16 +38,6 @@ public class AuthController {
     private final UserRepository userRepository;
     private Set<String> tokenBlacklist = new HashSet<>();
     private final DomiAffaireServiceImpl service;
-
-    @GetMapping("/{email}")
-    public ResponseEntity<?> findClientByEmail(@PathVariable String email){
-        try {
-            User client = service.findUserByEmail(email);
-            return ResponseEntity.ok(client);
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
-    }
 
 
     @PostMapping(value = "/signup", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
@@ -102,11 +91,6 @@ public class AuthController {
 
 
 
-    @GetMapping("/clients")
-    public ResponseEntity<List<User>> getAllUsers(){
-        List<User> users = userRepository.findAll();
-        return ResponseEntity.ok(users);
-    }
 
 
 
