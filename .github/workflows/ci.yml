@@ -92,6 +92,8 @@ jobs:
       - name: Clé JWT de test (aléatoire, jamais écrite dans le dépôt)
         run: |
           k="$(openssl rand -base64 48 | tr -d '\n')"; echo "::add-mask::$k"; echo "JWT_SECRET=$k" >> "$GITHUB_ENV"
+      - name: Testcontainers avec le Docker récent du runner (même réglage que le service analyse)
+        run: echo "api.version=1.44" > ~/.docker-java.properties
       - name: Tests d'intégration (un échec fait échouer le pipeline)
         run: ./mvnw $MAVEN_ARGS verify -DskipUTs=true
       - uses: actions/upload-artifact@v4
