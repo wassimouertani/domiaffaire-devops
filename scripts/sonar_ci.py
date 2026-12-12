@@ -8,7 +8,10 @@
       d'occurrences ; cible du plan d'action 19 : 0 nouvelle occurrence en Maintenabilité et en Sécurité) ;
   python scripts/sonar_ci.py revues qualite/revues-securite.json --projet <clé>
       applique les revues de sécurité écrites dans le dépôt : chaque alerte listée (règle + fichier) est
-      acceptée dans SonarQube avec sa justification en commentaire. Même fichier pour le pipeline et la re-mesure v1.
+      acceptée dans SonarQube avec sa justification en commentaire. Même fichier pour le pipeline et la re-mesure v1 ;
+  python scripts/sonar_ci.py statut --projet <clé>
+      verdict final du Quality Gate, lu après les revues : conditions en échec et problèmes ouverts du nouveau code.
+      Échoue (code 2) si le Quality Gate n'est pas vert.
 
 Variables : SONAR_HOST_URL (défaut http://localhost:9000), SONAR_TOKEN (obligatoire pour « porte »).
 """
@@ -69,6 +72,22 @@ def revues(fichier, projet):
             print(f"  {r['regle']} {r['fichier']} ligne {i.get('line')} : acceptée ({r['revue_par']})")
 
 
+def statut(projet):
+    """Verdict final du Quality Gate (après les revues) : conditions en échec et problèmes du nouveau code."""
+    s = api("GET", "qualitygates/project_status", projectKey=projet)["projectStatus"]
+    print(f"Quality Gate : {s['status']}")
+    for c in s.get("conditions", []):
+        if c["status"] == "ERROR":
+            print(f"  condition en échec : {c['metricKey']} = {c.get('actualValue')} (seuil {c['comparator']} {c['errorThreshold']})")
+    if s["status"] != "OK":
+        nouveaux = api("GET", "issues/search", componentKeys=projet, inNewCodePeriod="true",
+                       issueStatuses="OPEN,CONFIRMED", types="VULNERABILITY,BUG", ps=100)["issues"]
+        print(f"  problèmes ouverts du nouveau code (vulnérabilités, bugs) : {len(nouveaux)}")
+        for i in nouveaux:
+            print(f"    {i['type']:13} {i['rule']:18} {i['component'].split(':', 1)[-1]}:{i.get('line', '-')}  {i['message']}")
+        sys.exit(2)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -77,9 +96,12 @@ def main():
     i = sous.add_parser("iso-ecart"); i.add_argument("base"); i.add_argument("tete")
     i.add_argument("--caracteristiques", default="Maintainability,Security")
     r = sous.add_parser("revues"); r.add_argument("fichier"); r.add_argument("--projet", required=True)
+    s = sous.add_parser("statut"); s.add_argument("--projet", required=True)
     a = ap.parse_args()
     if a.commande == "porte":
         porte(a.fichier)
+    elif a.commande == "statut":
+        statut(a.projet)
     elif a.commande == "revues":
         revues(a.fichier, a.projet)
     else:
