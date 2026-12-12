@@ -66,10 +66,16 @@ Couverture mesurée par le pipeline (JaCoCo 0.8.11, unitaires + intégration) : 
 du job. Rien n'est réglé à la main : `scripts/ci-sonarqube.sh` prépare le serveur neuf (`scripts/preparer-sonarqube.sh`
 avec `SANS_V0=1`), restaure le profil DomiAffaire de la phase 2, crée le Quality Gate depuis
 `qualite/quality-gate.json` et applique les revues de sécurité de `qualite/revues-securite.json`.
+SonarQube ajoute ses propres conditions à un Quality Gate neuf (couverture du nouveau code ≥ 80 %, duplication ≤ 3 %,
+hotspots revus à 100 %, 0 nouveau problème) : le pipeline les retire, pour que le Quality Gate appliqué soit exactement
+celui du fichier, donc du contrat qualité (§5.1 : « pas ceux par défaut de l'outil »).
 Le pipeline analyse la base puis le code de la PR : les conditions portent sur ce que la PR a changé.
 
-**Action 21 : bloquant.** L'analyse attend le résultat du Quality Gate (`sonar.qualitygate.wait=true`) : s'il est
-rouge, le job échoue, donc le pipeline échoue et la fusion est refusée (règle de branche : pipeline vert obligatoire).
+**Action 21 : bloquant.** L'analyse attend le résultat du Quality Gate (`sonar.qualitygate.wait=true`), puis les
+revues de sécurité sont appliquées et le verdict final est relu (`scripts/sonar_ci.py statut`) : s'il est rouge, le
+job affiche les conditions en échec et les problèmes du nouveau code, puis échoue, donc le pipeline échoue. Pour que
+la fusion soit refusée, les jobs du workflow `ci` doivent être déclarés « status checks » obligatoires dans les règles
+de `develop` et `main` (réglage d'administrateur du dépôt, demandé à Wassim).
 
 **Action 19 : ISO 5055.** Après chaque analyse, le pipeline produit le rapport ISO 5055 (outil `sonarqube-iso5055`,
 commit `eeeb61f`, puis `scripts/iso5055_compter.py`, comme en phase 2) et le publie en artefact
