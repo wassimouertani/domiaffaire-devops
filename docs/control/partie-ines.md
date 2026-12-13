@@ -90,7 +90,7 @@ correction dédiée dans le plan.
 En préparant la re-mesure, la revue CSRF (`java:S4502`) n'était **jamais appliquée** par le pipeline : SonarQube
 donne le chemin `src/main/...` (depuis le dossier `api/`), le fichier de revues donne `api/src/main/...`, et la
 comparaison ne trouvait rien. Le Quality Gate restait vert seulement parce qu'il porte sur le nouveau code. Corrigé
-dans la PR #35 (comparaison sur la fin du chemin, et une ligne écrite quand aucune alerte ne correspond). Dans la
+dans la PR #38 (comparaison sur la fin du chemin, et une ligne écrite quand aucune alerte ne correspond). Dans la
 mesure v1 : « java:S4502 ... ligne 43 : acceptée ». C'est le rôle de la phase Control : une mesure rejouée avec
 les mêmes outils a montré un écart entre ce que le pipeline disait faire et ce qu'il faisait.
 
