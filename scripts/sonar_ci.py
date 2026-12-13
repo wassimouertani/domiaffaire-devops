@@ -71,10 +71,15 @@ def revues(fichier, projet):
     for r in json.loads(Path(fichier).read_text(encoding="utf-8"))["revues"]:
         issues = api("GET", "issues/search", componentKeys=projet, rules=r["regle"],
                      issueStatuses="OPEN,CONFIRMED", ps=500)["issues"]
-        for i in [i for i in issues if i["component"].endswith(r["fichier"])]:
+        # SonarQube donne le chemin depuis le dossier analysé (api/ ou web-client-07-06-2024/), sans ce dossier :
+        # « cle:src/main/... ». Le fichier de revue donne le chemin depuis la racine du dépôt : on compare la fin.
+        trouvees = [i for i in issues if ("/" + r["fichier"]).endswith("/" + i["component"].split(":", 1)[-1])]
+        for i in trouvees:
             api("POST", "issues/add_comment", issue=i["key"], text="Revue de sécurité : " + r["justification"])
             api("POST", "issues/do_transition", issue=i["key"], transition="accept")
             print(f"  {r['regle']} {r['fichier']} ligne {i.get('line')} : acceptée ({r['revue_par']})")
+        if not trouvees:
+            print(f"  {r['regle']} {r['fichier']} : aucune alerte ouverte dans {projet}")
 
 
 def statut(projet):
