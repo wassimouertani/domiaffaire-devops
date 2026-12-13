@@ -23,7 +23,9 @@
 #   VERSION         nom de la mesure, défaut v1 (projets SonarQube domiaffaire-api-<VERSION>, domiaffaire-web-<VERSION>)
 #   SONAR_HOST_URL  défaut http://localhost:9000
 #   SORTIE          défaut ./analyse-sortie/ines-<VERSION> (hors docs/, à ne pas commiter)
-#   COPIER=1        copie les résultats dans docs/mesures/<VERSION>/ (refusé si REF n'est pas v1-final)
+#   MESURE_V1_AVANT_TAG=1  mesure v1 de la partie d'Ines sur REF avant le tag v1-final (accord de l'enseignante :
+#                   la partie d'Ines est mesurée dès que ses actions sont fusionnées, sans attendre l'équipe)
+#   COPIER=1        copie les résultats dans docs/mesures/<VERSION>/ (seulement pour v1-final ou MESURE_V1_AVANT_TAG=1)
 
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -51,6 +53,7 @@ done
 COMMIT="$(git rev-parse -q --verify "$REF^{commit}")" \
   || { echo "$REF introuvable (tag v1-final pas encore posé ? git fetch --tags)"; exit 1; }
 OFFICIEL=non; [ "$REF" = v1-final ] && OFFICIEL=oui
+[ "${MESURE_V1_AVANT_TAG:-0}" = "1" ] && OFFICIEL=avant-tag
 
 TRAVAIL="$(mktemp -d)"
 trap 'rm -rf "$TRAVAIL" 2>/dev/null || true' EXIT
@@ -166,7 +169,7 @@ echo "== Tableau v0 -> $VERSION"
 [ -n "${GITHUB_STEP_SUMMARY:-}" ] && cat "$SORTIE/resume-ines-$VERSION.md" >> "$GITHUB_STEP_SUMMARY"
 
 if [ "${COPIER:-0}" = "1" ]; then
-  [ "$OFFICIEL" = oui ] || { echo "COPIER=1 refusé : $REF n'est pas v1-final (chiffres d'essai)"; exit 1; }
+  [ "$OFFICIEL" != non ] || { echo "COPIER=1 refusé : $REF n'est pas v1-final (chiffres d'essai)"; exit 1; }
   D="docs/mesures/$VERSION"
   mkdir -p "$D"/{tests,securite-tests/s1,securite-tests/s2,iso5055}
   cp -r "$SORTIE/tests/jacoco-$VERSION" "$D/tests/"

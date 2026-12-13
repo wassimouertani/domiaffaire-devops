@@ -119,7 +119,11 @@ def main():
                       f"{i1.get('Reliability', 0)} | - | - |")
 
     print(f"## Mesures {v} d'Ines : {a.ref} ({a.commit[:7]})\n")
-    if a.officiel != "oui":
+    if a.officiel == "avant-tag":
+        print(f"> Mesure v1 de la partie d'Ines sur {a.ref} ({a.commit[:7]}), avant le tag v1-final, avec l'accord de "
+              "l'enseignante : toutes les actions d'Ines sont fusionnées dans ce commit, celles des autres membres pas "
+              "encore. Mêmes outils et réglages que v0.\n")
+    elif a.officiel != "oui":
         print(f"> **Essai** : {a.ref} n'est pas le tag v1-final, ces chiffres ne sont pas la mesure officielle.\n")
     print(f"| Mesure | v0 | {v} | Seuil | Verdict |\n|---|---|---|---|---|")
     print("\n".join(lignes))

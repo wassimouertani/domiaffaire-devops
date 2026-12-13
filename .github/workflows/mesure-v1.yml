@@ -2,7 +2,8 @@
 # Script : scripts/mesure-v1-ines.sh ; tableau v0 -> v1 -> seuil dans le résumé du run et dans l'artefact.
 #   - push du tag v1-final : mesure officielle ;
 #   - lancement à la main (onglet Actions, « Run workflow ») : essai sur un commit ou une branche ;
-#   - PR qui change ce workflow ou ses scripts : essai sur le code de la PR (vérifie que la mesure marche).
+#   - PR qui change ce workflow ou ses scripts : mesure de develop (base de la PR) avec les scripts de la PR,
+#     comptée comme v1 de la partie d'Ines avant le tag (accord de l'enseignante, voir le script).
 name: mesure-v1
 
 on:
@@ -53,7 +54,8 @@ jobs:
           case "${{ github.event_name }}" in
             push)              echo "ref=v1-final" >> "$GITHUB_OUTPUT"; echo "version=v1" >> "$GITHUB_OUTPUT" ;;
             workflow_dispatch) echo "ref=origin/${{ inputs.ref }}" >> "$GITHUB_OUTPUT"; echo "version=essai" >> "$GITHUB_OUTPUT" ;;
-            *)                 echo "ref=HEAD" >> "$GITHUB_OUTPUT"; echo "version=essai" >> "$GITHUB_OUTPUT" ;;
+            *)                 echo "ref=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"; echo "version=v1" >> "$GITHUB_OUTPUT"
+                               echo "MESURE_V1_AVANT_TAG=1" >> "$GITHUB_ENV" ;;
           esac
       - name: Mesures (tests, JaCoCo, SonarQube, ISO 5055) et tableau v0 -> v1
         env:
