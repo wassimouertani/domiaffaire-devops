@@ -1,0 +1,273 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.domiaffaire:api >-------------------------
+[INFO] Building api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (default) @ api ---
+[INFO] argLine set to -javaagent:/home/runner/.m2/repository/org/jacoco/org.jacoco.agent/0.8.11/org.jacoco.agent-0.8.11-runtime.jar=destfile=/tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ api ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 132 source files with javac [debug release 17] to target/classes
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Chat.java:[24,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Chat.java:[31,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Faq.java:[22,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Reservation.java:[24,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Reservation.java:[27,31] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/ResponseDomiAdmin.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Deadline.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/User.java:[39,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/User.java:[40,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/User.java:[41,17] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/User.java:[47,39] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/User.java:[50,24] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/User.java:[53,23] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/User.java:[56,24] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Blog.java:[22,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Blog.java:[31,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/DomiciliationRequest.java:[53,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/DomiciliationRequest.java:[61,40] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/DomiciliationRequest.java:[69,17] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Pack.java:[26,23] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Pack.java:[27,17] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/ConsultationRequest.java:[29,32] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/ReservationRequest.java:[25,26] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/ReservationRequest.java:[33,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/ResponseClient.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/BlogCategory.java:[25,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/BlogCategory.java:[28,16] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Message.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Room.java:[24,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/entities/Room.java:[25,26] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/dto/AdminDTO.java:[5,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[INFO] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java: /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java uses or overrides a deprecated API.
+[INFO] /tmp/tmp.a9Nj60hBWR/tests/api/src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ api ---
+[INFO] skip non existing resourceDirectory /tmp/tmp.a9Nj60hBWR/tests/api/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ api ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 10 source files with javac [debug release 17] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.0.0:test (default-test) @ api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.domiaffaire.api.services.DomiAffaireServiceImplTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.675 s - in com.domiaffaire.api.services.DomiAffaireServiceImplTest
+[INFO] Running com.domiaffaire.api.services.DeadlineServiceImplTest
+01:10:06.543 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+01:10:06.549 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+01:10:06.568 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+01:10:06.568 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+01:10:06.582 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+01:10:06.583 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+01:10:06.606 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.642 s - in com.domiaffaire.api.services.DeadlineServiceImplTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ api ---
+[INFO] Loading execution data file /tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco.exec
+[INFO] Analyzed bundle 'api' with 127 classes
+[INFO] 
+[INFO] --- jar:3.3.0:jar (default-jar) @ api ---
+[INFO] Building jar: /tmp/tmp.a9Nj60hBWR/tests/api/target/api-0.0.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.1.6:repackage (repackage) @ api ---
+[INFO] Replacing main artifact /tmp/tmp.a9Nj60hBWR/tests/api/target/api-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /tmp/tmp.a9Nj60hBWR/tests/api/target/api-0.0.1-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent-integration (agent-it) @ api ---
+[INFO] argLine set to -javaagent:/home/runner/.m2/repository/org/jacoco/org.jacoco.agent/0.8.11/org.jacoco.agent-0.8.11-runtime.jar=destfile=/tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco-it.exec
+[INFO] 
+[INFO] --- failsafe:3.0.0:integration-test (default) @ api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.domiaffaire.api.integration.ContexteApplicationIT
+01:10:10.604 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.domiaffaire.api.integration.ContexteApplicationIT]: ContexteApplicationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:10:10.968 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.domiaffaire.api.ApiApplication for test class com.domiaffaire.api.integration.ContexteApplicationIT
+01:10:11.605 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+01:10:13.212 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+01:10:13.220 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+01:10:13.249 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.4.2
+  API Version: 1.54
+  Operating System: Ubuntu 26.04.1 LTS
+  Total Memory: 15700 MB
+01:10:13.491 [main] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling docker image: testcontainers/ryuk:0.5.1. Please be patient; this may take some time but only needs to be done once.
+01:10:13.797 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Starting to pull image
+01:10:13.872 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+01:10:13.993 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling image layers:  2 pending,  1 downloaded,  0 extracted, (0 bytes/? MB)
+01:10:14.092 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling image layers:  1 pending,  2 downloaded,  0 extracted, (2 MB/? MB)
+01:10:14.094 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling image layers:  0 pending,  3 downloaded,  0 extracted, (2 MB/5 MB)
+01:10:14.098 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling image layers:  0 pending,  3 downloaded,  1 extracted, (2 MB/5 MB)
+01:10:14.104 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling image layers:  0 pending,  3 downloaded,  2 extracted, (2 MB/5 MB)
+01:10:14.136 [docker-java-stream-1538878498] INFO tc.testcontainers/ryuk:0.5.1 -- Pulling image layers:  0 pending,  3 downloaded,  3 extracted, (2 MB/5 MB)
+01:10:14.204 [main] INFO tc.testcontainers/ryuk:0.5.1 -- Creating container for image: testcontainers/ryuk:0.5.1
+01:10:14.933 [main] INFO tc.testcontainers/ryuk:0.5.1 -- Container testcontainers/ryuk:0.5.1 is starting: 0b3c1937b1cf232c0dfec66d025279f40f9d1d27fc5647dcb6ba5146f2ef25a8
+01:10:15.208 [main] INFO tc.testcontainers/ryuk:0.5.1 -- Container testcontainers/ryuk:0.5.1 started in PT1.940092933S
+01:10:15.216 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+01:10:15.217 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+01:10:15.217 [main] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+01:10:15.221 [main] INFO tc.mongo:6.0 -- Pulling docker image: mongo:6.0. Please be patient; this may take some time but only needs to be done once.
+01:10:15.402 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Starting to pull image
+01:10:15.403 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+01:10:15.632 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  7 pending,  1 downloaded,  0 extracted, (0 bytes/? MB)
+01:10:15.637 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  6 pending,  2 downloaded,  0 extracted, (0 bytes/? MB)
+01:10:15.642 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  5 pending,  3 downloaded,  0 extracted, (0 bytes/? MB)
+01:10:15.643 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  4 pending,  4 downloaded,  0 extracted, (0 bytes/? MB)
+01:10:15.652 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  3 pending,  5 downloaded,  0 extracted, (2 MB/? MB)
+01:10:15.728 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  2 pending,  6 downloaded,  0 extracted, (2 MB/? MB)
+01:10:15.731 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  2 pending,  7 downloaded,  0 extracted, (15 MB/? MB)
+01:10:15.832 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  2 pending,  8 downloaded,  0 extracted, (39 MB/? MB)
+01:10:15.932 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  1 pending,  9 downloaded,  0 extracted, (56 MB/? MB)
+01:10:17.129 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  1 pending,  9 downloaded,  1 extracted, (171 MB/? MB)
+01:10:17.134 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  1 pending,  9 downloaded,  2 extracted, (171 MB/? MB)
+01:10:17.136 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  1 pending,  9 downloaded,  3 extracted, (171 MB/? MB)
+01:10:17.137 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  1 pending,  9 downloaded,  4 extracted, (171 MB/? MB)
+01:10:17.230 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  1 pending,  9 downloaded,  5 extracted, (180 MB/? MB)
+01:10:17.237 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  1 pending,  9 downloaded,  6 extracted, (180 MB/? MB)
+01:10:18.228 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  0 pending, 10 downloaded,  6 extracted, (258 MB/265 MB)
+01:10:21.898 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  0 pending, 10 downloaded,  7 extracted, (258 MB/265 MB)
+01:10:21.899 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pulling image layers:  0 pending, 10 downloaded,  8 extracted, (258 MB/265 MB)
+01:10:21.900 [docker-java-stream--362022942] INFO tc.mongo:6.0 -- Pull complete. 10 layers, pulled in 6s (downloaded 258 MB at 43 MB/s)
+01:10:21.932 [main] INFO tc.mongo:6.0 -- Creating container for image: mongo:6.0
+01:10:24.631 [main] INFO tc.mongo:6.0 -- Container mongo:6.0 is starting: cbb197ed36df5ad14470ce97a74e88182b7d9bc850f88398becbbd534b15ecbc
+01:10:25.142 [main] INFO tc.mongo:6.0 -- Container mongo:6.0 started in PT9.924454837S
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::               (v3.1.10)
+
+2026-12-13T01:10:27.080Z  INFO 3280 --- [           main] c.d.a.integration.ContexteApplicationIT  : Starting ContexteApplicationIT using Java 17.0.21.1 with PID 3280 (started by runner in /tmp/tmp.a9Nj60hBWR/tests/api)
+2026-12-13T01:10:27.081Z  INFO 3280 --- [           main] c.d.a.integration.ContexteApplicationIT  : No active profile set, falling back to 1 default profile: "default"
+2026-12-13T01:10:28.540Z  INFO 3280 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-12-13T01:10:28.807Z  INFO 3280 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 250 ms. Found 15 MongoDB repository interfaces.
+2026-12-13T01:10:29.841Z  INFO 3280 --- [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "4.9.1"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "7.0.0-1018-aws"}, "platform": "Java/Eclipse Adoptium/17.0.21.1+2"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, streamFactoryFactory=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@b61c70e, com.mongodb.Jep395RecordCodecProvider@7a2daa29]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:32769], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='30000 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, sendBufferSize=0}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, sendBufferSize=0}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, contextProvider=null}
+2026-12-13T01:10:29.875Z  INFO 3280 --- [localhost:32769] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:32769, type=REPLICA_SET_PRIMARY, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=17, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=63187709, setName='docker-rs', canonicalAddress=cbb197ed36df:27017, hosts=[cbb197ed36df:27017], passives=[], arbiters=[], primary='cbb197ed36df:27017', tagSet=TagSet{[]}, electionId=7fffffff0000000000000001, setVersion=1, topologyVersion=TopologyVersion{processId=6b1df080c39c8e6a2489f96a, counter=6}, lastWriteDate=Sun Dec 13 01:10:25 UTC 2026, lastUpdateTimeNanos=114729533415}
+2026-12-13T01:10:31.936Z  INFO 3280 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@4b6d894d, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@459c0f38, org.springframework.security.web.context.SecurityContextHolderFilter@7d5f59b4, org.springframework.security.web.header.HeaderWriterFilter@6cfe48a4, org.springframework.security.web.authentication.logout.LogoutFilter@6c65578d, com.domiaffaire.api.config.JwtAuthenticationFilter@64fc2612, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@7d51e3df, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@45b4135, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@1a696f6c, org.springframework.security.web.session.SessionManagementFilter@7f5c8208, org.springframework.security.web.access.ExceptionTranslationFilter@5a405b0f, org.springframework.security.web.access.intercept.AuthorizationFilter@4f7820f8]
+2026-12-13T01:10:32.294Z  INFO 3280 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-12-13T01:10:32.298Z  INFO 3280 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@4a5dbec]]
+2026-12-13T01:10:32.298Z  INFO 3280 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-12-13T01:10:32.307Z  INFO 3280 --- [           main] c.d.a.integration.ContexteApplicationIT  : Started ContexteApplicationIT in 5.927 seconds (process running for 23.678)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.572 s - in com.domiaffaire.api.integration.ContexteApplicationIT
+[INFO] Running com.domiaffaire.api.integration.ParcoursServicesIT
+2026-12-13T01:10:33.770Z  INFO 3280 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.domiaffaire.api.integration.ParcoursServicesIT]: ParcoursServicesIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T01:10:33.781Z  INFO 3280 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.domiaffaire.api.ApiApplication for test class com.domiaffaire.api.integration.ParcoursServicesIT
+2026-12-13T01:10:35.144Z  INFO 3280 --- [           main] c.d.api.services.DomiAffaireServiceImpl  : Saved Blogs size : 1
+2026-12-13T01:10:35.179Z  INFO 3280 --- [           main] c.d.api.services.DomiAffaireServiceImpl  : Size of saved blogs : 1
+2026-12-13T01:10:35.198Z  INFO 3280 --- [           main] c.d.api.services.DomiAffaireServiceImpl  : Saved Blogs size : 0
+2026-12-13T01:10:35.204Z  INFO 3280 --- [           main] c.d.api.services.DomiAffaireServiceImpl  : Size of saved blogs : 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.662 s - in com.domiaffaire.api.integration.ParcoursServicesIT
+[INFO] Running com.domiaffaire.api.integration.ParcoursAdministrationIT
+2026-12-13T01:10:35.443Z  INFO 3280 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.domiaffaire.api.integration.ParcoursAdministrationIT]: ParcoursAdministrationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T01:10:35.448Z  INFO 3280 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.domiaffaire.api.ApiApplication for test class com.domiaffaire.api.integration.ParcoursAdministrationIT
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.957 s - in com.domiaffaire.api.integration.ParcoursAdministrationIT
+[INFO] Running com.domiaffaire.api.mesures.S2IntegriteIT
+2026-12-13T01:10:36.420Z  INFO 3280 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.domiaffaire.api.mesures.S2IntegriteIT]: S2IntegriteIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T01:10:36.449Z  INFO 3280 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.domiaffaire.api.ApiApplication for test class com.domiaffaire.api.mesures.S2IntegriteIT
+2026-12-13T01:10:36.451Z  INFO 3280 --- [           main] tc.mongo:6.0                             : Creating container for image: mongo:6.0
+2026-12-13T01:10:36.816Z  INFO 3280 --- [           main] tc.mongo:6.0                             : Container mongo:6.0 is starting: f9d0bd43dd2e9d773913d80b6766c5fe6c77fc2d207bd6e1f47257d5f2a0ef81
+2026-12-13T01:10:37.180Z  INFO 3280 --- [           main] tc.mongo:6.0                             : Container mongo:6.0 started in PT0.729004375S
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::               (v3.1.10)
+
+2026-12-13T01:10:37.894Z  INFO 3280 --- [           main] c.domiaffaire.api.mesures.S2IntegriteIT  : Starting S2IntegriteIT using Java 17.0.21.1 with PID 3280 (started by runner in /tmp/tmp.a9Nj60hBWR/tests/api)
+2026-12-13T01:10:37.895Z  INFO 3280 --- [           main] c.domiaffaire.api.mesures.S2IntegriteIT  : No active profile set, falling back to 1 default profile: "default"
+2026-12-13T01:10:38.009Z  INFO 3280 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-12-13T01:10:38.024Z  INFO 3280 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 15 ms. Found 15 MongoDB repository interfaces.
+2026-12-13T01:10:38.099Z  INFO 3280 --- [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "4.9.1"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "7.0.0-1018-aws"}, "platform": "Java/Eclipse Adoptium/17.0.21.1+2"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, streamFactoryFactory=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@b61c70e, com.mongodb.Jep395RecordCodecProvider@7a2daa29]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:32770], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='30000 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, sendBufferSize=0}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, sendBufferSize=0}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, contextProvider=null}
+2026-12-13T01:10:38.104Z  INFO 3280 --- [localhost:32770] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:32770, type=REPLICA_SET_PRIMARY, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=17, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=4023047, setName='docker-rs', canonicalAddress=f9d0bd43dd2e:27017, hosts=[f9d0bd43dd2e:27017], passives=[], arbiters=[], primary='f9d0bd43dd2e:27017', tagSet=TagSet{[]}, electionId=7fffffff0000000000000001, setVersion=1, topologyVersion=TopologyVersion{processId=6b1df08cdcb96c4c6933b8f1, counter=6}, lastWriteDate=Sun Dec 13 01:10:37 UTC 2026, lastUpdateTimeNanos=122958852800}
+2026-12-13T01:10:38.321Z  INFO 3280 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@43ea41d9, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@51fba518, org.springframework.security.web.context.SecurityContextHolderFilter@90c4b53, org.springframework.security.web.header.HeaderWriterFilter@5b724a76, org.springframework.security.web.authentication.logout.LogoutFilter@59b97753, com.domiaffaire.api.config.JwtAuthenticationFilter@2ec23a05, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@5d32abce, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@14da7be4, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@408a0df, org.springframework.security.web.session.SessionManagementFilter@2310ad09, org.springframework.security.web.access.ExceptionTranslationFilter@6df723a7, org.springframework.security.web.access.intercept.AuthorizationFilter@565f87ed]
+2026-12-13T01:10:38.426Z  INFO 3280 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-13T01:10:38.427Z  INFO 3280 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-13T01:10:38.428Z  INFO 3280 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-13T01:10:38.628Z  INFO 3280 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-12-13T01:10:38.628Z  INFO 3280 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@5edd0a7e]]
+2026-12-13T01:10:38.629Z  INFO 3280 --- [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-12-13T01:10:38.631Z  INFO 3280 --- [           main] c.domiaffaire.api.mesures.S2IntegriteIT  : Started S2IntegriteIT in 0.754 seconds (process running for 30.001)
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.968 s - in com.domiaffaire.api.mesures.S2IntegriteIT
+[INFO] Running com.domiaffaire.api.mesures.S1ConfidentialiteIT
+2026-12-13T01:10:42.384Z  INFO 3280 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.domiaffaire.api.mesures.S1ConfidentialiteIT]: S1ConfidentialiteIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T01:10:42.387Z  INFO 3280 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.domiaffaire.api.ApiApplication for test class com.domiaffaire.api.mesures.S1ConfidentialiteIT
+2026-12-13T01:10:42.460Z  WARN 3280 --- [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/auth/clients
+2026-12-13T01:10:42.533Z  WARN 3280 --- [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/auth/b2@test.local
+2026-12-13T01:10:42.948Z  WARN 3280 --- [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/auth/clients
+2026-12-13T01:10:42.951Z  WARN 3280 --- [           main] o.s.web.servlet.PageNotFound             : No mapping for GET /api/auth/b4@test.local
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.816 s - in com.domiaffaire.api.mesures.S1ConfidentialiteIT
+[INFO] Running com.domiaffaire.api.mesures.TemoinSecuriteIT
+2026-12-13T01:10:43.201Z  INFO 3280 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.domiaffaire.api.mesures.TemoinSecuriteIT]: TemoinSecuriteIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-13T01:10:43.204Z  INFO 3280 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.domiaffaire.api.ApiApplication for test class com.domiaffaire.api.mesures.TemoinSecuriteIT
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.287 s - in com.domiaffaire.api.mesures.TemoinSecuriteIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- failsafe:3.0.0:verify (default) @ api ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  54.685 s
+[INFO] Finished at: 2026-12-13T01:10:43Z
+[INFO] ------------------------------------------------------------------------
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.domiaffaire:api >-------------------------
+[INFO] Building api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (default) @ api ---
+[INFO] argLine set to -javaagent:/home/runner/.m2/repository/org/jacoco/org.jacoco.agent/0.8.11/org.jacoco.agent-0.8.11-runtime.jar=destfile=/tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ api ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- jacoco:0.8.11:merge (fusion) @ api ---
+[INFO] Loading execution data file /tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco.exec
+[INFO] Loading execution data file /tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco-it.exec
+[INFO] Writing merged execution data to /tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco-total.exec
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (rapport-total) @ api ---
+[INFO] Loading execution data file /tmp/tmp.a9Nj60hBWR/tests/api/target/jacoco-total.exec
+[INFO] Analyzed bundle 'api' with 127 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.367 s
+[INFO] Finished at: 2026-12-13T01:10:46Z
+[INFO] ------------------------------------------------------------------------

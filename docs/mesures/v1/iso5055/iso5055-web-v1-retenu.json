@@ -1,0 +1,159 @@
+{
+ "project": "domiaffaire-web-v1",
+ "ncloc": 37019,
+ "iso_issues": 17,
+ "characteristics": [
+  {
+   "characteristic": "Security",
+   "occurrences": 17,
+   "outil_brut": 17,
+   "per_kloc": 0.46,
+   "cwes": [
+    "79",
+    "477"
+   ]
+  },
+  {
+   "characteristic": "Reliability",
+   "occurrences": 0,
+   "outil_brut": 0,
+   "per_kloc": 0.0,
+   "cwes": []
+  },
+  {
+   "characteristic": "Performance Efficiency",
+   "occurrences": 0,
+   "outil_brut": 0,
+   "per_kloc": 0.0,
+   "cwes": []
+  },
+  {
+   "characteristic": "Maintainability",
+   "occurrences": 0,
+   "outil_brut": 0,
+   "per_kloc": 0.0,
+   "cwes": []
+  }
+ ],
+ "issues": [
+  {
+   "key": "1c3cae4c-3e1e-4d6c-8b2e-dd61e2f8fb90",
+   "rule": "typescript:S1874",
+   "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
+   "line": 135,
+   "message": "'keyCode' is deprecated."
+  },
+  {
+   "key": "a960fcdc-7123-457d-bed7-0ace1c527938",
+   "rule": "typescript:S1874",
+   "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
+   "line": 136,
+   "message": "'keyCode' is deprecated."
+  },
+  {
+   "key": "5ff8f3b4-a3cc-4342-bbdd-d788e5aa60fa",
+   "rule": "typescript:S1874",
+   "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
+   "line": 143,
+   "message": "'keyCode' is deprecated."
+  },
+  {
+   "key": "f0d87244-89d9-4b4a-9355-1fc12b508584",
+   "rule": "typescript:S1874",
+   "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
+   "line": 143,
+   "message": "'keyCode' is deprecated."
+  },
+  {
+   "key": "89fa8336-f690-4670-8c45-af80fdc40393",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/accountant.guard.ts",
+   "line": 4,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "cdfdc631-ddfb-4dfb-bbd5-bab63f4393b6",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/accountant.guard.ts",
+   "line": 15,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "dbf1c382-0d23-464f-b9ae-f80bbb57faf5",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/admin.guard.ts",
+   "line": 4,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "27b5477d-c7dd-4e0d-a860-329e10bd8e6c",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/admin.guard.ts",
+   "line": 15,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "e8d7429e-59cb-4f5a-84e2-f5d1ed25b36a",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/client.guard.ts",
+   "line": 4,
+   "message": "'CanActivate' is deprecated."
+  },
+  {
+   "key": "47f41024-4062-40e4-adb2-63f4c87354aa",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/client.guard.ts",
+   "line": 5,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "8db7559c-6b43-4e11-a122-1dd7dce7418a",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/client.guard.ts",
+   "line": 16,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "507f4d61-b512-4750-bb4f-0467bec97cee",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/no-guard.guard.ts",
+   "line": 2,
+   "message": "'CanActivate' is deprecated."
+  },
+  {
+   "key": "cac5d883-4dec-44f6-a873-64940a8dcbe1",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/no-guard.guard.ts",
+   "line": 2,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "9a03dea5-8ef1-4157-8a69-cb716864ccd6",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/no-guard.guard.ts",
+   "line": 9,
+   "message": "'CanActivateChild' is deprecated."
+  },
+  {
+   "key": "a9291ca8-1cb5-4d11-8412-5f6cab909deb",
+   "rule": "typescript:S1874",
+   "file": "src/app/guards/no-guard.guard.ts",
+   "line": 9,
+   "message": "'CanActivate' is deprecated."
+  },
+  {
+   "key": "bd4e58db-938c-43aa-9210-ed5d18b9f2b0",
+   "rule": "typescript:S6268",
+   "file": "src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts",
+   "line": 78,
+   "message": "Make sure disabling Angular built-in sanitization is safe here."
+  },
+  {
+   "key": "739e3725-a7a8-46f5-aa5f-6bb40ee55bb7",
+   "rule": "typescript:S6268",
+   "file": "src/app/features/client/consultation/consultation.component.ts",
+   "line": 95,
+   "message": "Make sure disabling Angular built-in sanitization is safe here."
+  }
+ ]
+}

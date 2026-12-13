@@ -1,0 +1,7 @@
+Caractéristique           Base    PR  Écart
+Security                     2     2     +0  ok
+Reliability                 46    45     -1  (information)
+Performance Efficiency       0     0     +0  (information)
+Maintainability              2     2     +0  ok
+
+ISO 5055 : 0 nouvelle occurrence en Maintainability / Security
