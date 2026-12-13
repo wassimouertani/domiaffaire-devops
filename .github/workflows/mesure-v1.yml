@@ -1,0 +1,71 @@
+# Re-mesure v1 d'Ines (phase Control, §5.2) : M5, S1, S2 et ISO 5055 avec les mêmes outils et réglages que v0.
+# Script : scripts/mesure-v1-ines.sh ; tableau v0 -> v1 -> seuil dans le résumé du run et dans l'artefact.
+#   - push du tag v1-final : mesure officielle ;
+#   - lancement à la main (onglet Actions, « Run workflow ») : essai sur un commit ou une branche ;
+#   - PR qui change ce workflow ou ses scripts : essai sur le code de la PR (vérifie que la mesure marche).
+name: mesure-v1
+
+on:
+  push:
+    tags: [v1-final]
+  workflow_dispatch:
+    inputs:
+      ref: { description: "Commit, branche ou tag à mesurer", required: true, default: develop }
+  pull_request:
+    paths:
+      - .github/workflows/mesure-v1.yml
+      - scripts/mesure-v1-ines.sh
+      - scripts/mesure_v1_resume.py
+
+permissions:
+  contents: read
+
+jobs:
+  mesure-ines:
+    name: "Mesure v1 : M5, S1, S2, ISO 5055 (Ines)"
+    runs-on: ubuntu-latest
+    services:
+      sonarqube:
+        image: sonarqube:26.10.0.133078-community
+        ports: ["9000:9000"]
+        env: { SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      # Maven lui-même (téléchargé par mvnw) gardé en cache, avec 3 essais : Maven Central répond parfois 429
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
+      - name: Testcontainers avec le Docker récent du runner (même réglage que le pipeline ci)
+        run: echo "api.version=1.44" > ~/.docker-java.properties
+      - name: Clé JWT de test (aléatoire, jamais écrite dans le dépôt)
+        run: |
+          k="$(openssl rand -base64 48 | tr -d '\n')"; echo "::add-mask::$k"; echo "JWT_SECRET=$k" >> "$GITHUB_ENV"
+      - name: Commit mesuré
+        id: cible
+        run: |
+          case "${{ github.event_name }}" in
+            push)              echo "ref=v1-final" >> "$GITHUB_OUTPUT"; echo "version=v1" >> "$GITHUB_OUTPUT" ;;
+            workflow_dispatch) echo "ref=origin/${{ inputs.ref }}" >> "$GITHUB_OUTPUT"; echo "version=essai" >> "$GITHUB_OUTPUT" ;;
+            *)                 echo "ref=HEAD" >> "$GITHUB_OUTPUT"; echo "version=essai" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Mesures (tests, JaCoCo, SonarQube, ISO 5055) et tableau v0 -> v1
+        env:
+          REF: ${{ steps.cible.outputs.ref }}
+          VERSION: ${{ steps.cible.outputs.version }}
+        run: |
+          # Une branche n'existe ici que sous origin/ ; un commit ou un tag se donne tel quel.
+          git rev-parse -q --verify "$REF^{commit}" > /dev/null || REF="${REF#origin/}"
+          bash scripts/mesure-v1-ines.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesure-${{ steps.cible.outputs.version }}-ines
+          path: analyse-sortie/ines-${{ steps.cible.outputs.version }}/
+          if-no-files-found: ignore
