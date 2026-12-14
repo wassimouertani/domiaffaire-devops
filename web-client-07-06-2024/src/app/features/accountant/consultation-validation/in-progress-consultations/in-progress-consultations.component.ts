@@ -4,6 +4,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AccountantServiceService } from 'src/app/core/services/accountant-service.service';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
 import { ToastService } from 'src/app/core/services/toast.service';
+import { FiltreConsultation } from '../outils/filtre-consultations';
 
 @Component({
   selector: 'app-in-progress-consultations',
@@ -11,6 +12,8 @@ import { ToastService } from 'src/app/core/services/toast.service';
   styleUrls: ['./in-progress-consultations.component.css'],
 })
 export class InProgressConsultationsComponent implements OnInit {
+  recherche = '';
+  filtre: FiltreConsultation = 'All';
   requestID:any;
   isAcceptModalOpen: boolean = false;
   isRejectModalOpen: boolean = false;

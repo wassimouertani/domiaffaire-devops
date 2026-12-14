@@ -34,23 +34,7 @@
         </div>
       </div>
       <div class="col-span-12 lg:col-span-9 2xl:col-span-10">
-        <div class="intro-y flex flex-col-reverse sm:flex-row items-center">
-          <div class="w-full sm:w-auto relative mr-auto mt-3 sm:mt-0">
-            <i
-              class="fa-solid fa-magnifying-glass w-4 h-4 absolute my-auto inset-y-0 ml-3 left-0 z-10 text-slate-500"
-            ></i>
-            <input
-              type="text"
-              class="form-control w-full sm:w-64 box px-10"
-              placeholder="Search mail"
-            />
-          </div>
-          <div class="w-full sm:w-auto flex">
-            <button class="btn btn-primary shadow-md mr-2">
-              Print
-            </button>
-          </div>
-        </div>
+        <app-recherche-consultations [(recherche)]="recherche"></app-recherche-consultations>
   
         <div class="intro-y inbox box mt-5">
           <div
@@ -59,21 +43,7 @@
             <div
               class="flex items-center mt-3 sm:mt-0 border-t sm:border-0 border-slate-200/60 pt-5 sm:pt-0 mt-5 sm:mt-0 -mx-5 sm:mx-0 px-5 sm:px-0"
             >
-              Filters
-              <div class="dropdown ml-1" data-tw-placement="bottom-start">
-                <button class="dropdown-toggle w-5 h-5 block">
-                  <i class="w-5 h-5 fa-solid fa-chevron-down"></i>
-                </button>
-                <div class="dropdown-menu w-32">
-                  <ul class="dropdown-content">
-                    <li><a href="" class="dropdown-item">All</a></li>
-                    <li><a href="" class="dropdown-item">None</a></li>
-                    <li><a href="" class="dropdown-item">Accepted</a></li>
-                    <li><a href="" class="dropdown-item">Rejected</a></li>
-                    <li><a href="" class="dropdown-item">Validated</a></li>
-                  </ul>
-                </div>
-              </div>
+              <app-filtres-consultations class="flex items-center" [(filtre)]="filtre"></app-filtres-consultations>
             </div>
           </div>
           <div class="overflow-x-auto sm:overflow-x-visible">
@@ -96,7 +66,7 @@
                   </div>
                 </div>
             <div class="intro-y" *ngIf="acceptedConsultations && acceptedConsultations.length>0;else noConsultation">
-              <div *ngFor="let item of acceptedConsultations"
+              <div *ngFor="let item of acceptedConsultations | filtreConsultations : recherche : filtre"
                 class="inbox__item inbox__item--active inline-block sm:block text-slate-600 dark:text-slate-500 bg-slate-100 dark:bg-darkmode-400/70 border-b border-slate-200/60 dark:border-darkmode-400"
               >
                 <div class="flex px-5 py-3">
