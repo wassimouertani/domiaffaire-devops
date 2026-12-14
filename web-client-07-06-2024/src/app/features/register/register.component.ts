@@ -45,7 +45,6 @@ export class RegisterComponent implements OnInit {
   thefirstNameField: any;
   previousButtonDisabled: boolean = false;
   storedFormData: any;
-  verifyingCode: boolean = false;
   codeVerificationError: boolean = false;
   uploadedImage: boolean = false;
   selectedFile: File | undefined;
@@ -174,6 +173,11 @@ export class RegisterComponent implements OnInit {
               }
           }
           this.toastService.showToast('error', errorMessage);
+          if (err.error.message === 'Code accountant does not match') {
+            this.currentStep = 10;
+            this.codeVerificationError = true;
+            this.previousButtonDisabled = false;
+          }
       }
       },
     });
@@ -309,7 +313,8 @@ export class RegisterComponent implements OnInit {
       this.currentStep === 0 ||
       this.currentStep === 1 ||
       this.currentStep === 2 ||
-      this.currentStep === 3 
+      this.currentStep === 3 ||
+      this.currentStep === 10
     ) {
       this.storedFormData = this.signupForm.value;
     }
@@ -337,22 +342,10 @@ export class RegisterComponent implements OnInit {
       });
   }
 
-  verifyCode() {
-    this.verifyingCode = true;
+  // Le code est vérifié par l'API à l'envoi du formulaire : le navigateur ne connaît pas la valeur attendue.
+  submitCode() {
     this.codeVerificationError = false;
-
-    setTimeout(() => {
-      const enteredCode = this.signupForm.get('code')?.value;
-      const expectedCode = 'abcd';
-
-      if (enteredCode === expectedCode) {
-        this.goToStep(1);
-      } else {
-        this.codeVerificationError = true;
-        this.previousButtonDisabled = false;
-      }
-      this.verifyingCode = false;
-    }, 2000);
+    this.goToStep(1);
   }
 
   disablePreviousButton() {

@@ -34,7 +34,6 @@ public class User implements UserDetails {
     private String lastName;
     private String phoneNumber;
     private Date birthDate;
-    private String code;
     private UserRole userRole;
     private boolean isEnabled = false;
     private boolean isNotArchived = true;

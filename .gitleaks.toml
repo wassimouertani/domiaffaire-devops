@@ -17,7 +17,7 @@ keywords = ["equals"]
 # Faux positifs connus (vérifiés à la main), pas des secrets :
 # - les sorties brutes des outils de mesure (identifiants d'issues SonarQube, empreintes, CVE) ;
 # - les commandes `curl -u "$SONAR_TOKEN:"` des scripts et rapports, qui lisent le jeton dans une variable.
-[allowlist]
+[[allowlists]]
 description = "Sorties brutes des outils et jetons lus dans une variable"
 paths = [
   '''(^|/)docs/mesures/.*\.(json|csv|xml|txt)$''',
@@ -25,4 +25,15 @@ paths = [
 regexes = [
   '''\$\{?SONAR_[A-Z_]*\}?''',
   '''%SONAR_[A-Z_]*%''',
+]
+
+# Script qui prépare un serveur SonarQube neuf : identifiants d'usine `admin:admin`, changés aussitôt par le script,
+# et jeton lu dans la variable $TOKEN. Exclus dans ce seul fichier (condition AND) : ailleurs, ils restent détectés.
+[[allowlists]]
+description = "Identifiants d'usine SonarQube et variable TOKEN de scripts/preparer-sonarqube.sh"
+condition = "AND"
+paths = ['''(^|/)scripts/preparer-sonarqube\.sh$''']
+regexes = [
+  '''^admin:admin$''',
+  '''^"?\$TOKEN:"?$''',
 ]
