@@ -9,12 +9,14 @@
 # SonarQube 26.10.0.133078 doit tourner sur SONAR_HOST_URL (service du job GitHub Actions, ou
 # docker compose --profile sonarqube up -d en local). Étapes :
 #   1. préparation du serveur neuf : jeton, profil DomiAffaire (scripts/preparer-sonarqube.sh, SANS_V0=1) ;
-#   2. Quality Gate DomiAffaire créé depuis qualite/quality-gate.json (décrit en code, versionné) ;
+#   2. Quality Gate DomiAffaire créé depuis qualite/quality-gate.json (décrit en code, versionné), avec les
+#      conditions de la partie analysée (la couverture du nouveau code ne concerne que l'API, action 18) ;
 #   3. analyse du commit de base (base de la PR, ou commit précédent sur develop/main), datée de ce commit ;
 #   4. analyse du code de la PR : les conditions du Quality Gate portent sur ce qui a changé depuis la base,
 #      et l'analyse attend le résultat du Quality Gate (sonar.qualitygate.wait) : rouge = échec du pipeline ;
 #   5. rapport ISO 5055 (outil sonarqube-iso5055 + scripts/iso5055_compter.py) après chaque analyse, puis
-#      contrôle : 0 nouvelle occurrence en Maintenabilité et en Sécurité (scripts/sonar_ci.py iso-ecart).
+#      contrôle : 0 nouvelle occurrence en Maintenabilité et en Sécurité (scripts/sonar_ci.py iso-ecart) ;
+#   6. seuils du contrat portés par des règles (S1200, S104, S1541) et héritage (DIT) : actions 18 et 27.
 # Sorties (rapports) : analyse-sortie/ci-<partie>/ (hors docs/, publiées en artefact par le pipeline).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -41,7 +43,7 @@ export SONAR_TOKEN
 [ -n "${GITHUB_ACTIONS:-}" ] && echo "::add-mask::$SONAR_TOKEN"
 
 echo "== 2. Quality Gate (qualite/quality-gate.json)"
-python3 scripts/sonar_ci.py porte qualite/quality-gate.json
+python3 scripts/sonar_ci.py porte qualite/quality-gate.json --partie "$PARTIE"
 
 analyser() {  # $1 = dossier du code, $2 = version, $3 = date (vide = maintenant), $4 = options en plus
   local dossier="$1" version="$2" date="$3"; shift 3
@@ -96,12 +98,23 @@ ISO=0
 python3 scripts/sonar_ci.py iso-ecart "$SORTIE/iso5055-$PARTIE-base-retenu.json" "$SORTIE/iso5055-$PARTIE-pr-retenu.json" \
   | tee "$SORTIE/iso5055-$PARTIE-ecart.txt" || ISO=$?
 
+echo "== 6. Seuils du contrat portés par des règles et héritage (actions 18 et 27)"
+REGLES=0
+python3 scripts/sonar_ci.py regles qualite/quality-gate.json --projet "$KEY" --partie "$PARTIE" \
+  | tee "$SORTIE/regles-$PARTIE.txt" || REGLES=$?
+if [ "$PARTIE" = api ]; then
+  MAX_DIT="$(python3 -c 'import json; print(json.load(open("qualite/quality-gate.json"))["heritage"]["max"])')"
+  python3 scripts/heritage.py api/src/main/java --max "$MAX_DIT" | tee -a "$SORTIE/regles-$PARTIE.txt" || REGLES=$?
+fi
+
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
     echo "## SonarQube ($PARTIE) : Quality Gate $([ "$QG" -eq 0 ] && echo "vert" || echo "**ROUGE**")"
-    echo '```'; cat "$SORTIE/quality-gate-$PARTIE.txt"; echo; cat "$SORTIE/iso5055-$PARTIE-ecart.txt"; echo '```'
+    echo '```'; cat "$SORTIE/quality-gate-$PARTIE.txt"; echo; cat "$SORTIE/iso5055-$PARTIE-ecart.txt"
+    echo; cat "$SORTIE/regles-$PARTIE.txt"; echo '```'
   } >> "$GITHUB_STEP_SUMMARY"
 fi
-[ "$QG" -eq 0 ] || { echo "Quality Gate DomiAffaire rouge : pipeline en échec (action 21)"; exit 1; }
+[ "$QG" -eq 0 ] || { echo "Quality Gate DomiAffaire rouge : pipeline en échec (actions 18 et 21)"; exit 1; }
 [ "$ISO" -eq 0 ] || exit 1
-echo "Quality Gate vert et 0 nouvelle occurrence ISO 5055 en Maintenabilité et en Sécurité"
+[ "$REGLES" -eq 0 ] || { echo "Seuil du contrat dépassé (règle ou héritage) : pipeline en échec (actions 18 et 27)"; exit 1; }
+echo "Quality Gate vert, 0 nouvelle occurrence ISO 5055 et seuils du contrat respectés"
