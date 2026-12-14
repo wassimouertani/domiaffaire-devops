@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,86 +27,58 @@ public class AdminController {
     private final ReservationServiceImpl reservationService;
 
     @PutMapping(value = "/update-profile/{id}", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
-    public ResponseEntity<?> updateUser(@RequestPart("image") MultipartFile file,
+    public ResponseEntity<UserDTO> updateUser(@RequestPart("image") MultipartFile file,
                                         @RequestPart("updateRequest") @Valid UpdateAdminProfileRequest updateAdminProfileRequest,
-                                        @PathVariable String id) {
+                                        @PathVariable String id) throws IOException {
 
-        try {
-            byte[] imageBytes = file.getBytes();
-            UserDTO createdUserDto = service.updateAdmin(updateAdminProfileRequest, imageBytes,id);
-            if (createdUserDto != null) {
-                return ResponseEntity.status(HttpStatus.CREATED).body(createdUserDto);
-            } else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Failed to update user.\"}");
-            }
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"message\": \"Failed to process image file.\"}");
+        byte[] imageBytes = file.getBytes();
+        UserDTO createdUserDto = service.updateAdmin(updateAdminProfileRequest, imageBytes,id);
+        if (createdUserDto != null) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(createdUserDto);
+        } else {
+            throw new RequeteInvalideException("Failed to update user.");
         }
     }
 
     @PutMapping("/clients/archive/{id}")
-    public ResponseEntity<?> archiveUser(@PathVariable String id){
-        try {
-            service.archiveProfile(id);
-            return ResponseEntity.status(HttpStatus.CREATED).body("{\"message\":\"User archived successfully\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> archiveUser(@PathVariable String id) throws UserNotFoundException {
+        service.archiveProfile(id);
+        return ResponseEntity.status(HttpStatus.CREATED).body("{\"message\":\"User archived successfully\"}");
     }
 
 
 
     @PutMapping("/clients/unarchive/{id}")
-    public ResponseEntity<?> unarchiveUser(@PathVariable String id){
-        try {
-            service.unarchiveProfile(id);
-            return ResponseEntity.status(HttpStatus.CREATED).body("{\"message\":\"User unarchived successfully\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> unarchiveUser(@PathVariable String id) throws UserNotFoundException {
+        service.unarchiveProfile(id);
+        return ResponseEntity.status(HttpStatus.CREATED).body("{\"message\":\"User unarchived successfully\"}");
     }
 
     @GetMapping("/{email}")
-    public ResponseEntity<?> findClientByEmail(@PathVariable String email){
-        try {
-            User admin = service.findUserByEmail(email);
-            return ResponseEntity.ok(admin);
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<User> findClientByEmail(@PathVariable String email) throws UserNotFoundException {
+        User admin = service.findUserByEmail(email);
+        return ResponseEntity.ok(admin);
     }
 
     @GetMapping("/clients")
-    public ResponseEntity<?> findAllClients(){
-        try {
-            List<ClientDTO> users = service.findAllClients();
-            return ResponseEntity.ok(users);
-        } catch (NoContentException e) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("");
-        }
+    public ResponseEntity<List<ClientDTO>> findAllClients() throws NoContentException {
+        List<ClientDTO> users = service.findAllClients();
+        return ResponseEntity.ok(users);
     }
 
     @GetMapping("/clients/archived")
-    public ResponseEntity<?> findAllClientsArchived(){
-        try {
-            List<ClientDTO> users = service.findAllClientsArchived();
-            return ResponseEntity.ok(users);
-        } catch (NoContentException e) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("");
-        }
+    public ResponseEntity<List<ClientDTO>> findAllClientsArchived() throws NoContentException {
+        List<ClientDTO> users = service.findAllClientsArchived();
+        return ResponseEntity.ok(users);
     }
 
     @GetMapping("/accountants")
-    public ResponseEntity<?>  findAllComptables(){
-        try {
-            return ResponseEntity.ok(service.findAllAccountants());
-        } catch (NoContentException e) {
-            return ResponseEntity.status(HttpStatus.NO_CONTENT).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<AccountantDTO>> findAllComptables() throws NoContentException {
+        return ResponseEntity.ok(service.findAllAccountants());
     }
     //mezelt fazet l compression
     @PostMapping("/company-creation/documents")
-    public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file) throws IOException {
+    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) throws IOException {
         if (file != null && (file.getContentType().equals("application/pdf")
                 || file.getContentType().equals("application/msword"))
                 || file.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
@@ -117,28 +90,18 @@ public class AdminController {
     }
 
     @PutMapping("/company-creation/documents/rename-file/{id}")
-    public ResponseEntity<?> renameFile(@RequestBody RenameFileRequest renameFileRequest, @PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.renameFile(renameFileRequest,id));
-        }catch (FileNotFoundException ex){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + ex.getMessage() + "\"}");
-        }
+    public ResponseEntity<FileDTO> renameFile(@RequestBody RenameFileRequest renameFileRequest, @PathVariable String id) throws FileNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.renameFile(renameFileRequest,id));
     }
 
     @PutMapping("/company-creation/documents/update-file/{id}")
-    public ResponseEntity<?> updateFile(@RequestParam("file") MultipartFile file, @PathVariable String id){
-        try {
-            if (file != null && (file.getContentType().equals("application/pdf")
-                    || file.getContentType().equals("application/msword"))
-                    || file.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
-                return ResponseEntity.status(HttpStatus.OK).body(service.updateFile(file, id));
-            }else{
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
-            }
-        }catch (FileNotFoundException ex){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + ex.getMessage() + "\"}");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+    public ResponseEntity<FileDTO> updateFile(@RequestParam("file") MultipartFile file, @PathVariable String id) throws FileNotFoundException, IOException {
+        if (file != null && (file.getContentType().equals("application/pdf")
+                || file.getContentType().equals("application/msword"))
+                || file.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+            return ResponseEntity.status(HttpStatus.OK).body(service.updateFile(file, id));
+        }else{
+            throw new RequeteInvalideException("Error: Only PDF or DOC files are allowed");
         }
     }
 
@@ -148,22 +111,14 @@ public class AdminController {
     }
 
     @GetMapping("/company-creation/documents/{id}")
-    public ResponseEntity<?> findFileById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getFileById(id));
-        } catch (FileNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"File not found\"}");
-        }
+    public ResponseEntity<FileDTO> findFileById(@PathVariable String id) throws FileNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getFileById(id));
     }
 
     @DeleteMapping("/company-creation/documents/{id}")
-    public ResponseEntity<?> deleteFile(@PathVariable String id){
-        try{
-            service.deleteFile(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"File deleted successfully\"}");
-        } catch (FileNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> deleteFile(@PathVariable String id) throws FileNotFoundException {
+        service.deleteFile(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"File deleted successfully\"}");
     }
 
     @PostMapping("/packs")
@@ -172,173 +127,115 @@ public class AdminController {
     }
 
     @PutMapping("/packs/{id}")
-    public ResponseEntity<?> updatePack(@RequestBody PackRequest packRequest, @PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.updatePack(packRequest, id));
-        } catch (PackNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<PackDTO> updatePack(@RequestBody PackRequest packRequest, @PathVariable String id) throws PackNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.updatePack(packRequest, id));
     }
 
     @DeleteMapping("/packs/{id}")
-    public ResponseEntity<?> deletePack(@PathVariable String id){
-        try {
-            service.deletePack(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Pack deleted successfully\"}");
-        } catch (PackNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> deletePack(@PathVariable String id) throws PackNotFoundException {
+        service.deletePack(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Pack deleted successfully\"}");
     }
 
     @GetMapping("/packs/{id}")
-    public ResponseEntity<?> findPackById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getPackById(id));
-        } catch (PackNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<PackDTO> findPackById(@PathVariable String id) throws PackNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getPackById(id));
     }
 
     @GetMapping("/packs")
-    public ResponseEntity<?> findAllPacks(){
+    public ResponseEntity<List<PackDTO>> findAllPacks() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllPacks());
     }
 
     @GetMapping("/domiciliation-requests")
-    public ResponseEntity<?> findAllDomiciliationRequests(){
-        try {
-            return ResponseEntity.ok().body(service.findAllDomiciliationRequests());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<DomiciliationRequestDTO>> findAllDomiciliationRequests() throws UserNotFoundException {
+        return ResponseEntity.ok().body(service.findAllDomiciliationRequests());
     }
 
     @GetMapping("/domiciliation-requests/in-progress")
-    public ResponseEntity<?> findAllDomiciliationRequestsInProgress(){
+    public ResponseEntity<List<DomiciliationRequestDTO>> findAllDomiciliationRequestsInProgress() {
         return ResponseEntity.ok().body(service.findAllDomiciliationRequestsInProcess());
     }
 
     @GetMapping("/domiciliation-requests/accepted")
-    public ResponseEntity<?> findAllDomiciliationRequestsAccepted(){
+    public ResponseEntity<List<DomiciliationRequestDTO>> findAllDomiciliationRequestsAccepted() {
         return ResponseEntity.ok().body(service.findAllDomiciliationRequestsAccepted());
     }
 
     @GetMapping("/domiciliation-requests/rejected")
-    public ResponseEntity<?> findAllDomiciliationRequestsRejected(){
+    public ResponseEntity<List<DomiciliationRequestDTO>> findAllDomiciliationRequestsRejected() {
         return ResponseEntity.ok().body(service.findAllDomiciliationRequestsRejected());
     }
 
     @GetMapping("/domiciliation-requests/{id}")
-    public ResponseEntity<?> findDomiciliationRequestById(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(service.getDomiciliationRequestById(id));
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<DomiciliationRequestDTO> findDomiciliationRequestById(@PathVariable String id) throws DomiciliationRequestNotFoundException {
+        return ResponseEntity.ok().body(service.getDomiciliationRequestById(id));
     }
 
     @PostMapping("/domiciliation-requests/response-admin/accept/{id}")
-    public ResponseEntity<?> acceptDomiciliationRequest(@RequestParam("draftContract") MultipartFile draftContract,
-                                                        @PathVariable String id){
-        try {
-            if (draftContract != null && (draftContract.getContentType().equals("application/pdf")
-                    || draftContract.getContentType().equals("application/msword"))
-                    || draftContract.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
-                String message = service.acceptDomiciliationRequestAdmin(id,draftContract);
-                return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
-            }else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
-            }
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"message\": \"Failed to process file.\"}");
-
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"message\": \"Failed to process file.\"}");
+    public ResponseEntity<String> acceptDomiciliationRequest(@RequestParam("draftContract") MultipartFile draftContract,
+                                                        @PathVariable String id) throws DomiciliationRequestNotFoundException, IOException, UserNotFoundException {
+        if (draftContract != null && (draftContract.getContentType().equals("application/pdf")
+                || draftContract.getContentType().equals("application/msword"))
+                || draftContract.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+            String message = service.acceptDomiciliationRequestAdmin(id,draftContract);
+            return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
+        }else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
         }
     }
 
 
     @PostMapping("/domiciliation-requests/add-patente/{id}")
-    public ResponseEntity<?> addPatente(@RequestParam("patente") MultipartFile patente,
-                                                        @PathVariable String id){
-        try {
-            if (patente != null && (patente.getContentType().equals("application/pdf")
-                    || patente.getContentType().equals("application/msword"))
-                    || patente.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
-                String message = service.addPatenteFileToDomiciliation(id,patente);
-                return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
-            }else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
-            }
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"message\": \"Failed to process file.\"}");
-
+    public ResponseEntity<String> addPatente(@RequestParam("patente") MultipartFile patente,
+                                                        @PathVariable String id) throws DomiciliationRequestNotFoundException, IOException {
+        if (patente != null && (patente.getContentType().equals("application/pdf")
+                || patente.getContentType().equals("application/msword"))
+                || patente.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+            String message = service.addPatenteFileToDomiciliation(id,patente);
+            return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
+        }else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
         }
     }
 
     @PostMapping("/domiciliation-requests/add-contract/{id}")
-    public ResponseEntity<?> addContract(@RequestParam("contract") MultipartFile contract,
-                                        @PathVariable String id){
-        try {
-            if (contract != null && (contract.getContentType().equals("application/pdf")
-                    || contract.getContentType().equals("application/msword"))
-                    || contract.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
-                String message = service.addContractFileToDomiciliation(id,contract);
-                return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
-            }else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
-            }
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"message\": \"Failed to process file.\"}");
-
+    public ResponseEntity<String> addContract(@RequestParam("contract") MultipartFile contract,
+                                        @PathVariable String id) throws DomiciliationRequestNotFoundException, IOException {
+        if (contract != null && (contract.getContentType().equals("application/pdf")
+                || contract.getContentType().equals("application/msword"))
+                || contract.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+            String message = service.addContractFileToDomiciliation(id,contract);
+            return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
+        }else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
         }
     }
 
     @PostMapping("/domiciliation-requests/add-existence-declaration/{id}")
-    public ResponseEntity<?> addExistenceDeclaration(@RequestParam("ed") MultipartFile ed,
-                                         @PathVariable String id){
-        try {
-            if (ed != null && (ed.getContentType().equals("application/pdf")
-                    || ed.getContentType().equals("application/msword"))
-                    || ed.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
-                String message = service.addExistenceDeclaration(id,ed);
-                return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
-            }else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
-            }
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"message\": \"Failed to process file.\"}");
-
+    public ResponseEntity<String> addExistenceDeclaration(@RequestParam("ed") MultipartFile ed,
+                                         @PathVariable String id) throws DomiciliationRequestNotFoundException, IOException {
+        if (ed != null && (ed.getContentType().equals("application/pdf")
+                || ed.getContentType().equals("application/msword"))
+                || ed.getContentType().equals("application/vnd.openxmlformats-officedocument.wordprocessingml.document")) {
+            String message = service.addExistenceDeclaration(id,ed);
+            return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
+        }else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only PDF or DOC files are allowed\"}");
         }
     }
 
 
 
     @GetMapping("/response-admin/{id}")
-    public ResponseEntity<?> getResponseAdminById(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(service.getResponseDomiAdminById(id));
-        } catch (ResponseAdminNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<ResponseDomiAdminDTO> getResponseAdminById(@PathVariable String id) throws ResponseAdminNotFoundException {
+        return ResponseEntity.ok().body(service.getResponseDomiAdminById(id));
     }
 
     @PostMapping("/domiciliation-requests/response-admin/reject/{id}")
-    public ResponseEntity<?> rejectDomiciliationRequest(@PathVariable String id){
-        try{
-                String message = service.rejectDomiciliationRequestAdmin(id);
-            return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> rejectDomiciliationRequest(@PathVariable String id) throws DomiciliationRequestNotFoundException {
+            String message = service.rejectDomiciliationRequestAdmin(id);
+        return ResponseEntity.ok().body("{\"message\":\""+message+ "\"}");
     }
 
     @PostMapping("/blog-categories")
@@ -347,130 +244,82 @@ public class AdminController {
     }
 
     @GetMapping("/blog-categories/{id}")
-    public ResponseEntity<?> findBlogCategoryById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getBlogCategoryById(id));
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<BlogCategoryDTO> findBlogCategoryById(@PathVariable String id) throws BlogCategoryNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getBlogCategoryById(id));
     }
 
     @GetMapping("/blog-categories")
-    public ResponseEntity<?> findAllBlogCategories(){
+    public ResponseEntity<List<BlogCategoryDTO>> findAllBlogCategories() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogCategories());
     }
 
     @PutMapping("/blog-categories/{id}")
-    public ResponseEntity<?> updateBlogCategory(@RequestBody BlogCategoryRequest blogCategoryRequest, @PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.updateBlogCategory(blogCategoryRequest, id));
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<BlogCategoryDTO> updateBlogCategory(@RequestBody BlogCategoryRequest blogCategoryRequest, @PathVariable String id) throws BlogCategoryNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.updateBlogCategory(blogCategoryRequest, id));
     }
 
     @DeleteMapping("/blog-categories/{id}")
-    public ResponseEntity<?> deleteBlogCategorie(@PathVariable String id){
-        try {
-            service.deleteBlogCategory(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Blog category deleted successfully\"}");
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> deleteBlogCategorie(@PathVariable String id) throws BlogCategoryNotFoundException {
+        service.deleteBlogCategory(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Blog category deleted successfully\"}");
     }
 
     @PostMapping("/blogs")
-    public ResponseEntity<?> addBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
-            ,@RequestPart("image") MultipartFile image) throws IOException{
-        try {
-            if (image != null && (image.getContentType().equals("image/jpeg")
-                    ||  image.getContentType().equals("image/png")
-                    ||  image.getContentType().equals("image/bmp"))){
-                return ResponseEntity.ok(service.addBlog(blogRequest,image));
-            }else{
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only images files are allowed\"}");
-            }
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
+    public ResponseEntity<BlogDTO> addBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
+            ,@RequestPart("image") MultipartFile image) throws IOException, UserNotFoundException, BlogCategoryNotFoundException {
+        if (image != null && (image.getContentType().equals("image/jpeg")
+                ||  image.getContentType().equals("image/png")
+                ||  image.getContentType().equals("image/bmp"))){
+            return ResponseEntity.ok(service.addBlog(blogRequest,image));
+        }else{
+            throw new RequeteInvalideException("Error: Only images files are allowed");
         }
     }
 
     @GetMapping("/blogs/{id}")
-    public ResponseEntity<?> findBlogById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getBlogById(id));
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<BlogDTO> findBlogById(@PathVariable String id) throws BlogNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getBlogById(id));
     }
 
     @GetMapping("/blogs")
-    public ResponseEntity<?> findAllBlogs(){
+    public ResponseEntity<List<BlogDTO>> findAllBlogs() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogs());
     }
 
     @PutMapping("/blogs/{id}")
-    public ResponseEntity<?> updateBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
+    public ResponseEntity<BlogDTO> updateBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
             ,@PathVariable String id
-            ,@RequestPart("image") MultipartFile image) throws IOException{
-        try {
-            if (image != null && (image.getContentType().equals("image/jpeg")
-                    ||  image.getContentType().equals("image/png")
-                    ||  image.getContentType().equals("image/bmp"))){
-                return ResponseEntity.ok(service.updateBlog(blogRequest,id,image));
-            }else{
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only images files are allowed\"}");
-            }
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
+            ,@RequestPart("image") MultipartFile image) throws IOException, BlogCategoryNotFoundException, BlogNotFoundException {
+        if (image != null && (image.getContentType().equals("image/jpeg")
+                ||  image.getContentType().equals("image/png")
+                ||  image.getContentType().equals("image/bmp"))){
+            return ResponseEntity.ok(service.updateBlog(blogRequest,id,image));
+        }else{
+            throw new RequeteInvalideException("Error: Only images files are allowed");
         }
     }
 
     @GetMapping("/blogs/archive/{id}")
-    public ResponseEntity<?> archiverBlog(@PathVariable String id){
-        try {
-            String message = service.archiveBlog(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> archiverBlog(@PathVariable String id) throws BlogNotFoundException, UserNotFoundException {
+        String message = service.archiveBlog(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
     }
 
     @GetMapping("/blogs/unarchive/{id}")
-    public ResponseEntity<?> desarchiverBlog(@PathVariable String id){
-        try {
-            String message = service.desarchiveBlog(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> desarchiverBlog(@PathVariable String id) throws BlogNotFoundException, UserNotFoundException {
+        String message = service.desarchiveBlog(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
     }
 
     @GetMapping("/blogs-archived")
-    public ResponseEntity<?> findAllBlogsArchivedByAdmin(){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsArchivedByUser());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<Set<BlogDTO>> findAllBlogsArchivedByAdmin() throws UserNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsArchivedByUser());
     }
 
     @DeleteMapping("/blogs/{id}")
-    public ResponseEntity<?> deleteBlog(@PathVariable String id){
-        try {
-            service.deleteBlog(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Blog deleted successfully\"}");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> deleteBlog(@PathVariable String id) throws BlogNotFoundException {
+        service.deleteBlog(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Blog deleted successfully\"}");
     }
 
     @PostMapping("/faqs")
@@ -479,73 +328,45 @@ public class AdminController {
     }
 
     @GetMapping("/faqs/{id}")
-    public ResponseEntity<?> findFaqById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getFaqById(id));
-        } catch (FaqNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<FaqDTO> findFaqById(@PathVariable String id) throws FaqNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getFaqById(id));
     }
 
     @GetMapping("/faqs")
-    public ResponseEntity<?> findAllFaqs(){
+    public ResponseEntity<List<FaqDTO>> findAllFaqs() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllFaqs());
     }
 
     @PutMapping("/faqs/{id}")
-    public ResponseEntity<?> updateFaq(@RequestBody FaqRequest faqRequest, @PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.updateFaq(faqRequest, id));
-        } catch (FaqNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<FaqDTO> updateFaq(@RequestBody FaqRequest faqRequest, @PathVariable String id) throws FaqNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.updateFaq(faqRequest, id));
     }
 
     @DeleteMapping("/faqs/{id}")
-    public ResponseEntity<?> deleteFaq(@PathVariable String id){
-        try {
-            service.deleteFaq(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Faq deleted successfully\"}");
-        } catch (FaqNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> deleteFaq(@PathVariable String id) throws FaqNotFoundException {
+        service.deleteFaq(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Faq deleted successfully\"}");
     }
 
     @GetMapping("/blogs-admin")
-    public ResponseEntity<?> findAllAdminAuthenticatedBlogs(){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsByAuthenticatedAdmin());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<BlogDTO>> findAllAdminAuthenticatedBlogs() throws UserNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsByAuthenticatedAdmin());
     }
 
     @DeleteMapping("/delete/{email}")
-    public ResponseEntity<?> deleteUser(@PathVariable String email){
-        try {
-            service.deleteAccount(email);
-            return ResponseEntity.ok().body("{\"message\": \"User has been deleted successfully\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> deleteUser(@PathVariable String email) throws UserNotFoundException {
+        service.deleteAccount(email);
+        return ResponseEntity.ok().body("{\"message\": \"User has been deleted successfully\"}");
     }
 
     @GetMapping("/domiciliation-request/client-response/{id}")
-    public ResponseEntity<?> findClientResponse(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(service.getDomiciliationRequestById(id));
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<DomiciliationRequestDTO> findClientResponse(@PathVariable String id) throws DomiciliationRequestNotFoundException {
+        return ResponseEntity.ok().body(service.getDomiciliationRequestById(id));
     }
 
     @PutMapping("/domiciliation-request/deadline/change-price/{id}")
-    public ResponseEntity<?> updateDomiciliationPrice(@PathVariable String id, @RequestBody @Valid UpdateNetPayableRequest updateNetPayableRequest){
-        try {
-            return ResponseEntity.ok().body("{\"message\":\"" + service.updateNetPayable(id,updateNetPayableRequest) + "\"}");
-        } catch (DomiciliationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> updateDomiciliationPrice(@PathVariable String id, @RequestBody @Valid UpdateNetPayableRequest updateNetPayableRequest) throws DomiciliationRequestNotFoundException {
+        return ResponseEntity.ok().body("{\"message\":\"" + service.updateNetPayable(id,updateNetPayableRequest) + "\"}");
     }
 
     @PostMapping("/rooms")
@@ -555,15 +376,10 @@ public class AdminController {
     }
 
     @PutMapping("/rooms/{id}")
-    public RoomDTO updateRoom(@PathVariable String id,@RequestBody RoomRequest roomRequest){
-        RoomDTO roomDTO = null;
-        try {
-            roomDTO = reservationService.updateRoom(id,roomRequest);
-            reservationService.exportRoomsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/rooms.csv");
-            return roomDTO;
-        } catch (RoomNotFoundException e) {
-            throw new RuntimeException(e);
-        }
+    public RoomDTO updateRoom(@PathVariable String id,@RequestBody RoomRequest roomRequest) throws RoomNotFoundException {
+        RoomDTO roomDTO = reservationService.updateRoom(id,roomRequest);
+        reservationService.exportRoomsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/rooms.csv");
+        return roomDTO;
     }
 
     @GetMapping("/rooms")
@@ -572,41 +388,29 @@ public class AdminController {
     }
 
     @GetMapping("/rooms/{id}")
-    public ResponseEntity<?> getRoomById(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(reservationService.getRoomById(id));
-        } catch (RoomNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<RoomDTO> getRoomById(@PathVariable String id) throws RoomNotFoundException {
+        return ResponseEntity.ok().body(reservationService.getRoomById(id));
     }
 
     @DeleteMapping("/rooms/{id}")
-    public ResponseEntity<?> deleteRoom(@PathVariable String id){
-        try {
-            reservationService.deleteRoom(id);
-            return ResponseEntity.ok().body("{\"message\":\"Room deleted successfully\"}");
-        } catch (RoomNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> deleteRoom(@PathVariable String id) throws RoomNotFoundException {
+        reservationService.deleteRoom(id);
+        return ResponseEntity.ok().body("{\"message\":\"Room deleted successfully\"}");
     }
 
     @PostMapping("/deadlines-filter")
-    public ResponseEntity<?> findAllDeadlinesBetweenTwoDates(@RequestBody DeadlineFilterRequest request){
+    public ResponseEntity<List<DeadlineDTO>> findAllDeadlinesBetweenTwoDates(@RequestBody DeadlineFilterRequest request) {
         return ResponseEntity.status(HttpStatus.OK).body((deadlineService.getDeadlinesBetweenTwoDates(request)));
     }
 
     @GetMapping("/deadlines")
-    public ResponseEntity<?> findAllDeadlinesBetweenTwoWeeks(){
+    public ResponseEntity<List<DeadlineDTO>> findAllDeadlinesBetweenTwoWeeks() {
         return ResponseEntity.status(HttpStatus.OK).body((deadlineService.getDeadlinesBetweenTwoDatesFixed()));
     }
 
     @GetMapping("/client-deadlines/{id}")
-    public ResponseEntity<?> findAllDeadlinesByClient(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body((deadlineService.getDeadlinesOfClientById(id)));
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<DeadlineDTO>> findAllDeadlinesByClient(@PathVariable String id) throws UserNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body((deadlineService.getDeadlinesOfClientById(id)));
     }
 
     @GetMapping("/domiciliations-documents")
@@ -615,25 +419,17 @@ public class AdminController {
     }
 
     @GetMapping("/reservation/accept/{id}")
-    public ResponseEntity<?> acceptReservation(@PathVariable String id){
-        try {
-            String message = reservationService.acceptReservation(id);
-            reservationService.exportReservationsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/reservations.csv");
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"" + message + "\"}");
-        } catch (ReservationNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> acceptReservation(@PathVariable String id) throws ReservationNotFoundException {
+        String message = reservationService.acceptReservation(id);
+        reservationService.exportReservationsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/reservations.csv");
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"" + message + "\"}");
     }
 
     @GetMapping("/reservation/reject/{id}")
-    public ResponseEntity<?> rejectReservation(@PathVariable String id){
-        try {
-            String message = reservationService.rejectReservation(id);
-            reservationService.exportReservationsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/reservations.csv");
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"" + message + "\"}");
-        } catch (ReservationNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> rejectReservation(@PathVariable String id) throws ReservationNotFoundException {
+        String message = reservationService.rejectReservation(id);
+        reservationService.exportReservationsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/reservations.csv");
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"" + message + "\"}");
     }
 
     @GetMapping("/reservations")
@@ -642,12 +438,8 @@ public class AdminController {
     }
 
     @GetMapping("/reservations/{id}")
-    public ResponseEntity<?> getReservationById(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(reservationService.getReservationById(id));
-        } catch (ReservationNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<ReservationDTO> getReservationById(@PathVariable String id) throws ReservationNotFoundException {
+        return ResponseEntity.ok().body(reservationService.getReservationById(id));
     }
 
     @GetMapping("/reporting/packs")

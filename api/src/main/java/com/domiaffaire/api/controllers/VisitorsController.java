@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import com.domiaffaire.api.dto.FaqDTO;
+import com.domiaffaire.api.dto.PackDTO;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,21 +27,17 @@ public class VisitorsController {
     }
 
     @GetMapping("/faqs/{id}")
-    public ResponseEntity<?> findFaqById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getFaqById(id));
-        } catch (FaqNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<FaqDTO> findFaqById(@PathVariable String id) throws FaqNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getFaqById(id));
     }
     @GetMapping("/packs")
-    public ResponseEntity<?> findAllPacks(){
+    public ResponseEntity<List<PackDTO>> findAllPacks() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllPacks());
     }
 
 
     @GetMapping("/faqs")
-    public ResponseEntity<?> findAllFaqs(){
+    public ResponseEntity<List<FaqDTO>> findAllFaqs() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllFaqs());
     }
 
