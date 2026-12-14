@@ -14,7 +14,8 @@
       applique les revues de sécurité écrites dans le dépôt : chaque alerte listée (règle + fichier) est
       acceptée dans SonarQube avec sa justification en commentaire. Même fichier pour le pipeline et la re-mesure v1 ;
   python scripts/sonar_ci.py statut --projet <clé>
-      verdict final du Quality Gate, lu après les revues : conditions en échec et problèmes ouverts du nouveau code.
+      verdict final du Quality Gate, lu après les revues : chaque condition (respectée, en échec ou sans valeur),
+      mesures du nouveau code (lignes, lignes à couvrir, couverture, duplication) et problèmes ouverts du nouveau code.
       Échoue (code 2) si le Quality Gate n'est pas vert.
 
 Variables : SONAR_HOST_URL (défaut http://localhost:9000), SONAR_TOKEN (obligatoire pour « porte »).
@@ -115,9 +116,23 @@ def statut(projet):
     """Verdict final du Quality Gate (après les revues) : conditions en échec et problèmes du nouveau code."""
     s = api("GET", "qualitygates/project_status", projectKey=projet)["projectStatus"]
     print(f"Quality Gate : {s['status']}")
+    evaluees = set()
     for c in s.get("conditions", []):
-        if c["status"] == "ERROR":
-            print(f"  condition en échec : {c['metricKey']} = {c.get('actualValue')} (seuil {c['comparator']} {c['errorThreshold']})")
+        evaluees.add(c["metricKey"])
+        etat = "condition en échec" if c["status"] == "ERROR" else "condition respectée"
+        print(f"  {etat} : {c['metricKey']} = {c.get('actualValue')} (seuil {c['comparator']} {c['errorThreshold']})")
+    # Une condition sans valeur n'est pas évaluée par SonarQube (par exemple pas de ligne à couvrir dans le
+    # nouveau code) : on l'affiche pour que personne ne la croie respectée.
+    porte = api("GET", "qualitygates/get_by_project", project=projet)["qualityGate"]["name"]
+    for c in api("GET", "qualitygates/show", name=porte).get("conditions", []):
+        if c["metric"] not in evaluees:
+            print(f"  condition sans valeur (non évaluée) : {c['metric']} (seuil {c['op']} {c['error']})")
+    mesures = api("GET", "measures/component", component=projet,
+                  metricKeys="new_lines,new_lines_to_cover,new_uncovered_lines,new_coverage,"
+                             "new_duplicated_lines")["component"].get("measures", [])
+    valeurs = {m["metric"]: m.get("period", m).get("value", m.get("value")) for m in mesures}
+    print("  nouveau code : " + ", ".join(f"{k} = {valeurs.get(k, '-')}" for k in
+          ("new_lines", "new_lines_to_cover", "new_uncovered_lines", "new_coverage", "new_duplicated_lines")))
     if s["status"] != "OK":
         nouveaux = api("GET", "issues/search", componentKeys=projet, inNewCodePeriod="true",
                        issueStatuses="OPEN,CONFIRMED", types="VULNERABILITY,BUG", ps=100)["issues"]
