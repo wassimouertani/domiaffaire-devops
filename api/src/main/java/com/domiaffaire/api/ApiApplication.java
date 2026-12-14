@@ -6,7 +6,6 @@ import com.domiaffaire.api.enums.UserRole;
 import com.domiaffaire.api.repositories.RoomRepository;
 import com.domiaffaire.api.repositories.UserRepository;
 import com.domiaffaire.api.services.DeadlineServiceImpl;
-import com.domiaffaire.api.services.DomiAffaireServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;

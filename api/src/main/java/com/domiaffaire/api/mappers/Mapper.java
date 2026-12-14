@@ -5,6 +5,7 @@ import com.domiaffaire.api.entities.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
+/** Conversions des comptes, fichiers, consultations, discussions, packs et échéances. */
 @Service
 public class Mapper {
     public UserDTO fromUserToUserDTO(User user){
@@ -67,47 +68,10 @@ public class Mapper {
         return chatDTO;
     }
 
-    public DomiciliationRequestDTO fromDomiciliationRequestToDomiciliationRequestDTO(DomiciliationRequest domiciliationRequest){
-        DomiciliationRequestDTO domiciliationRequestDTO = new DomiciliationRequestDTO();
-        BeanUtils.copyProperties(domiciliationRequest,domiciliationRequestDTO);
-        return domiciliationRequestDTO;
-    }
-
-
-    public ResponseDomiAdminDTO fromResponseDomiAdminToResponseDomiAdminDTO(ResponseDomiAdmin responseDomiAdmin){
-        ResponseDomiAdminDTO responseDomiAdminDTO = new ResponseDomiAdminDTO();
-        BeanUtils.copyProperties(responseDomiAdmin,responseDomiAdminDTO);
-        return responseDomiAdminDTO;
-    }
-
     public PackDTO fromPackToPackDTO(Pack pack){
         PackDTO packDTO = new PackDTO();
         BeanUtils.copyProperties(pack,packDTO);
         return packDTO;
-    }
-
-    public BlogDTO fromBlogToBlogDTO(Blog blog){
-        BlogDTO blogDTO = new BlogDTO();
-        BeanUtils.copyProperties(blog,blogDTO);
-        return blogDTO;
-    }
-
-    public BlogCategoryDTO fromBlogCategoryToBlogCategoryDTO(BlogCategory blogCategory){
-        BlogCategoryDTO blogCategoryDTO = new BlogCategoryDTO();
-        BeanUtils.copyProperties(blogCategory,blogCategoryDTO);
-        return blogCategoryDTO;
-    }
-
-    public FaqDTO fromFaqToFaqDTO(Faq faq){
-        FaqDTO faqDTO = new FaqDTO();
-        BeanUtils.copyProperties(faq,faqDTO);
-        return faqDTO;
-    }
-
-    public RoomDTO fromRoomToRoomDTO(Room room){
-        RoomDTO roomDTO = new RoomDTO();
-        BeanUtils.copyProperties(room,roomDTO);
-        return roomDTO;
     }
 
     public DeadlineDTO fromDeadlineToDeadlineDTO(Deadline deadline){
@@ -121,18 +85,5 @@ public class Mapper {
         BeanUtils.copyProperties(deadlineDTO,deadline);
         return deadline;
     }
-
-    public ReservationRequestDTO fromReservationRequestToReservationRequestDTO(ReservationRequest reservationRequest){
-        ReservationRequestDTO reservationRequestDTO = new ReservationRequestDTO();
-        BeanUtils.copyProperties(reservationRequest,reservationRequestDTO);
-        return reservationRequestDTO;
-    }
-
-    public ReservationDTO fromReservationToReservationDTO(Reservation reservation){
-        ReservationDTO reservationDTO = new ReservationDTO();
-        BeanUtils.copyProperties(reservation,reservationDTO);
-        return reservationDTO;
-    }
-
 
 }
