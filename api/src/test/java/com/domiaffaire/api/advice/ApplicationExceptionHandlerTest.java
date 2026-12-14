@@ -1,0 +1,134 @@
+package com.domiaffaire.api.advice;
+
+import com.domiaffaire.api.config.ControleProprietaire;
+import com.domiaffaire.api.controllers.UserController;
+import com.domiaffaire.api.controllers.VisitorsController;
+import com.domiaffaire.api.dto.FaqDTO;
+import com.domiaffaire.api.exceptions.*;
+import com.domiaffaire.api.services.DomiAffaireServiceImpl;
+import com.domiaffaire.api.services.ReservationServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Tests du gestionnaire commun des erreurs (actions 20 et 1).
+ * Les contrôleurs n'ont plus de try/catch : on vérifie que chaque exception donne
+ * le même code HTTP qu'en v0 et le même corps {"message": "..."}.
+ */
+class ApplicationExceptionHandlerTest {
+
+    private final ApplicationExceptionHandler handler = new ApplicationExceptionHandler();
+    private DomiAffaireServiceImpl service;
+    private ControleProprietaire controle;
+    private MockMvc mvc;
+
+    @BeforeEach
+    void preparer() {
+        service = mock(DomiAffaireServiceImpl.class);
+        controle = mock(ControleProprietaire.class);
+        mvc = MockMvcBuilders
+                .standaloneSetup(new VisitorsController(service),
+                        new UserController(controle, service, mock(ReservationServiceImpl.class)))
+                .setControllerAdvice(handler)
+                .build();
+    }
+
+    @Test
+    void ressourceTrouveeRenvoie200() throws Exception {
+        FaqDTO faq = new FaqDTO();
+        faq.setId("f1");
+        faq.setQuestion("Question ?");
+        when(service.getFaqById("f1")).thenReturn(faq);
+
+        mvc.perform(get("/api/visitors/faqs/f1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.question").value("Question ?"));
+    }
+
+    @Test
+    void ressourceIntrouvableRenvoie404AvecMessage() throws Exception {
+        when(service.getFaqById("inconnue")).thenThrow(new FaqNotFoundException("Faq not found"));
+
+        mvc.perform(get("/api/visitors/faqs/inconnue"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Faq not found"));
+    }
+
+    @Test
+    void controleProprietaireToujoursApplique() throws Exception {
+        when(controle.estMonEmail("b@test.tn")).thenReturn(false);
+
+        mvc.perform(delete("/api/users/delete/b@test.tn"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(AccesRefuseException.MESSAGE));
+        verify(service, never()).deleteAccount("b@test.tn");
+    }
+
+    @Test
+    void proprietaireSupprimeSonCompte() throws Exception {
+        when(controle.estMonEmail("a@test.tn")).thenReturn(true);
+
+        mvc.perform(delete("/api/users/delete/a@test.tn"))
+                .andExpect(status().isOk());
+        verify(service).deleteAccount("a@test.tn");
+    }
+
+    @Test
+    void erreursDeRequeteRenvoient400() {
+        verifier(handler.requeteInvalide(new WrongPasswordException("Wrong password")),
+                HttpStatus.BAD_REQUEST, "Wrong password");
+        verifier(handler.requeteInvalide(new RequeteInvalideException("Error: Only images files are allowed")),
+                HttpStatus.BAD_REQUEST, "Error: Only images files are allowed");
+    }
+
+    @Test
+    void authentificationRefuseeRenvoie401() {
+        verifier(handler.authentificationRefusee(new AuthentificationRefuseeException("Account is not enabled")),
+                HttpStatus.UNAUTHORIZED, "Account is not enabled");
+        verifier(handler.identifiantsInvalides(), HttpStatus.UNAUTHORIZED, "Invalid username or password.");
+    }
+
+    @Test
+    void accesRefuseRenvoie403() {
+        verifier(handler.accesRefuse(new AccesRefuseException()), HttpStatus.FORBIDDEN, AccesRefuseException.MESSAGE);
+    }
+
+    @Test
+    void listeVideRenvoie204SansCorps() {
+        ResponseEntity<Void> reponse = handler.aucunContenu();
+        assertEquals(HttpStatus.NO_CONTENT, reponse.getStatusCode());
+        assertNull(reponse.getBody());
+    }
+
+    @Test
+    void fichierIllisibleRenvoie500() {
+        verifier(handler.fichierIllisible(), HttpStatus.INTERNAL_SERVER_ERROR, "Failed to process file.");
+    }
+
+    @Test
+    void introuvableRenvoie404() {
+        verifier(handler.introuvable(new UserNotFoundException("User not found")), HttpStatus.NOT_FOUND, "User not found");
+    }
+
+    private static void verifier(ResponseEntity<Map<String, String>> reponse, HttpStatus code, String message) {
+        assertEquals(code, reponse.getStatusCode());
+        assertEquals(message, reponse.getBody().get("message"));
+    }
+}
