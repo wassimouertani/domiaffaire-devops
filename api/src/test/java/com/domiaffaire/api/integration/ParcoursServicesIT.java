@@ -25,7 +25,17 @@ import com.domiaffaire.api.repositories.ConsultationRequestRepository;
 import com.domiaffaire.api.repositories.DomiciliationRequestRepository;
 import com.domiaffaire.api.repositories.UserRepository;
 import com.domiaffaire.api.services.DeadlineServiceImpl;
-import com.domiaffaire.api.services.DomiAffaireServiceImpl;
+import com.domiaffaire.api.services.BlogCategorieService;
+import com.domiaffaire.api.services.BlogService;
+import com.domiaffaire.api.services.BlogUtilisateurService;
+import com.domiaffaire.api.services.ChatService;
+import com.domiaffaire.api.services.CompteService;
+import com.domiaffaire.api.services.ConsultationService;
+import com.domiaffaire.api.services.ContratService;
+import com.domiaffaire.api.services.DomiciliationService;
+import com.domiaffaire.api.services.FaqService;
+import com.domiaffaire.api.services.PackService;
+import com.domiaffaire.api.services.ReponseAdminService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,7 +60,27 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ParcoursServicesIT extends IntegrationSupport {
 
     @Autowired
-    DomiAffaireServiceImpl service;
+    BlogCategorieService blogCategorieService;
+    @Autowired
+    BlogService blogService;
+    @Autowired
+    BlogUtilisateurService blogUtilisateurService;
+    @Autowired
+    ChatService chatService;
+    @Autowired
+    CompteService compteService;
+    @Autowired
+    ConsultationService consultationService;
+    @Autowired
+    ContratService contratService;
+    @Autowired
+    DomiciliationService domiciliationService;
+    @Autowired
+    FaqService faqService;
+    @Autowired
+    PackService packService;
+    @Autowired
+    ReponseAdminService reponseAdminService;
     @Autowired
     DeadlineServiceImpl deadlineService;
     @Autowired
@@ -88,7 +118,7 @@ class ParcoursServicesIT extends IntegrationSupport {
 
     @Test
     void domiciliationDeLaDemandeJusquAuContratEtALEcheance() throws Exception {
-        PackDTO pack = service.addPack(packRequest("Pack test", 100f));
+        PackDTO pack = packService.addPack(packRequest("Pack test", 100f));
         User client = compte(UserRole.CLIENT);
         User admin = compte(UserRole.ADMIN);
 
@@ -99,18 +129,18 @@ class ParcoursServicesIT extends IntegrationSupport {
         demande.setCompanyStatus("In Process");
         demande.setPack(pack.getId());
         demande.setPaymentMode("Quarter");
-        String id = service.sendDomiciliationRequestPP(demande, fichier("cin"), fichier("denomination")).getId();
-        assertEquals(1, service.findAllDomiciliationRequestByClient().size());
+        String id = domiciliationService.sendDomiciliationRequestPP(demande, fichier("cin"), fichier("denomination")).getId();
+        assertEquals(1, domiciliationService.findAllDomiciliationRequestByClient().size());
 
         connecter(admin);
-        assertEquals("Domiciliation request accepted", service.acceptDomiciliationRequestAdmin(id, fichier("projet")));
-        service.addPatenteFileToDomiciliation(id, fichier("patente"));
-        service.addContractFileToDomiciliation(id, fichier("contrat"));
-        service.addExistenceDeclaration(id, fichier("declaration"));
+        assertEquals("Domiciliation request accepted", reponseAdminService.acceptDomiciliationRequestAdmin(id, fichier("projet")));
+        reponseAdminService.addPatenteFileToDomiciliation(id, fichier("patente"));
+        reponseAdminService.addContractFileToDomiciliation(id, fichier("contrat"));
+        reponseAdminService.addExistenceDeclaration(id, fichier("declaration"));
         assertEquals(DomiciliationRequestStatus.ACCEPTED, domiciliationRepository.findById(id).orElseThrow().getStatus());
 
         connecter(client);
-        service.acceptContractTermsClient(id);
+        contratService.acceptContractTermsClient(id);
         DomiciliationRequest acceptee = domiciliationRepository.findById(id).orElseThrow();
         assertNotNull(acceptee.getDeadline());
         // 100 x 3 mois, TVA 19 %, retenue 10 %, timbre 1
@@ -119,7 +149,7 @@ class ParcoursServicesIT extends IntegrationSupport {
 
         UpdateNetPayableRequest prix = new UpdateNetPayableRequest();
         prix.setPrice(200f);
-        service.updateNetPayable(id, prix);
+        contratService.updateNetPayable(id, prix);
         assertEquals(new BigDecimal("643.600"),
                 domiciliationRepository.findById(id).orElseThrow().getDeadline().getNetPayable());
         assertEquals(1, deadlineService.getDeadlinesOfClientAuthenticated().size());
@@ -128,7 +158,7 @@ class ParcoursServicesIT extends IntegrationSupport {
 
     @Test
     void contestationDuContratPuisRefusAuTroisiemeEssai() throws Exception {
-        PackDTO pack = service.addPack(packRequest("Pack contestation", 80f));
+        PackDTO pack = packService.addPack(packRequest("Pack contestation", 80f));
         User client = compte(UserRole.CLIENT);
         User admin = compte(UserRole.ADMIN);
         connecter(client);
@@ -138,20 +168,20 @@ class ParcoursServicesIT extends IntegrationSupport {
         demande.setCompanyStatus("Transfer");
         demande.setPack(pack.getId());
         demande.setPaymentMode("Semester");
-        String id = service.sendDomiciliationRequestPP(demande, fichier("cin"), fichier("denomination")).getId();
+        String id = domiciliationService.sendDomiciliationRequestPP(demande, fichier("cin"), fichier("denomination")).getId();
         connecter(admin);
-        service.acceptDomiciliationRequestAdmin(id, fichier("projet"));
+        reponseAdminService.acceptDomiciliationRequestAdmin(id, fichier("projet"));
 
         connecter(client);
         ClientResponse objection = new ClientResponse();
         objection.setObjectionArgument("Prix trop eleve");
-        service.protestContractTermsClient(id, objection);
-        service.protestContractTermsClient(id, objection);
+        contratService.protestContractTermsClient(id, objection);
+        contratService.protestContractTermsClient(id, objection);
         assertEquals(2, domiciliationRepository.findById(id).orElseThrow().getProtestCount());
-        service.protestContractTermsClient(id, objection);
+        contratService.protestContractTermsClient(id, objection);
         assertEquals(DomiciliationRequestStatus.REJECTED, domiciliationRepository.findById(id).orElseThrow().getStatus());
 
-        service.cancelDomiciliationRequest(id);
+        domiciliationService.cancelDomiciliationRequest(id);
         assertFalse(domiciliationRepository.findById(id).isPresent());
     }
 
@@ -165,24 +195,24 @@ class ParcoursServicesIT extends IntegrationSupport {
         demande.setDetails("Declaration annuelle");
         demande.setBudget(150);
         demande.setProposedDate(LocalDateTime.now().plusDays(3));
-        String id = service.addConsultationRequest(demande).getId();
-        assertEquals(1, service.findAllConsultationsByClient().size());
+        String id = consultationService.addConsultationRequest(demande).getId();
+        assertEquals(1, consultationService.findAllConsultationsByClient().size());
 
         connecter(comptable);
-        assertNotNull(service.validateConsultationRequest(id));
+        assertNotNull(consultationService.validateConsultationRequest(id));
         // une deuxième acceptation réutilise le même chat (pas de doublon)
-        assertNotNull(service.validateConsultationRequest(id));
-        assertEquals(1, service.getAllChatsByAuthenticatedUserAccountant().size());
+        assertNotNull(consultationService.validateConsultationRequest(id));
+        assertEquals(1, chatService.getAllChatsByAuthenticatedUserAccountant().size());
         assertEquals(ConsultationStatus.ACCEPTED, consultationRepository.findById(id).orElseThrow().getStatus());
 
-        service.rejectConsultationRequest(id);
+        consultationService.rejectConsultationRequest(id);
         ConsultationRequest refusee = consultationRepository.findById(id).orElseThrow();
         assertEquals(ConsultationStatus.REJECTED, refusee.getStatus());
-        assertFalse(service.findAllConsultationsAcceptedOrRejected().isEmpty());
+        assertFalse(consultationService.findAllConsultationsAcceptedOrRejected().isEmpty());
 
         connecter(client);
-        assertEquals(1, service.getAllChatsByAuthenticatedUserClient().size());
-        service.cancelConsultationRequest(id);
+        assertEquals(1, chatService.getAllChatsByAuthenticatedUserClient().size());
+        consultationService.cancelConsultationRequest(id);
         assertFalse(consultationRepository.findById(id).isPresent());
     }
 
@@ -197,69 +227,69 @@ class ParcoursServicesIT extends IntegrationSupport {
         User client = compte(UserRole.CLIENT);
         BlogCategoryRequest categorie = new BlogCategoryRequest();
         categorie.setName("Fiscalite " + UUID.randomUUID());
-        String idCategorie = service.addBlogCategory(categorie).getId();
+        String idCategorie = blogCategorieService.addBlogCategory(categorie).getId();
 
         connecter(comptable);
         BlogRequest article = new BlogRequest();
         article.setTitle("Titre");
         article.setContent("Contenu");
         article.setCategory(idCategorie);
-        String idBlog = service.addBlog(article, fichier("image")).getId();
-        assertEquals(1, service.getAllBlogsByAuthenticatedAccountant().size());
-        assertEquals(1, service.getAllBlogsByCategory(idCategorie).size());
+        String idBlog = blogService.addBlog(article, fichier("image")).getId();
+        assertEquals(1, blogService.getAllBlogsByAuthenticatedAccountant().size());
+        assertEquals(1, blogService.getAllBlogsByCategory(idCategorie).size());
         article.setTitle("Titre modifie");
         article.setCategory(null);
-        BlogDTO modifie = service.updateBlog(article, idBlog, fichier("image2"));
+        BlogDTO modifie = blogService.updateBlog(article, idBlog, fichier("image2"));
         assertEquals("Titre modifie", modifie.getTitle());
 
         connecter(client);
-        assertEquals(1, service.saveBlogForClient(idBlog).size());
-        assertThrows(BlogAlreadyExistsException.class, () -> service.saveBlogForClient(idBlog));
-        assertEquals(1, service.getAllSavedBlogsByClient().size());
-        service.unsaveBlogForClient(idBlog);
-        assertTrue(service.getAllSavedBlogsByClient().isEmpty());
+        assertEquals(1, blogUtilisateurService.saveBlogForClient(idBlog).size());
+        assertThrows(BlogAlreadyExistsException.class, () -> blogUtilisateurService.saveBlogForClient(idBlog));
+        assertEquals(1, blogUtilisateurService.getAllSavedBlogsByClient().size());
+        blogUtilisateurService.unsaveBlogForClient(idBlog);
+        assertTrue(blogUtilisateurService.getAllSavedBlogsByClient().isEmpty());
 
         connecter(comptable);
-        service.archiveBlog(idBlog);
-        assertEquals(1, service.getAllBlogsArchivedByUser().size());
-        service.desarchiveBlog(idBlog);
-        assertTrue(service.getAllBlogsArchivedByUser().isEmpty());
+        blogUtilisateurService.archiveBlog(idBlog);
+        assertEquals(1, blogUtilisateurService.getAllBlogsArchivedByUser().size());
+        blogUtilisateurService.desarchiveBlog(idBlog);
+        assertTrue(blogUtilisateurService.getAllBlogsArchivedByUser().isEmpty());
 
-        service.deleteBlogCategory(idCategorie);
-        service.deleteBlog(idBlog);
-        assertFalse(service.getAllBlogs().stream().anyMatch(b -> idBlog.equals(b.getId())));
+        blogCategorieService.deleteBlogCategory(idCategorie);
+        blogService.deleteBlog(idBlog);
+        assertFalse(blogService.getAllBlogs().stream().anyMatch(b -> idBlog.equals(b.getId())));
     }
 
     @Test
     void packEtFaqCreesModifiesSupprimes() throws Exception {
-        PackDTO pack = service.addPack(packRequest("Pack CRUD", 50f));
-        PackDTO modifie = service.updatePack(packRequest("Pack CRUD modifie", 60f), pack.getId());
+        PackDTO pack = packService.addPack(packRequest("Pack CRUD", 50f));
+        PackDTO modifie = packService.updatePack(packRequest("Pack CRUD modifie", 60f), pack.getId());
         assertEquals(60f, modifie.getPrice());
-        assertTrue(service.getAllPacks().stream().anyMatch(p -> pack.getId().equals(p.getId())));
-        assertFalse(service.getPackCounts().isEmpty());
-        service.deletePack(pack.getId());
-        assertThrows(PackNotFoundException.class, () -> service.getPackById(pack.getId()));
+        assertTrue(packService.getAllPacks().stream().anyMatch(p -> pack.getId().equals(p.getId())));
+        assertFalse(packService.getPackCounts().isEmpty());
+        packService.deletePack(pack.getId());
+        assertThrows(PackNotFoundException.class, () -> packService.getPackById(pack.getId()));
 
         FaqRequest faq = new FaqRequest();
         faq.setQuestion("Question ?");
         faq.setAnswer("Reponse");
-        String idFaq = service.addFaq(faq).getId();
+        String idFaq = faqService.addFaq(faq).getId();
         faq.setAnswer("Nouvelle reponse");
-        assertEquals("Nouvelle reponse", service.updateFaq(faq, idFaq).getAnswer());
-        assertFalse(service.getAllFaqs().isEmpty());
-        service.deleteFaq(idFaq);
-        assertThrows(FaqNotFoundException.class, () -> service.getFaqById(idFaq));
+        assertEquals("Nouvelle reponse", faqService.updateFaq(faq, idFaq).getAnswer());
+        assertFalse(faqService.getAllFaqs().isEmpty());
+        faqService.deleteFaq(idFaq);
+        assertThrows(FaqNotFoundException.class, () -> faqService.getFaqById(idFaq));
     }
 
     @Test
     void profilArchivePuisRestaurePuisSupprime() throws Exception {
         User client = compte(UserRole.CLIENT);
-        service.archiveProfile(client.getId());
+        compteService.archiveProfile(client.getId());
         assertFalse(userRepository.findById(client.getId()).orElseThrow().isNotArchived());
-        service.unarchiveProfile(client.getId());
+        compteService.unarchiveProfile(client.getId());
         assertTrue(userRepository.findById(client.getId()).orElseThrow().isNotArchived());
-        assertNotNull(service.findUserByEmail(client.getEmail()));
-        service.deleteAccount(client.getEmail());
+        assertNotNull(compteService.findUserByEmail(client.getEmail()));
+        compteService.deleteAccount(client.getEmail());
         assertFalse(userRepository.findById(client.getId()).isPresent());
     }
 

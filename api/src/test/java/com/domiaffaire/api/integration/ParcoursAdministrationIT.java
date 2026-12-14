@@ -25,8 +25,15 @@ import com.domiaffaire.api.repositories.ReservationRepository;
 import com.domiaffaire.api.repositories.UserRepository;
 import com.domiaffaire.api.services.AuthServiceImpl;
 import com.domiaffaire.api.services.DeadlineServiceImpl;
-import com.domiaffaire.api.services.DomiAffaireServiceImpl;
+import com.domiaffaire.api.services.ChatService;
+import com.domiaffaire.api.services.CompteService;
+import com.domiaffaire.api.services.ContratService;
+import com.domiaffaire.api.services.DocumentService;
+import com.domiaffaire.api.services.DomiciliationService;
+import com.domiaffaire.api.services.PackService;
+import com.domiaffaire.api.services.ReponseAdminService;
 import com.domiaffaire.api.services.ReservationServiceImpl;
+import com.domiaffaire.api.services.SalleService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,9 +60,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ParcoursAdministrationIT extends IntegrationSupport {
 
     @Autowired
-    DomiAffaireServiceImpl service;
+    ChatService chatService;
+    @Autowired
+    CompteService compteService;
+    @Autowired
+    ContratService contratService;
+    @Autowired
+    DocumentService documentService;
+    @Autowired
+    DomiciliationService domiciliationService;
+    @Autowired
+    PackService packService;
+    @Autowired
+    ReponseAdminService reponseAdminService;
     @Autowired
     ReservationServiceImpl reservationService;
+    @Autowired
+    SalleService salleService;
     @Autowired
     DeadlineServiceImpl deadlineService;
     @Autowired
@@ -96,7 +117,7 @@ class ParcoursAdministrationIT extends IntegrationSupport {
         request.setDesignation("Pack societe");
         request.setDescription("Description");
         request.setPrice(120f);
-        return service.addPack(request).getId();
+        return packService.addPack(request).getId();
     }
 
     private DomiciliationPostRequest demandeSociete(String paiement, double capital) {
@@ -116,28 +137,28 @@ class ParcoursAdministrationIT extends IntegrationSupport {
         User client = compte(UserRole.CLIENT);
         User admin = compte(UserRole.ADMIN);
         connecter(client);
-        String enCreation = service.sendDomiciliationRequestPMInProcess(demandeSociete("Annually", 30000),
+        String enCreation = domiciliationService.sendDomiciliationRequestPMInProcess(demandeSociete("Annually", 30000),
                 fichier("cin"), fichier("denomination"), fichier("rne")).getId();
         DomiciliationPostRequest transfert = demandeSociete("Semester", 150000);
         transfert.setOldLegalForm("Corporation");
         transfert.setOldDraftStatus("Anciens statuts");
         transfert.setOldShareCapital(100000.0);
         transfert.setOldManagement("Ancien gerant");
-        String enTransfert = service.sendDomiciliationRequestPMTransfert(transfert, fichier("cin"), fichier("denomination"),
+        String enTransfert = domiciliationService.sendDomiciliationRequestPMTransfert(transfert, fichier("cin"), fichier("denomination"),
                 fichier("rne"), fichier("pv"), fichier("patente"), fichier("declaration")).getId();
         assertEquals(LegalForm.CORPORATION, domiciliationRepository.findById(enTransfert).orElseThrow().getOldLegalForm());
 
         connecter(admin);
-        assertTrue(service.findAllDomiciliationRequests().size() >= 2);
-        assertTrue(service.findAllDomiciliationRequestsInProcess().size() >= 2);
-        assertEquals("Domiciliation request rejected", service.rejectDomiciliationRequestAdmin(enCreation));
+        assertTrue(domiciliationService.findAllDomiciliationRequests().size() >= 2);
+        assertTrue(domiciliationService.findAllDomiciliationRequestsInProcess().size() >= 2);
+        assertEquals("Domiciliation request rejected", reponseAdminService.rejectDomiciliationRequestAdmin(enCreation));
         assertEquals(DomiciliationRequestStatus.REJECTED, domiciliationRepository.findById(enCreation).orElseThrow().getStatus());
-        assertFalse(service.findAllDomiciliationRequestsRejected().isEmpty());
-        service.acceptDomiciliationRequestAdmin(enTransfert, fichier("projet"));
-        assertFalse(service.findAllDomiciliationRequestsAccepted().isEmpty());
-        assertNotNull(service.getDomiciliationRequestById(enTransfert));
-        assertFalse(service.getCapitalSocialDistribution().isEmpty());
-        assertNotNull(service.findAllDomiciliationDocuments());
+        assertFalse(domiciliationService.findAllDomiciliationRequestsRejected().isEmpty());
+        reponseAdminService.acceptDomiciliationRequestAdmin(enTransfert, fichier("projet"));
+        assertFalse(domiciliationService.findAllDomiciliationRequestsAccepted().isEmpty());
+        assertNotNull(domiciliationService.getDomiciliationRequestById(enTransfert));
+        assertFalse(domiciliationService.getCapitalSocialDistribution().isEmpty());
+        assertNotNull(domiciliationService.findAllDomiciliationDocuments());
     }
 
     @Test
@@ -145,12 +166,12 @@ class ParcoursAdministrationIT extends IntegrationSupport {
         User client = compte(UserRole.CLIENT);
         User admin = compte(UserRole.ADMIN);
         connecter(client);
-        String id = service.sendDomiciliationRequestPMInProcess(demandeSociete("Quarter", 60000),
+        String id = domiciliationService.sendDomiciliationRequestPMInProcess(demandeSociete("Quarter", 60000),
                 fichier("cin"), fichier("denomination"), fichier("rne")).getId();
         connecter(admin);
-        service.acceptDomiciliationRequestAdmin(id, fichier("projet"));
+        reponseAdminService.acceptDomiciliationRequestAdmin(id, fichier("projet"));
         connecter(client);
-        service.acceptContractTermsClient(id);
+        contratService.acceptContractTermsClient(id);
 
         DeadlineFilterRequest filtre = new DeadlineFilterRequest();
         filtre.setDate1(LocalDateTime.now());
@@ -165,29 +186,29 @@ class ParcoursAdministrationIT extends IntegrationSupport {
         User client = compte(UserRole.CLIENT);
         User comptable = compte(UserRole.ACCOUNTANT);
         connecter(comptable);
-        String idChat = service.createChat(client.getId(), comptable.getId()).getId();
+        String idChat = chatService.createChat(client.getId(), comptable.getId()).getId();
 
         connecter(client);
-        service.sendMessage(idChat, new ChatMessage("Bonjour", client));
-        assertEquals(1, service.getAllMessagesByChat(idChat).size());
-        assertNotNull(service.getChatById(idChat));
+        chatService.sendMessage(idChat, new ChatMessage("Bonjour", client));
+        assertEquals(1, chatService.getAllMessagesByChat(idChat).size());
+        assertNotNull(chatService.getChatById(idChat));
     }
 
     @Test
     void fichiersEnvoyesRenommesRemplacesSupprimes() throws Exception {
-        service.uploadFile(fichier("note"));
-        service.uploadFileCompanyCreation(fichier("statuts"));
-        assertFalse(service.findAllFilesCompanyCreation().isEmpty());
-        List<FileDTO> fichiers = service.findAllFiles();
+        documentService.uploadFile(fichier("note"));
+        documentService.uploadFileCompanyCreation(fichier("statuts"));
+        assertFalse(documentService.findAllFilesCompanyCreation().isEmpty());
+        List<FileDTO> fichiers = documentService.findAllFiles();
         String id = fichiers.get(fichiers.size() - 1).getId();
 
         RenameFileRequest nom = new RenameFileRequest();
         nom.setName("renomme.pdf");
-        assertEquals("renomme.pdf", service.renameFile(nom, id).getName());
-        service.updateFile(fichier("nouvelle-version"), id);
-        assertNotNull(service.getFileById(id));
-        service.deleteFile(id);
-        assertThrows(FileNotFoundException.class, () -> service.getFileById(id));
+        assertEquals("renomme.pdf", documentService.renameFile(nom, id).getName());
+        documentService.updateFile(fichier("nouvelle-version"), id);
+        assertNotNull(documentService.getFileById(id));
+        documentService.deleteFile(id);
+        assertThrows(FileNotFoundException.class, () -> documentService.getFileById(id));
     }
 
     @Test
@@ -195,19 +216,19 @@ class ParcoursAdministrationIT extends IntegrationSupport {
         User client = compte(UserRole.CLIENT);
         User comptable = compte(UserRole.ACCOUNTANT);
         User archive = compte(UserRole.CLIENT);
-        service.archiveProfile(archive.getId());
+        compteService.archiveProfile(archive.getId());
 
-        assertFalse(service.findAllUsers().isEmpty());
-        assertTrue(service.findAllClients().stream().anyMatch(c -> client.getEmail().equals(c.getEmail())));
-        assertFalse(service.findAllAccountants().isEmpty());
-        assertFalse(service.findAllClientsArchived().isEmpty());
+        assertFalse(compteService.findAllUsers().isEmpty());
+        assertTrue(compteService.findAllClients().stream().anyMatch(c -> client.getEmail().equals(c.getEmail())));
+        assertFalse(compteService.findAllAccountants().isEmpty());
+        assertFalse(compteService.findAllClientsArchived().isEmpty());
 
         UpdateProfileRequest profil = new UpdateProfileRequest();
         profil.setFirstName("Nouveau");
         profil.setLastName("Nom");
         profil.setPhoneNumber("22333444");
-        service.updateUser(profil, new byte[]{1}, "CLIENT", client.getId());
-        service.updateUser(profil, new byte[]{1}, "ACCOUNTANT", comptable.getId());
+        compteService.updateUser(profil, new byte[]{1}, "CLIENT", client.getId());
+        compteService.updateUser(profil, new byte[]{1}, "ACCOUNTANT", comptable.getId());
         assertEquals("Nouveau", userRepository.findById(client.getId()).orElseThrow().getFirstName());
         assertEquals("Nouveau", userRepository.findById(comptable.getId()).orElseThrow().getFirstName());
     }
@@ -218,10 +239,10 @@ class ParcoursAdministrationIT extends IntegrationSupport {
         salle.setName("Salle A");
         salle.setNbrPlaces(8);
         salle.setEquipments(new ArrayList<>(List.of("Projecteur", "Wifi")));
-        String idSalle = reservationService.addRoom(salle).getId();
+        String idSalle = salleService.addRoom(salle).getId();
         salle.setNbrPlaces(10);
-        assertEquals(10, reservationService.updateRoom(idSalle, salle).getNbrPlaces());
-        assertFalse(reservationService.getAllRooms().isEmpty());
+        assertEquals(10, salleService.updateRoom(idSalle, salle).getNbrPlaces());
+        assertFalse(salleService.getAllRooms().isEmpty());
 
         User client = compte(UserRole.CLIENT);
         connecter(client);
@@ -243,8 +264,8 @@ class ParcoursAdministrationIT extends IntegrationSupport {
         assertNotNull(reservationService.getReservationById(reservations.get(0).getId()));
         assertFalse(reservationService.getEquipmentDistribution().isEmpty());
 
-        reservationService.deleteRoom(idSalle);
-        assertThrows(RoomNotFoundException.class, () -> reservationService.getRoomById(idSalle));
+        salleService.deleteRoom(idSalle);
+        assertThrows(RoomNotFoundException.class, () -> salleService.getRoomById(idSalle));
     }
 
     @Test
