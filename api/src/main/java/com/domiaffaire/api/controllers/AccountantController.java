@@ -7,7 +7,6 @@ import com.domiaffaire.api.dto.UpdateProfileRequest;
 import com.domiaffaire.api.dto.UserDTO;
 import com.domiaffaire.api.entities.User;
 import com.domiaffaire.api.exceptions.*;
-import com.domiaffaire.api.mappers.Mapper;
 import com.domiaffaire.api.services.DomiAffaireServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +17,15 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import com.domiaffaire.api.dto.BlogCategoryDTO;
+import com.domiaffaire.api.dto.BlogDTO;
+import com.domiaffaire.api.dto.ChatDTO;
+import com.domiaffaire.api.dto.ConsultationRequestDTO;
+import com.domiaffaire.api.dto.FaqDTO;
+import com.domiaffaire.api.entities.Blog;
+import com.domiaffaire.api.entities.Message;
+import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -27,295 +35,195 @@ public class AccountantController {
     private final DomiAffaireServiceImpl service;
 
     @GetMapping("/{email}")
-    public ResponseEntity<?> findClientByEmail(@PathVariable String email){
-        try {
-            User comptable = service.findUserByEmail(email);
-            return ResponseEntity.ok(comptable);
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<User> findClientByEmail(@PathVariable String email) throws UserNotFoundException {
+        User comptable = service.findUserByEmail(email);
+        return ResponseEntity.ok(comptable);
     }
 
     @PutMapping(value = "/update-profile/{id}", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
-    public ResponseEntity<?> updateUser(@RequestPart("image") MultipartFile file,
+    public ResponseEntity<UserDTO> updateUser(@RequestPart("image") MultipartFile file,
                                         @RequestPart("updateRequest") @Valid UpdateProfileRequest updateProfileRequest,
-                                        @PathVariable String id) {
+                                        @PathVariable String id) throws IOException {
         if (!controle.estMonCompte(id)) {
-            return ControleProprietaire.refus();
+            throw new AccesRefuseException();
         }
 
-        try {
-            byte[] imageBytes = file.getBytes();
-            UserDTO createdUserDto = service.updateUser(updateProfileRequest, imageBytes,"ACCOUNTANT",id);
-            if (createdUserDto != null) {
-                return ResponseEntity.status(HttpStatus.CREATED).body(createdUserDto);
-            } else {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Failed to update user.\"}");
-            }
-        } catch (IOException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("{\"message\": \"Failed to process image file.\"}");
+        byte[] imageBytes = file.getBytes();
+        UserDTO createdUserDto = service.updateUser(updateProfileRequest, imageBytes,"ACCOUNTANT",id);
+        if (createdUserDto != null) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(createdUserDto);
+        } else {
+            throw new RequeteInvalideException("Failed to update user.");
         }
     }
 
     @PutMapping("/consultation-requests/accept/{id}")
-    public ResponseEntity<?> validateConsultatiionRequest(@PathVariable String id){
+    public ResponseEntity<ChatDTO> validateConsultatiionRequest(@PathVariable String id) throws UserNotFoundException, ConsultationRequestNotFoundException {
         if (!controle.consultationLibreOuAMoi(id)) {
-            return ControleProprietaire.refus();
+            throw new AccesRefuseException();
         }
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body(service.validateConsultationRequest(id));
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\": \"User not found\"}");
-        } catch (ConsultationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\": \"Consultation request not found\"}");
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.validateConsultationRequest(id));
     }
 
     @PutMapping("/consultation-requests/reject/{id}")
-    public ResponseEntity<?> rejectConsultatiionRequest(@PathVariable String id){
+    public ResponseEntity<String> rejectConsultatiionRequest(@PathVariable String id) throws UserNotFoundException, ConsultationRequestNotFoundException {
         if (!controle.consultationLibreOuAMoi(id)) {
-            return ControleProprietaire.refus();
+            throw new AccesRefuseException();
         }
-        try {
-            return ResponseEntity.status(HttpStatus.CREATED).body("{\"message\":\"" + service.rejectConsultationRequest(id) + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\": \"User not found\"}");
-        } catch (ConsultationRequestNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\": \"Consultation request not found\"}");
-        }
+        return ResponseEntity.status(HttpStatus.CREATED).body("{\"message\":\"" + service.rejectConsultationRequest(id) + "\"}");
     }
 
     @PutMapping("/change-password/{id}")
-    public ResponseEntity<?> changePassword(@RequestBody @Valid ChangePasswordRequest changePasswordRequest, @PathVariable String id){
+    public ResponseEntity<String> changePassword(@RequestBody @Valid ChangePasswordRequest changePasswordRequest, @PathVariable String id) throws WrongPasswordException {
         if (!controle.estMonCompte(id)) {
-            return ControleProprietaire.refus();
+            throw new AccesRefuseException();
         }
-        try {
-            service.changePassword(id,changePasswordRequest);
-            return  ResponseEntity.ok().body("{\"message\": \"Password has been changed successfully\"}");
-        } catch (WrongPasswordException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+        service.changePassword(id,changePasswordRequest);
+        return  ResponseEntity.ok().body("{\"message\": \"Password has been changed successfully\"}");
     }
 
     @GetMapping("/consultation-requests")
-    public ResponseEntity<?> getAllConultationRequests(){
+    public ResponseEntity<List<ConsultationRequestDTO>> getAllConultationRequests() {
         return ResponseEntity.ok().body(service.findAllConsultationRequests());
     }
 
     @GetMapping("/consultation-requests/accepted-or-rejected")
-    public ResponseEntity<?> getAllConultationRequestsAcceptedOrRejected(){
+    public ResponseEntity<List<ConsultationRequestDTO>> getAllConultationRequestsAcceptedOrRejected() {
         return ResponseEntity.ok().body(service.findAllConsultationsAcceptedOrRejected());
     }
 
     @GetMapping("/consultation-requests/in-progress")
-    public ResponseEntity<?> getAllConultationRequestsInProgress(){
+    public ResponseEntity<List<ConsultationRequestDTO>> getAllConultationRequestsInProgress() {
         return ResponseEntity.ok().body(service.findAllConsultationsInProgress());
     }
 
     @GetMapping("/consultation-requests/accepted")
-    public ResponseEntity<?> getAllConultationRequestsAccepted(){
+    public ResponseEntity<List<ConsultationRequestDTO>> getAllConultationRequestsAccepted() {
         return ResponseEntity.ok().body(service.findAllConsultationsAccepted());
     }
 
     @GetMapping("/consultation-requests/rejected")
-    public ResponseEntity<?> getAllConultationRequestsRejected(){
+    public ResponseEntity<List<ConsultationRequestDTO>> getAllConultationRequestsRejected() {
         return ResponseEntity.ok().body(service.findAllConsultationsRejected());
     }
     @GetMapping("/all-chats")
-    public ResponseEntity<?> findAllChatsForAuthenticatedClient(){
-        try {
-            System.out.println(service.getAllChatsByAuthenticatedUserAccountant().size());
-            return ResponseEntity.ok().body(service.getAllChatsByAuthenticatedUserAccountant());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<ChatDTO>> findAllChatsForAuthenticatedClient() throws UserNotFoundException {
+        System.out.println(service.getAllChatsByAuthenticatedUserAccountant().size());
+        return ResponseEntity.ok().body(service.getAllChatsByAuthenticatedUserAccountant());
     }
 
     @GetMapping("/all-chats/{id}")
-    public ResponseEntity<?> findChatById(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(service.getChatById(id));
-        } catch (ChatNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<ChatDTO> findChatById(@PathVariable String id) throws ChatNotFoundException {
+        return ResponseEntity.ok().body(service.getChatById(id));
     }
 
     @GetMapping("/chat/messages/{id}")
-    public ResponseEntity<?> findChatMessages(@PathVariable String id){
+    public ResponseEntity<List<Message>> findChatMessages(@PathVariable String id) {
         return ResponseEntity.ok().body(service.getAllMessagesByChat(id));
     }
 
     @PostMapping("/blogs")
-    public ResponseEntity<?> addBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
-            ,@RequestPart("image") MultipartFile image) throws IOException{
-        try {
-            if (image != null && (image.getContentType().equals("image/jpeg")
-                    ||  image.getContentType().equals("image/png")
-                    ||  image.getContentType().equals("image/bmp"))){
-                return ResponseEntity.ok(service.addBlog(blogRequest,image));
-            }else{
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only images files are allowed\"}");
-            }
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
+    public ResponseEntity<BlogDTO> addBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
+            ,@RequestPart("image") MultipartFile image) throws IOException, UserNotFoundException, BlogCategoryNotFoundException {
+        if (image != null && (image.getContentType().equals("image/jpeg")
+                ||  image.getContentType().equals("image/png")
+                ||  image.getContentType().equals("image/bmp"))){
+            return ResponseEntity.ok(service.addBlog(blogRequest,image));
+        }else{
+            throw new RequeteInvalideException("Error: Only images files are allowed");
         }
     }
 
     @GetMapping("/blogs/{id}")
-    public ResponseEntity<?> findBlogById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getBlogById(id));
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<BlogDTO> findBlogById(@PathVariable String id) throws BlogNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getBlogById(id));
     }
 
     @GetMapping("/blogs")
-    public ResponseEntity<?> findAllBlogs(){
+    public ResponseEntity<List<BlogDTO>> findAllBlogs() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogs());
     }
 
     @PutMapping("/blogs/{id}")
-    public ResponseEntity<?> updateBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
+    public ResponseEntity<BlogDTO> updateBlog(@RequestPart("blog") @Valid BlogRequest blogRequest
             ,@PathVariable String id
-            ,@RequestPart("image") MultipartFile image) throws IOException{
+            ,@RequestPart("image") MultipartFile image) throws IOException, BlogCategoryNotFoundException, BlogNotFoundException {
         if (!controle.blogEcritParMoi(id)) {
-            return ControleProprietaire.refus();
+            throw new AccesRefuseException();
         }
-        try {
-            if (image != null && (image.getContentType().equals("image/jpeg")
-                    ||  image.getContentType().equals("image/png")
-                    ||  image.getContentType().equals("image/bmp"))){
-                return ResponseEntity.ok(service.updateBlog(blogRequest,id,image));
-            }else{
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("{\"message\": \"Error: Only images files are allowed\"}");
-            }
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("\"message\":\""+e.getMessage()+"\"");
+        if (image != null && (image.getContentType().equals("image/jpeg")
+                ||  image.getContentType().equals("image/png")
+                ||  image.getContentType().equals("image/bmp"))){
+            return ResponseEntity.ok(service.updateBlog(blogRequest,id,image));
+        }else{
+            throw new RequeteInvalideException("Error: Only images files are allowed");
         }
     }
 
     @GetMapping("/blogs/category/{id}")
-    public ResponseEntity<?> findAllBlogsByCategory(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsByCategory(id));
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<BlogDTO>> findAllBlogsByCategory(@PathVariable String id) throws BlogCategoryNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsByCategory(id));
     }
 
     @DeleteMapping("/blogs/{id}")
-    public ResponseEntity<?> deleteBlog(@PathVariable String id){
+    public ResponseEntity<String> deleteBlog(@PathVariable String id) throws BlogNotFoundException {
         if (!controle.blogEcritParMoi(id)) {
-            return ControleProprietaire.refus();
+            throw new AccesRefuseException();
         }
-        try {
-            service.deleteBlog(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Blog deleted successfully\"}");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+        service.deleteBlog(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\"Blog deleted successfully\"}");
     }
 
     @GetMapping("/faqs/{id}")
-    public ResponseEntity<?> findFaqById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getFaqById(id));
-        } catch (FaqNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<FaqDTO> findFaqById(@PathVariable String id) throws FaqNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getFaqById(id));
     }
 
     @GetMapping("/faqs")
-    public ResponseEntity<?> findAllFaqs(){
+    public ResponseEntity<List<FaqDTO>> findAllFaqs() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllFaqs());
     }
 
     @GetMapping("/blogs-accountant")
-    public ResponseEntity<?> findAllAccountantAuthenticatedBlogs(){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsByAuthenticatedAccountant());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<BlogDTO>> findAllAccountantAuthenticatedBlogs() throws UserNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsByAuthenticatedAccountant());
     }
 
     @GetMapping("/blogs/save/{id}")
-    public ResponseEntity<?> saveBlog(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.saveBlogForClient(id));
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (BlogAlreadyExistsException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<Blog>> saveBlog(@PathVariable String id) throws BlogNotFoundException, UserNotFoundException, BlogAlreadyExistsException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.saveBlogForClient(id));
     }
 
     @GetMapping("/blogs/unsave/{id}")
-    public ResponseEntity<?> unsaveBlog(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.unsaveBlogForClient(id));
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (BlogDoesNotExistException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<BlogDTO> unsaveBlog(@PathVariable String id) throws BlogNotFoundException, UserNotFoundException, BlogDoesNotExistException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.unsaveBlogForClient(id));
     }
 
     @GetMapping("/saved-blogs")
-    public ResponseEntity<?> findAllSavedBlogsByClient(){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllSavedBlogsByClient());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<BlogDTO>> findAllSavedBlogsByClient() throws UserNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getAllSavedBlogsByClient());
     }
 
     @GetMapping("/blog-categories")
-    public ResponseEntity<?> findAllBlogCategories(){
+    public ResponseEntity<List<BlogCategoryDTO>> findAllBlogCategories() {
         return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogCategories());
     }
 
     @GetMapping("/blogs/archive/{id}")
-    public ResponseEntity<?> archiverBlog(@PathVariable String id){
-        try {
-            String message = service.archiveBlog(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> archiverBlog(@PathVariable String id) throws BlogNotFoundException, UserNotFoundException {
+        String message = service.archiveBlog(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
     }
 
     @GetMapping("/blogs/unarchive/{id}")
-    public ResponseEntity<?> desarchiverBlog(@PathVariable String id){
-        try {
-            String message = service.desarchiveBlog(id);
-            return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<String> desarchiverBlog(@PathVariable String id) throws BlogNotFoundException, UserNotFoundException {
+        String message = service.desarchiveBlog(id);
+        return ResponseEntity.status(HttpStatus.OK).body("{\"message\":\""+message+"\"}");
     }
 
     @GetMapping("/blogs-archived")
-    public ResponseEntity<?> findAllBlogsArchivedByAdmin(){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsArchivedByUser());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<Set<BlogDTO>> findAllBlogsArchivedByAdmin() throws UserNotFoundException {
+        return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsArchivedByUser());
     }
 
 
