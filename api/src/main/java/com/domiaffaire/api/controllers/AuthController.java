@@ -1,11 +1,10 @@
 package com.domiaffaire.api.controllers;
 
+import com.domiaffaire.api.exceptions.ExceptionMetier;
 import com.domiaffaire.api.dto.*;
 import com.domiaffaire.api.entities.User;
-import com.domiaffaire.api.exceptions.WrongCodeAccountantException;
 import com.domiaffaire.api.repositories.UserRepository;
 import com.domiaffaire.api.services.AuthService;
-import com.domiaffaire.api.services.DomiAffaireServiceImpl;
 import com.domiaffaire.api.services.jwt.UserService;
 import com.domiaffaire.api.utils.JwtUtil;
 import jakarta.validation.Valid;
@@ -36,12 +35,11 @@ public class AuthController {
     private final JwtUtil jwtUtil;
     private final UserRepository userRepository;
     private Set<String> tokenBlacklist = new HashSet<>();
-    private final DomiAffaireServiceImpl service;
 
 
     @PostMapping(value = "/signup", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
     public ResponseEntity<String> createCustomer(@RequestPart("image") MultipartFile file,
-                                            @RequestPart("signupRequest") @Valid SignupRequest signupRequest) throws IOException, WrongCodeAccountantException {
+                                            @RequestPart("signupRequest") @Valid SignupRequest signupRequest) throws IOException, ExceptionMetier {
         if (authService.hasUserWithEmail(signupRequest.getEmail())) {
             return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE).body("{\"message\":\"Email already exists\"}");
         }

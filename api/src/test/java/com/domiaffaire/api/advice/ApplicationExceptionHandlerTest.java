@@ -5,8 +5,7 @@ import com.domiaffaire.api.controllers.UserController;
 import com.domiaffaire.api.controllers.VisitorsController;
 import com.domiaffaire.api.dto.FaqDTO;
 import com.domiaffaire.api.exceptions.*;
-import com.domiaffaire.api.services.DomiAffaireServiceImpl;
-import com.domiaffaire.api.services.ReservationServiceImpl;
+import com.domiaffaire.api.services.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -35,17 +34,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ApplicationExceptionHandlerTest {
 
     private final ApplicationExceptionHandler handler = new ApplicationExceptionHandler();
-    private DomiAffaireServiceImpl service;
+    private FaqService faqService;
+    private CompteService compteService;
     private ControleProprietaire controle;
     private MockMvc mvc;
 
     @BeforeEach
     void preparer() {
-        service = mock(DomiAffaireServiceImpl.class);
+        faqService = mock(FaqService.class);
+        compteService = mock(CompteService.class);
         controle = mock(ControleProprietaire.class);
         mvc = MockMvcBuilders
-                .standaloneSetup(new VisitorsController(service),
-                        new UserController(controle, service, mock(ReservationServiceImpl.class)))
+                .standaloneSetup(new VisitorsController(mock(DocumentService.class), faqService, mock(PackService.class)),
+                        new UserController(controle, mock(BlogService.class), mock(BlogUtilisateurService.class),
+                                mock(ChatService.class), compteService, mock(ReservationServiceImpl.class),
+                                mock(SalleService.class), mock(ExportCsvService.class)))
                 .setControllerAdvice(handler)
                 .build();
     }
@@ -55,7 +58,7 @@ class ApplicationExceptionHandlerTest {
         FaqDTO faq = new FaqDTO();
         faq.setId("f1");
         faq.setQuestion("Question ?");
-        when(service.getFaqById("f1")).thenReturn(faq);
+        when(faqService.getFaqById("f1")).thenReturn(faq);
 
         mvc.perform(get("/api/visitors/faqs/f1"))
                 .andExpect(status().isOk())
@@ -64,7 +67,7 @@ class ApplicationExceptionHandlerTest {
 
     @Test
     void ressourceIntrouvableRenvoie404AvecMessage() throws Exception {
-        when(service.getFaqById("inconnue")).thenThrow(new FaqNotFoundException("Faq not found"));
+        when(faqService.getFaqById("inconnue")).thenThrow(new FaqNotFoundException("Faq not found"));
 
         mvc.perform(get("/api/visitors/faqs/inconnue"))
                 .andExpect(status().isNotFound())
@@ -78,7 +81,7 @@ class ApplicationExceptionHandlerTest {
         mvc.perform(delete("/api/users/delete/b@test.tn"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value(AccesRefuseException.MESSAGE));
-        verify(service, never()).deleteAccount("b@test.tn");
+        verify(compteService, never()).deleteAccount("b@test.tn");
     }
 
     @Test
@@ -87,7 +90,7 @@ class ApplicationExceptionHandlerTest {
 
         mvc.perform(delete("/api/users/delete/a@test.tn"))
                 .andExpect(status().isOk());
-        verify(service).deleteAccount("a@test.tn");
+        verify(compteService).deleteAccount("a@test.tn");
     }
 
     @Test

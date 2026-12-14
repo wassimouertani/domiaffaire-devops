@@ -1,6 +1,6 @@
 package com.domiaffaire.api.exceptions;
 
-public class FileNotFoundException extends Exception {
+public class FileNotFoundException extends ExceptionMetier {
     public FileNotFoundException(String message){
         super(message);
     }

@@ -3,7 +3,7 @@ package com.domiaffaire.api.integration;
 import com.domiaffaire.api.controllers.AuthController;
 import com.domiaffaire.api.controllers.ClientController;
 import com.domiaffaire.api.services.DeadlineServiceImpl;
-import com.domiaffaire.api.services.DomiAffaireServiceImpl;
+import com.domiaffaire.api.services.CompteService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -24,7 +24,7 @@ class ContexteApplicationIT extends IntegrationSupport {
     @Test
     void contexteChargeAvecSecuriteServicesEtControleurs() {
         assertNotNull(contexte.getBean(SecurityFilterChain.class));
-        assertNotNull(contexte.getBean(DomiAffaireServiceImpl.class));
+        assertNotNull(contexte.getBean(CompteService.class));
         assertNotNull(contexte.getBean(DeadlineServiceImpl.class));
         assertNotNull(contexte.getBean(AuthController.class));
         assertNotNull(contexte.getBean(ClientController.class));
