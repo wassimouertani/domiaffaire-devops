@@ -1,6 +1,6 @@
 {
   "nom": "DomiAffaire",
-  "description": "Quality Gate du contrat qualité (docs/contrat-qualite.md), appliqué par le pipeline à chaque analyse. Les conditions portent sur le nouveau code (code modifié depuis la base de la PR).",
+  "description": "Quality Gate du contrat qualité (docs/contrat-qualite.md), appliqué par le pipeline à chaque analyse. Les conditions sur new_* portent sur le nouveau code (code modifié depuis la base de la PR) ; les autres portent sur tout le code. Une condition sans « parties » s'applique à l'API et au client.",
   "conditions": [
     {
       "metric": "new_security_rating",
@@ -8,6 +8,85 @@
       "error": "1",
       "contrat": "S1 Confidentialité : 0 vulnérabilité, note de sécurité A ([SQ-QG])",
       "action": "19 et 21 (Ines)"
+    },
+    {
+      "metric": "new_coverage",
+      "op": "LT",
+      "error": "80",
+      "parties": [
+        "api"
+      ],
+      "contrat": "M5 Testabilité : couverture des lignes du nouveau code ≥ 80 % (JaCoCo, unitaires + intégration) ([SQ-QG])",
+      "action": "18 (Rihab)"
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "op": "GT",
+      "error": "3",
+      "contrat": "M2 Réutilisabilité : lignes dupliquées dans le nouveau code ≤ 3 % ([SQ-QG])",
+      "action": "6 et 18 (Rihab)"
+    },
+    {
+      "metric": "sqale_rating",
+      "op": "GT",
+      "error": "1",
+      "contrat": "M4 Modifiabilité : ratio de dette < 5 %, note A, déjà atteinte en v0 : pas de régression ([SQ-MET])",
+      "action": "27 (Rihab)"
     }
-  ]
+  ],
+  "regles": {
+    "description": "Seuils du contrat portés par des règles du profil DomiAffaire (et non par des métriques) : un Quality Gate SonarQube ne peut pas les tester. Le pipeline compte les problèmes ouverts de chaque règle sur tout le code analysé (scripts/sonar_ci.py regles) ; plus que le maximum = pipeline rouge.",
+    "liste": [
+      {
+        "regle": "java:S1200",
+        "max": 0,
+        "parties": [
+          "api"
+        ],
+        "contrat": "M1 Modularité : 0 classe couplée à plus de 20 classes",
+        "action": "7 (Rihab)"
+      },
+      {
+        "regle": "java:S104",
+        "max": 0,
+        "parties": [
+          "api"
+        ],
+        "contrat": "M1 Modularité : 0 fichier de plus de 750 lignes",
+        "action": "7 (Rihab)"
+      },
+      {
+        "regle": "typescript:S104",
+        "max": 0,
+        "parties": [
+          "web"
+        ],
+        "contrat": "M1 Modularité : 0 fichier TypeScript de plus de 1000 lignes (valeur par défaut gardée pour TypeScript)",
+        "action": "27 (Rihab)"
+      },
+      {
+        "regle": "java:S1541",
+        "max": 0,
+        "parties": [
+          "api"
+        ],
+        "contrat": "M3 Analysabilité : 0 méthode de complexité cyclomatique au-dessus de 20, déjà atteint en v0 : pas de régression",
+        "action": "27 (Rihab)"
+      },
+      {
+        "regle": "typescript:S1541",
+        "max": 0,
+        "parties": [
+          "web"
+        ],
+        "contrat": "M3 Analysabilité : 0 fonction de complexité cyclomatique au-dessus de 20, déjà atteint en v0 : pas de régression",
+        "action": "27 (Rihab)"
+      }
+    ]
+  },
+  "heritage": {
+    "max": 7,
+    "contrat": "M1 Modularité : 0 classe avec plus de 7 niveaux d'héritage (DIT), déjà atteint en v0 (max 3) : pas de régression",
+    "action": "27 (Rihab)"
+  }
 }

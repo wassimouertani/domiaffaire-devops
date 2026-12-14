@@ -1,7 +1,11 @@
 """Outils du pipeline pour SonarQube (bibliothèque standard Python seulement).
 
-  python scripts/sonar_ci.py porte qualite/quality-gate.json
-      crée le Quality Gate décrit dans le fichier (nom + conditions) et le met par défaut ;
+  python scripts/sonar_ci.py porte qualite/quality-gate.json [--partie api|web]
+      crée le Quality Gate décrit dans le fichier (nom + conditions) et le met par défaut ; avec --partie,
+      seules les conditions de cette partie sont gardées (une condition sans « parties » vaut pour les deux) ;
+  python scripts/sonar_ci.py regles qualite/quality-gate.json --projet <clé> [--partie api|web]
+      seuils du contrat portés par des règles (S1200, S104, S1541) : compte les problèmes ouverts de chaque règle
+      sur tout le code analysé. Échoue (code 4) si une règle dépasse son maximum (actions 18 et 27 du plan) ;
   python scripts/sonar_ci.py iso-ecart base.json tete.json --caracteristiques Maintainability,Security
       compare deux valeurs ISO 5055 retenues (sorties de iso5055_compter.py) : base de la PR et code de la PR.
       Échoue (code 3) si une caractéristique a plus d'occurrences qu'à la base (clause 9 : une mesure = un nombre
@@ -31,7 +35,12 @@ def api(methode, chemin, **params):
     return json.loads(corps) if corps else {}
 
 
-def porte(fichier):
+def pour_partie(element, partie):
+    """Un élément sans « parties » s'applique à l'API et au client."""
+    return partie is None or partie in element.get("parties", ["api", "web"])
+
+
+def porte(fichier, partie=None):
     gate = json.loads(Path(fichier).read_text(encoding="utf-8"))
     nom = gate["nom"]
     existants = {g["name"] for g in api("GET", "qualitygates/list")["qualitygates"]}
@@ -42,11 +51,31 @@ def porte(fichier):
     for c in api("GET", "qualitygates/show", name=nom).get("conditions", []):
         api("POST", "qualitygates/delete_condition", id=c["id"])
         print(f"  condition par défaut retirée : {c['metric']} {c['op']} {c['error']}")
-    for c in gate["conditions"]:
+    for c in (c for c in gate["conditions"] if pour_partie(c, partie)):
         api("POST", "qualitygates/create_condition", gateName=nom, metric=c["metric"], op=c["op"], error=c["error"])
         print(f"  condition {c['metric']} {c['op']} {c['error']}  ({c['contrat']})")
     api("POST", "qualitygates/set_as_default", name=nom)
     print(f"Quality Gate « {nom} » créé depuis {fichier} et mis par défaut")
+
+
+def regles(fichier, projet, partie=None):
+    """Problèmes ouverts par règle sur tout le code analysé, comparés au maximum du contrat."""
+    liste = json.loads(Path(fichier).read_text(encoding="utf-8"))["regles"]["liste"]
+    echec = False
+    print(f"{'Règle':18}{'Ouverts':>8}{'Max':>5}  Seuil du contrat")
+    for r in (r for r in liste if pour_partie(r, partie)):
+        reponse = api("GET", "issues/search", componentKeys=projet, rules=r["regle"],
+                      issueStatuses="OPEN,CONFIRMED", ps=100)
+        ouverts = reponse["paging"]["total"] if "paging" in reponse else reponse.get("total", 0)
+        depasse = ouverts > r["max"]
+        echec |= depasse
+        print(f"{r['regle']:18}{ouverts:>8}{r['max']:>5}  {r['contrat']}{'  <- DÉPASSÉ' if depasse else ''}")
+        for i in reponse["issues"] if depasse else []:
+            print(f"    {i['component'].split(':', 1)[-1]}:{i.get('line', '-')}  {i['message']}")
+    if echec:
+        print("\nUn seuil du contrat porté par une règle est dépassé : pipeline en échec.")
+        sys.exit(4)
+    print("\nRègles du contrat : tous les seuils sont respectés")
 
 
 def iso_ecart(base, tete, caracteristiques):
@@ -102,14 +131,18 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sous = ap.add_subparsers(dest="commande", required=True)
-    p = sous.add_parser("porte"); p.add_argument("fichier")
+    p = sous.add_parser("porte"); p.add_argument("fichier"); p.add_argument("--partie", choices=["api", "web"])
+    g = sous.add_parser("regles"); g.add_argument("fichier"); g.add_argument("--projet", required=True)
+    g.add_argument("--partie", choices=["api", "web"])
     i = sous.add_parser("iso-ecart"); i.add_argument("base"); i.add_argument("tete")
     i.add_argument("--caracteristiques", default="Maintainability,Security")
     r = sous.add_parser("revues"); r.add_argument("fichier"); r.add_argument("--projet", required=True)
     s = sous.add_parser("statut"); s.add_argument("--projet", required=True)
     a = ap.parse_args()
     if a.commande == "porte":
-        porte(a.fichier)
+        porte(a.fichier, a.partie)
+    elif a.commande == "regles":
+        regles(a.fichier, a.projet, a.partie)
     elif a.commande == "statut":
         statut(a.projet)
     elif a.commande == "revues":
