@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
 import { AccountantServiceService } from 'src/app/core/services/accountant-service.service';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
 import { ToastService } from 'src/app/core/services/toast.service';
@@ -19,7 +18,6 @@ export class ValidatedConsultationsComponent implements OnInit {
   isDetailsModalOpen: boolean = false;
   constructor(
     private accountantService: AccountantServiceService,
-    private sanitizer: DomSanitizer,
     private darkModeService: DarkModeService,
     private toastService:ToastService
   ) {}
@@ -35,7 +33,6 @@ export class ValidatedConsultationsComponent implements OnInit {
           sentAt: this.parseSentDate(item.sentAt),
           proposedDate: item.proposedDate ? this.parseProposedDate(item.proposedDate) : null,
           finalConsultationDate:item.finalConsultationDate ? this.parseSentDate(item.finalConsultationDate) : null,
-          // details: this.sanitizer.bypassSecurityTrustHtml(item.details),
         }));
       },
       error: (err: HttpErrorResponse) => {
@@ -70,10 +67,6 @@ export class ValidatedConsultationsComponent implements OnInit {
   }
   openDetailsModal(item: any) {
     this.selectedConsultation = item;
-    // Sanitize the HTML content
-    // this.sanitizedDetails = this.sanitizer.bypassSecurityTrustHtml(
-    //   item.details
-    // );
     this.isDetailsModalOpen = !this.isDetailsModalOpen;
   }
   closeDetailsModal() {

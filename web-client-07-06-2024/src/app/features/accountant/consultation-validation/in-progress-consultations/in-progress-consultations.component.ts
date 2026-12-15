@@ -1,6 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AccountantServiceService } from 'src/app/core/services/accountant-service.service';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
 import { ToastService } from 'src/app/core/services/toast.service';
@@ -20,11 +19,9 @@ export class InProgressConsultationsComponent implements OnInit {
   selectedConsultation: any;
   isDetailsModalOpen: boolean = false;
   consultations: any;
-  sanitizedDetails: SafeHtml | undefined;
   inProgressConsultations: any;
   constructor(
     private accountantService: AccountantServiceService,
-    private sanitizer: DomSanitizer,
     private darkModeService: DarkModeService,
     private toastService:ToastService
   ) {}
@@ -76,9 +73,6 @@ export class InProgressConsultationsComponent implements OnInit {
   }
   isDarkModeEnabled() {
     return this.darkModeService.isDarkModeEnabled();
-  }
-  sanitizeHtml(html: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(html);
   }
   truncateText(text: string): string {
     const maxLength: number = 150; 
