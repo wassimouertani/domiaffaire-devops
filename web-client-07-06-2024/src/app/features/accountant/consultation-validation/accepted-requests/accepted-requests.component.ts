@@ -31,8 +31,8 @@ export class AcceptedRequestsComponent implements OnInit{
         this.acceptedConsultations = data.map((item: any) => ({
           ...item,
           sentAt: this.parseSentDate(item.sentAt),
-          proposedDate: this.parseProposedDate(item.proposedDate),
-          finalConsultationDate: this.parseSentDate(item.finalConsultationDate),
+          proposedDate: item.proposedDate ? this.parseProposedDate(item.proposedDate) : null,
+          finalConsultationDate: item.finalConsultationDate ? this.parseSentDate(item.finalConsultationDate) : null,
         }));
       },
       error: (err: HttpErrorResponse) => {
