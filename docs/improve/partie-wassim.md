@@ -9,6 +9,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 |---|---|---|---|---|
 | 9 Secret en dur | S3 : 1 secret (Gitleaks) | Compromis gardé faute de temps (H8) | 0 secret | `feature/9-code-comptable` |
 | 28 Contrôles d'authenticité non rejoués | S3 : 2 / 2 et 3 / 3, mesurés à la main | Aucun test automatisé (H3) | 2 / 2 et 3 / 3, rejoués à chaque PR | `feature/28-tests-s3` |
+| 10 Contournement XSS | S4 : 2 `bypassSecurityTrustHtml` actifs (+ 6 en commentaire) | Pas de contrôle de sécurité automatique | 0 | `feature/10-xss` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -87,6 +88,41 @@ ne prévoyait pas l'erreur : une exception non gérée remontait jusqu'au serveu
 | Jetons JWT mal signés, expirés ou sans `exp` refusés | 3 / 3, à la main | **3 / 3, en CI** | 100 % |
 | Refus de jeton dus à une exception non gérée | 3 / 3 | **0 / 3** | - |
 
+## Action 10 : le contournement de la protection XSS (S4)
+
+**Défaut.** À v0, le client web appelait `bypassSecurityTrustHtml` à 2 endroits actifs (6 autres en commentaire). Cette
+fonction dit à Angular de ne pas nettoyer un HTML : ici, le champ `details` d'une demande de consultation, écrit par
+le client. L'éditeur de texte nettoie ce champ dans le navigateur, mais rien n'empêche d'envoyer la demande
+directement à l'API. Un `<img src=x onerror=…>` déposé ainsi s'exécutait à l'ouverture des détails, dans la page
+« Consultations » du client (CWE-79, XSS stocké). SonarQube classait ces 2 appels BLOCKER (`typescript:S6268`).
+- Appel 1 : `consultation.component.ts`, utilisé à chaque ouverture des détails.
+- Appel 2 : `sanitizeHtml()` dans `in-progress-consultations.component.ts`, qu'aucun template n'appelle. Les pages du
+  comptable liaient déjà `details` sans contournement : Angular le nettoyait.
+
+**DevOps (code du client, §4.2).**
+- Le template lie directement `selectedConsultation.details` à `[innerHTML]` : Angular garde le texte mis en forme et
+  retire ce qui peut exécuter du code (attributs `on…`, `<script>`, liens `javascript:`).
+- `sanitizeHtml()`, les 6 appels en commentaire, les injections de `DomSanitizer` et les champs `sanitizedDetails`
+  devenus inutiles sont retirés (35 lignes supprimées, 1 modifiée).
+- Le build du client passe (`ng build --configuration development`) ; le pipeline le reconstruit à chaque PR.
+
+**Qualité (Sécurité, Résistance : contrat S4, ASVS 5.3.3, CWE-79).**
+- Un seul mécanisme de protection, celui du framework, au lieu d'une exception écrite à la main.
+- Preuve par le comportement, pas seulement par le `grep` : la même demande piégée est affichée par le client v0
+  puis par le client corrigé, avec la même API et les mêmes données. Seul le code du client change.
+- Le script de preuve est dans le dépôt (`docs/improve/xss/deposer_consultation_xss.py`) : n'importe quel membre peut
+  la refaire.
+
+**Résultat.**
+
+| Mesure | v0 | Après l'action 10 | Cible |
+|---|---|---|---|
+| Appels actifs à `bypassSecurityTrustHtml` (`grep -rn bypassSecurityTrustHtml web-client-07-06-2024/src`) | 2 (+ 6 en commentaire) | **0** (0 en commentaire) | 0 |
+| `<img src=x onerror=alert(…)>` dans une demande de consultation | exécuté | **non exécuté**, texte en gras et en italique affiché | non exécuté |
+
+**Limite.** L'API enregistre toujours le HTML tel qu'il est envoyé. La protection est faite à l'affichage, par
+Angular : tout nouvel affichage de ce champ doit passer par une liaison Angular, jamais par `bypassSecurityTrustHtml`.
+
 ## Preuves
 
 Captures dans `docs/improve/captures/wassim/` :
@@ -102,3 +138,5 @@ Captures dans `docs/improve/captures/wassim/` :
 | `28-2-s3-rouge-filtre-casse.png` | contrôle de la date d'expiration retiré exprès : test rouge | `mvnw verify -Dit.test=S3AuthenticiteIT` |
 | `28-3-s3-resultats.png` | les 5 cas comptés refusés, les contrôles conformes | `api/target/mesures/s3.csv` |
 | `28-4-s3-vert-pipeline.png` | `S3AuthenticiteIT` vert dans le pipeline | GitHub Actions, job des tests d'intégration |
+| `10-1-v0-xss-alerte.png` | client v0 : l'alerte « XSS » s'ouvre sur les détails de la demande piégée | client v0, page « Consultations », après `deposer_consultation_xss.py` |
+| `10-2-xss-bloque.png` | client corrigé, même demande : pas d'alerte, texte en gras et en italique affiché | client de `feature/10-xss`, même API, même compte |
