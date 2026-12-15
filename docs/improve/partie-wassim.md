@@ -11,6 +11,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 28 Contrôles d'authenticité non rejoués | S3 : 2 / 2 et 3 / 3, mesurés à la main | Aucun test automatisé (H3) | 2 / 2 et 3 / 3, rejoués à chaque PR | `feature/28-tests-s3` |
 | 10 Contournement XSS | S4 : 2 `bypassSecurityTrustHtml` actifs (+ 6 en commentaire) | Pas de contrôle de sécurité automatique | 0 | `feature/10-xss` |
 | 3 Dépendances de l'API | S4 : 18 vulnérabilités CVSS ≥ 9 (Trivy) | Spring Boot 3.1.10 jamais mis à jour | 0 | `feature/3-spring-boot` |
+| 3 Dépendances du client et délais | S4 : 5 alertes CVSS ≥ 9 (`npm audit`) ; 360 vulnérabilités sans délai écrit | Aucune politique de correction écrite | 0 et 0 | `feature/3-dependances-client` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -176,6 +177,69 @@ Fichiers : `docs/improve/dependances/trivy-api-3a.json`, `trivy-api-v0-base-du-1
 - Le résultat dépend de la base de vulnérabilités du jour : une CVE publiée demain peut changer le nombre. C'est le
   rôle du contrôle automatique de l'action 17.
 - `jjwt-jackson` 0.11.5 utilise encore Jackson 2, dont Spring Boot 4 gère la version (2.21.8).
+
+## Action 3 (partie client) : les dépendances du client et les délais de correction (S4)
+
+**Défaut.** À v0, `npm audit` trouvait 5 alertes de score CVSS ≥ 9 dans le client, dont 4 avec un correctif sorti depuis
+plus d'un mois. Les 5 paquets touchés (`immutable`, `cipher-base`, `proxy-addr`, `sha.js`, `websocket-driver`) sont des
+dépendances **indirectes**, toutes amenées par les outils de build et le serveur de développement. Surtout, le projet
+n'avait **aucun** délai de correction écrit : les 360 vulnérabilités trouvées (99 dans l'API, 261 dans le client)
+restaient sans échéance, et rien ne permettait de dire si l'une d'elles était en retard.
+
+**DevOps (mise à jour des dépendances, §4.4).**
+- `npm update` de 4 paquets, dans les plages de versions déjà permises par leurs parents : `immutable` 4.3.5 → 4.3.9,
+  `cipher-base` 1.0.4 → 1.0.7, `proxy-addr` 2.0.7 → 2.0.8, `sha.js` 2.4.11 → 2.4.12. Seul `package-lock.json` change.
+- `websocket-driver` 0.7.4 → 0.8.3 : son parent `sockjs` (serveur de développement d'Angular) le bloque en `^0.7.4`.
+  Un `overrides` dans `package.json` force la version corrigée, sans toucher à `sockjs`.
+- **Aucune mise à jour majeure d'Angular** : le plan d'action l'exclut, elle changerait tout le client.
+- Vérifié : `npm ci --legacy-peer-deps` et `ng build --configuration development` passent ; le pipeline refait les deux
+  à chaque PR.
+
+**Qualité (Sécurité, Résistance : contrat S4, ASVS 15.1.1 et 15.2.1).**
+- **Délais écrits et versionnés** dans `qualite/delais-correction.json`, selon le score CVSS v3 :
+
+  | Score CVSS | Délai | Source |
+  |---|---|---|
+  | ≥ 9,0 (critique) | 1 mois | PCI DSS 6.3.3 |
+  | 7,0 à 8,9 (haute) | 3 mois | décision d'équipe (ASVS 15.1.1 : délai selon le risque) |
+  | 4,0 à 6,9 (moyenne) | 6 mois | décision d'équipe |
+  | < 4,0 ou sans score | 12 mois | décision d'équipe |
+
+  Le délai compte à partir de la première détection. Le changer demande une PR relue, comme un seuil du contrat.
+- **Registre calculé, pas écrit à la main** : `scripts/s4_registre.py` lit les rapports Trivy et `npm audit`, applique
+  ces délais et écrit `docs/mesures/v1/securite/registre-vulnerabilites.csv` : identifiant, paquet, version, score,
+  délai, échéance, échéance dépassée ou non, et raison pour laquelle la vulnérabilité reste (outil de développement non
+  livré, correctif seulement par une mise à jour majeure, correctif compatible à appliquer, aucun correctif publié).
+- Le script s'arrête en erreur (code 1) si une vulnérabilité n'a pas de délai. Il garde la date de première détection
+  d'une vulnérabilité déjà connue : une échéance ne recule pas en relançant la mesure (vérifié : relancé au 01/04/2027,
+  les 89 vulnérabilités hautes passent en « dépassée »).
+- Même comptage qu'à v0 : vulnérabilités uniques, des deux côtés.
+
+**Résultat.** Mesuré le 15/12/2026 : `npm audit --json --package-lock-only` (npm 10.8.2), Trivy 0.77.0 (base du
+15/12/2026, même commande qu'à v0), `scripts/s4_cvss9.py` et `scripts/s4_registre.py`.
+
+| Mesure | v0 | Avant l'action (base du jour) | Après l'action | Cible |
+|---|---|---|---|---|
+| Alertes CVSS ≥ 9 du client (dont correctif depuis plus d'un mois) | 5 (4) | 5 (4) | **0 (0)** | 0 |
+| S4 total, API + client : CVSS ≥ 9 avec correctif depuis plus d'un mois | 22 | 4 | **0** | 0 |
+| Vulnérabilités du client (alertes uniques) | 261 | 264 | **248** | - |
+| Vulnérabilités sans délai de correction écrit (API + client) | 360 | 264 | **0** (248 avec délai) | 0 |
+| Vulnérabilités dont l'échéance est dépassée | - | - | **0** | 0 |
+
+Les 248 restantes, par délai : 89 à 3 mois, 77 à 6 mois, 82 à 12 mois. 197 sont dans des outils de développement,
+non livrés ; 163 ont un correctif compatible, 83 ne se corrigent qu'avec une mise à jour majeure (surtout Angular),
+2 n'ont aucun correctif publié.
+
+Fichiers : `docs/mesures/v1/securite/` (`npm-audit-v1.json`, `trivy-api-v1.json`, `s4-cvss9-v1.csv`,
+`registre-vulnerabilites.csv`).
+
+**Limites.**
+- Pour le client, l'identifiant est celui de l'alerte GitHub (GHSA) donné par `npm audit`, qui ne donne pas la CVE.
+  La page de chaque alerte GHSA indique sa CVE.
+- Seuls les délais critiques (1 mois) viennent d'une norme. Les trois autres sont une décision d'équipe.
+- 89 vulnérabilités hautes arrivent à échéance le 15/03/2027 : il faudra les corriger avant, souvent par la mise à jour
+  majeure d'Angular, exclue de cette action.
+- Le registre est à recalculer à chaque nouvelle mesure ; le rendre bloquant dans le pipeline relève de l'action 17.
 ## Preuves
 
 Captures dans `docs/improve/captures/wassim/` :
@@ -197,3 +261,6 @@ Captures dans `docs/improve/captures/wassim/` :
 | `03-2-dates-rouge-jackson3.png` | sans `WebMvcConfig` : `FormatJsonDatesIT` rouge, dates écrites en texte | `mvnw verify -Dit.test=FormatJsonDatesIT` |
 | `03-3-trivy-api-0.png` | API après l'action : 0 vulnérabilité | Trivy 0.77.0, `--format table` |
 | `03-4-domiciliation-navigateur.png` | demande de domiciliation envoyée par le client web sur l'API en Spring Boot 4.1.3 | client web, navigateur |
+| `03-5-s4-cvss9-0.png` | après la mise à jour du client : 0 vulnérabilité CVSS ≥ 9, API et client, total S4 = 0 | `scripts/s4_cvss9.py` sur les rapports v1 |
+| `03-6-registre-0-sans-delai.png` | 248 vulnérabilités avec un délai écrit, 0 sans délai, 0 échéance dépassée | `scripts/s4_registre.py` |
+| `03-7-client-dev-navigateur.png` | le client tourne avec les paquets mis à jour (serveur de développement, `websocket-driver` 0.8.3) | `npm start`, navigateur |
