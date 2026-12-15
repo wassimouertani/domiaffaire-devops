@@ -2,7 +2,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ClientService } from 'src/app/core/services/client.service';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ToastService } from 'src/app/core/services/toast.service';
  
 @Component({
@@ -15,12 +14,10 @@ export class ConsultationComponent implements OnInit {
   isDetailsModalOpen: boolean = false;
   isCancelModalOpen: boolean = false;
   consultations: any;
-  sanitizedDetails: SafeHtml | undefined;
   requestId:any
   constructor(
     private clientService: ClientService,
     private darkModeService: DarkModeService,
-    private sanitizer: DomSanitizer,
     private toastService:ToastService
   ) {}
   ngOnInit(): void {
@@ -91,10 +88,6 @@ export class ConsultationComponent implements OnInit {
 
   openDetailsModal(item: any) {
     this.selectedConsultation = item;
-    // Sanitize the HTML content
-    this.sanitizedDetails = this.sanitizer.bypassSecurityTrustHtml(
-      item.details
-    );
     this.isDetailsModalOpen = !this.isDetailsModalOpen;
   }
   closeDetailsModal() {

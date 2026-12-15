@@ -48,8 +48,10 @@ public class JwtUtil {
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256).compact();
     }
 
+    /** Un jeton sans date d'expiration (exp) est traité comme expiré : il ne doit jamais être valable sans limite. */
     public boolean isTokenExpired(String token){
-        return extractExpiration(token).before(new Date());
+        Date expiration = extractExpiration(token);
+        return expiration == null || expiration.before(new Date());
     }
 
     private Date extractExpiration(String token){
