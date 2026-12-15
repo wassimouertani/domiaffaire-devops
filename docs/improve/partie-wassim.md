@@ -10,6 +10,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 9 Secret en dur | S3 : 1 secret (Gitleaks) | Compromis gardé faute de temps (H8) | 0 secret | `feature/9-code-comptable` |
 | 28 Contrôles d'authenticité non rejoués | S3 : 2 / 2 et 3 / 3, mesurés à la main | Aucun test automatisé (H3) | 2 / 2 et 3 / 3, rejoués à chaque PR | `feature/28-tests-s3` |
 | 10 Contournement XSS | S4 : 2 `bypassSecurityTrustHtml` actifs (+ 6 en commentaire) | Pas de contrôle de sécurité automatique | 0 | `feature/10-xss` |
+| 3 Dépendances de l'API | S4 : 18 vulnérabilités CVSS ≥ 9 (Trivy) | Spring Boot 3.1.10 jamais mis à jour | 0 | `feature/3-spring-boot` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -123,6 +124,58 @@ directement à l'API. Un `<img src=x onerror=…>` déposé ainsi s'exécutait �
 **Limite.** L'API enregistre toujours le HTML tel qu'il est envoyé. La protection est faite à l'affichage, par
 Angular : tout nouvel affichage de ce champ doit passer par une liaison Angular, jamais par `bypassSecurityTrustHtml`.
 
+## Action 3 (partie API) : les dépendances de l'API (S4)
+
+**Défaut.** À v0, Trivy trouvait 99 constats (94 CVE) dans les dépendances de l'API, dont **18 de score CVSS ≥ 9**,
+toutes avec un correctif sorti depuis plus d'un mois. Presque toutes venaient de Tomcat 10.1.19 et de Spring 6.0 /
+Security 6.1, donc de Spring Boot 3.1.10, jamais mis à jour. Le `pom.xml` gardait aussi des bibliothèques que le code
+n'utilise pas : `jjwt` 0.9.1 (l'API utilise `jjwt` 0.11.5), 3 modules `springfox` (abandonné, aucune version depuis
+2020), `google-api-client` et `android-json` (aucun import).
+
+**Le risque principal : le format des dates.** Spring Boot 4 passe à Jackson 3, qui écrit par défaut les dates en
+texte (`"2024-06-07T10:30:15"`). Le client Angular les lit en tableau (`const [year, month, day…]`) : ses dates
+seraient cassées sans aucune erreur de compilation. Avant de toucher aux versions, un test fige donc le format actuel.
+
+**Qualité (Sécurité, Résistance : contrat S4 ; Maintenabilité).**
+- `FormatJsonDatesIT` (JUnit 5, MockMvc, MongoDB dans un conteneur) lit une FAQ et un profil par l'API :
+  `LocalDateTime` doit sortir en tableau, `java.util.Date` en nombre (millisecondes). Commité **seul**, sur Spring
+  Boot 3.1.10 : vert (2 / 2). Il n'utilise aucune classe de test déplacée par Spring Boot 4, il reste donc inchangé.
+- Le test détecte bien le risque : sur Spring Boot 4, sans la configuration ci-dessous, il échoue 2 fois sur 2
+  (`"2024-06-07T10:30:15"` au lieu d'un tableau, `"2000-01-01T00:00:00.000Z"` au lieu d'un nombre).
+- Tous les tests existants passent sans changer leurs attentes : 212 tests unitaires, 48 d'intégration, dont S1 (4 / 4),
+  S2 (13 / 13) et S3 (5 / 5 cas comptés).
+- Moins de dépendances, c'est moins de code tiers à surveiller : 6 dépendances retirées.
+
+**DevOps (mise à jour des dépendances, §4.4).**
+- `spring-boot-starter-parent` 3.1.10 → **4.1.3** (Spring 7.0.11, Spring Security 7.1.3, Tomcat 11.0.27). Les versions
+  forcées à la main (`starter-websocket` 3.2.4, plugin Maven 3.1.6) sont retirées : Spring Boot les gère toutes
+  ensemble. `opencsv` 5.9 → 5.12.0.
+- Adaptations suivant le guide de migration de Spring Boot 4 : starters renommés (`webmvc`, `security-oauth2-resource-server`,
+  starters de test), propriétés MongoDB `spring.data.mongodb.*` → `spring.mongodb.*`, Spring Security 7
+  (`DaoAuthenticationProvider` reçoit le service des utilisateurs dans son constructeur), Testcontainers 2 (nouveau
+  paquet de `MongoDBContainer`), nouveau paquet de `@AutoConfigureMockMvc`.
+- `SwaggerConfig` disparaît avec `springfox`. Son `@EnableWebMvc` passe dans `WebMvcConfig`, qui règle Jackson 3
+  comme Jackson 2 (`JsonMapper.builderWithJackson2Defaults()`, dates en nombres et en tableaux).
+- Le pipeline existant reconstruit et reteste l'API à chaque PR ; aucun job n'est modifié.
+
+**Résultat.** Trivy 0.77.0, même commande qu'à v0 (`trivy fs --scanners vuln --offline-scan`), même base de
+vulnérabilités du 15/12/2026 pour les deux versions (v0 rescannée ce jour-là : mêmes nombres qu'au 07/12).
+CVSS ≥ 9 et date du correctif : `scripts/s4_cvss9.py`, comme à v0.
+
+| Mesure (API) | v0 | Après l'action 3 | Cible |
+|---|---|---|---|
+| Constats Trivy (CVE distinctes) | 99 (94) | **0 (0)** | - |
+| S4 : vulnérabilités CVSS ≥ 9 avec correctif depuis plus d'un mois | 18 | **0** | 0 |
+| Format JSON des dates lu par le client | tableau / nombre | **tableau / nombre** (figé par un test) | inchangé |
+
+Fichiers : `docs/improve/dependances/trivy-api-3a.json`, `trivy-api-v0-base-du-15-12.json`, `s4-cvss9-api-3a.csv`.
+
+**Limites.**
+- La documentation Swagger générée par `springfox` n'existe plus. La remplacer serait une nouvelle fonctionnalité,
+  hors du périmètre de l'action.
+- Le résultat dépend de la base de vulnérabilités du jour : une CVE publiée demain peut changer le nombre. C'est le
+  rôle du contrôle automatique de l'action 17.
+- `jjwt-jackson` 0.11.5 utilise encore Jackson 2, dont Spring Boot 4 gère la version (2.21.8).
 ## Preuves
 
 Captures dans `docs/improve/captures/wassim/` :
@@ -140,3 +193,7 @@ Captures dans `docs/improve/captures/wassim/` :
 | `28-4-s3-vert-pipeline.png` | `S3AuthenticiteIT` vert dans le pipeline | GitHub Actions, job des tests d'intégration |
 | `10-1-v0-xss-alerte.png` | client v0 : l'alerte « XSS » s'ouvre sur les détails de la demande piégée | client v0, page « Consultations », après `deposer_consultation_xss.py` |
 | `10-2-xss-bloque.png` | client corrigé, même demande : pas d'alerte, texte en gras et en italique affiché | client de `feature/10-xss`, même API, même compte |
+| `03-1-verify-vert.png` | Spring Boot 4.1.3 : 48 tests d'intégration (dont S1, S2, S3 et `FormatJsonDatesIT`), 0 échec, BUILD SUCCESS | `mvnw clean verify` |
+| `03-2-dates-rouge-jackson3.png` | sans `WebMvcConfig` : `FormatJsonDatesIT` rouge, dates écrites en texte | `mvnw verify -Dit.test=FormatJsonDatesIT` |
+| `03-3-trivy-api-0.png` | API après l'action : 0 vulnérabilité | Trivy 0.77.0, `--format table` |
+| `03-4-domiciliation-navigateur.png` | demande de domiciliation envoyée par le client web sur l'API en Spring Boot 4.1.3 | client web, navigateur |
