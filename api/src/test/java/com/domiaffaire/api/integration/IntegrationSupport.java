@@ -3,7 +3,7 @@ package com.domiaffaire.api.integration;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MongoDBContainer;
+import org.testcontainers.mongodb.MongoDBContainer;
 
 /**
  * Base des tests d'intégration : application Spring complète sur une vraie base MongoDB 6.0 dans un conteneur
@@ -24,7 +24,7 @@ abstract class IntegrationSupport {
 
     @DynamicPropertySource
     static void mongo(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.mongodb.host", MONGO::getHost);
-        registry.add("spring.data.mongodb.port", () -> MONGO.getMappedPort(27017));
+        registry.add("spring.mongodb.host", MONGO::getHost);
+        registry.add("spring.mongodb.port", () -> MONGO.getMappedPort(27017));
     }
 }

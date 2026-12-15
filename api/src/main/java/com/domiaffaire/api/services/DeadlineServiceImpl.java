@@ -1,6 +1,5 @@
 package com.domiaffaire.api.services;
 
-import ch.qos.logback.core.net.server.Client;
 import com.domiaffaire.api.dto.DeadlineCountDTO;
 import com.domiaffaire.api.dto.DeadlineDTO;
 import com.domiaffaire.api.dto.DeadlineFilterRequest;
