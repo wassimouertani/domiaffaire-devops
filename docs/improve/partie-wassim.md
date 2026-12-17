@@ -240,6 +240,68 @@ Fichiers : `docs/mesures/v1/securite/` (`npm-audit-v1.json`, `trivy-api-v1.json`
 - 89 vulnérabilités hautes arrivent à échéance le 15/03/2027 : il faudra les corriger avant, souvent par la mise à jour
   majeure d'Angular, exclue de cette action.
 - Le registre est à recalculer à chaque nouvelle mesure ; le rendre bloquant dans le pipeline relève de l'action 17.
+
+## Action 17 : les contrôles de sécurité bloquants dans le pipeline (S3 et S4)
+
+**Défaut.** À v0, S3 (secrets écrits en dur) et S4 (dépendances vulnérables) n'étaient mesurés qu'à la main, avec
+Gitleaks, Trivy et `npm audit` lancés par `scripts/analyse-wassim.sh`. Le pipeline ne lançait aucun de ces outils : un
+nouveau secret ou une dépendance critique pouvait arriver dans `develop` sans que personne ne le voie, et une nouvelle
+CVE publiée sur une dépendance déjà présente n'était vue qu'à la mesure suivante.
+
+**DevOps (DevSecOps dans le pipeline, §4.4).**
+- Nouveau workflow réutilisable `.github/workflows/securite.yml`, appelé par `ci.yml` (job « Sécurité ») à chaque PR et
+  à chaque push sur `develop` et `main`. Le job « Publication : artefact de build » l'attend : sans contrôles verts,
+  pas d'artefact.
+- Il tourne aussi **chaque lundi** sur `develop`, et à la main (« Run workflow ») : une nouvelle CVE arrive sans commit.
+- Job **Secrets (Gitleaks 8.30.1)** : fichiers actuels (`gitleaks dir`) **et** commits depuis `v0-baseline`
+  (`gitleaks git --log-opts="v0-baseline..HEAD"`), avec `.gitleaks.toml` (règles par défaut + règle
+  `code-acces-en-dur`). Un secret retiré dans un commit suivant reste donc visible dans l'historique de la PR.
+- Job **Dépendances (Trivy 0.77.0, npm audit)** : mêmes commandes qu'à la mesure v0 (compilation de l'API puis
+  `trivy fs --offline-scan` ; `npm audit --json --package-lock-only`), sur la base de vulnérabilités du jour.
+- Mêmes versions d'outils qu'aux mesures v0 et v1. Gitleaks et Trivy sont téléchargés depuis leur page de version
+  GitHub et leur empreinte SHA-256 est vérifiée avant usage.
+- Rapports JSON et CSV en artefacts (`securite-gitleaks`, `securite-dependances`) et tableaux dans le résumé du run.
+
+**Qualité (Sécurité, Authenticité S3 et Résistance S4 : seuils du contrat appliqués en continu).**
+- Le pipeline est rouge exactement quand un seuil du contrat est franchi, pas au-delà :
+  - S3 : au moins 1 secret trouvé par Gitleaks (seuil 0) ;
+  - S4 : au moins 1 vulnérabilité CVSS ≥ 9 dont le correctif public existe depuis plus d'un mois
+    (`scripts/s4_cvss9.py --bloquant`, même règle qu'à v0). Une CVE publiée le jour même et sans correctif ne bloque
+    donc pas toute l'équipe : elle entre dans le registre avec son délai ;
+  - S4 : une vulnérabilité sans délai écrit, ou dont l'échéance est dépassée (`scripts/s4_registre.py --bloquant`,
+    délais de `qualite/delais-correction.json`, OWASP ASVS 15.2.1). Les dates de première détection viennent du
+    registre du dépôt, `docs/mesures/v1/securite/registre-vulnerabilites.csv`.
+- **Pas de faux vert** : si une date de correctif ne peut pas être lue (réseau, limite d'appels), `s4_cvss9.py --bloquant`
+  s'arrête en erreur (code 2) au lieu de compter la vulnérabilité comme « non comptée ». De même, un rapport
+  `npm audit` sans liste de vulnérabilités (registre injoignable) fait échouer le job.
+- Sans `--bloquant`, les deux scripts gardent leur comportement de mesure : la mesure v0 rejouée donne le même CSV
+  (`s4_cvss9.py --comparer docs/mesures/v0/securite/s4-cvss9-v0.csv` : code 0).
+
+**Résultat.** Vérifié le 17/12/2026 avec les mêmes outils que le pipeline.
+
+| Contrôle | v0 | Branche de l'action | Secret ajouté exprès (essai local) |
+|---|---|---|---|
+| Gitleaks, fichiers actuels | 1 secret | **0** | 1 (`"demo1234".equals(...getCode())`) |
+| Gitleaks, commits depuis `v0-baseline` | - | **0** (110 commits) | 1 |
+| S4 : CVSS ≥ 9 avec correctif depuis plus d'un mois (`--bloquant`) | 22 au 07/12 ; 4 bloquantes au 17/12 (client), code 1 | **0**, code 0 | - |
+| S4 : vulnérabilités sans délai / échéance dépassée | 360 / - | **0 / 0** (248 avec délai) | - |
+| Contrôles de sécurité dans le pipeline | aucun | **2 jobs bloquants** | - |
+
+- Essai local avec Gitleaks 8.30.1 et les mêmes commandes que le job « Secrets », sur une copie du code où
+  `"demo1234".equals(signupRequest.getCode())` est ajouté dans `AuthServiceImpl.java` : 1 secret trouvé par la règle
+  `code-acces-en-dur`, dans les fichiers comme dans le commit, code de sortie 1 (le job serait rouge).
+- Registre recalculé au 16/03/2027 (essai) : les 2 premières échéances hautes du 15/03/2027 font échouer le contrôle,
+  comme prévu.
+
+**Limites.**
+- Les nouvelles vulnérabilités trouvées par le pipeline reçoivent la date du jour comme première détection, mais le
+  pipeline n'écrit pas dans le dépôt : leur échéance ne court vraiment qu'une fois le registre recalculé et versionné
+  (mesure v1, ou mise à jour du registre par PR).
+- Le contrôle S4 dépend de services en ligne (base Trivy, registre npm, Maven Central, alertes GitHub). En cas de
+  panne, il échoue au lieu de passer.
+- Le lancement du lundi teste `develop` seulement ; `main` est contrôlé à chaque fusion.
+- Rendre les 2 jobs **obligatoires** sur `develop` et `main` se fait dans les règles du dépôt GitHub, après la fusion.
+
 ## Preuves
 
 Captures dans `docs/improve/captures/wassim/` :
@@ -264,3 +326,6 @@ Captures dans `docs/improve/captures/wassim/` :
 | `03-5-s4-cvss9-0.png` | après la mise à jour du client : 0 vulnérabilité CVSS ≥ 9, API et client, total S4 = 0 | `scripts/s4_cvss9.py` sur les rapports v1 |
 | `03-6-registre-0-sans-delai.png` | 248 vulnérabilités avec un délai écrit, 0 sans délai, 0 échéance dépassée | `scripts/s4_registre.py` |
 | `03-7-client-dev-navigateur.png` | le client tourne avec les paquets mis à jour (serveur de développement, `websocket-driver` 0.8.3) | `npm start`, navigateur |
+| `17-1-securite-vert.png` | « Sécurité / Secrets » et « Sécurité / Dépendances » verts, avec le résumé : 0 secret, total S4 = 0, 0 sans délai | GitHub Actions, run `ci` de la PR de l'action 17 |
+| `17-3-s4-bloquant-v0.png` | rapports v0, mode bloquant : 4 vulnérabilités CVSS ≥ 9 listées « BLOQUANT », code de sortie 1 | `scripts/s4_cvss9.py --bloquant` |
+| `17-4-controles-obligatoires.png` | règles de `develop` : les 2 contrôles de sécurité obligatoires en plus des 8 jobs `ci` | GitHub, Settings > Rules |
