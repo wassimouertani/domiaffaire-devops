@@ -1,0 +1,29 @@
+{
+  "description": "Délai de correction écrit pour chaque vulnérabilité de dépendance, selon son score CVSS v3 (contrat qualité, S4 Résistance). Appliqué par scripts/s4_registre.py, qui écrit docs/mesures/v1/securite/registre-vulnerabilites.csv. Le délai compte à partir de la première détection de la vulnérabilité dans le registre. Un changement de délai passe par une PR relue, comme un seuil du contrat.",
+  "delais": [
+    {
+      "niveau": "critique",
+      "cvss_min": 9.0,
+      "mois": 1,
+      "source": "PCI DSS v4.0.1, exigence 6.3.3 : correctif d'une vulnérabilité critique installé dans le mois qui suit sa publication."
+    },
+    {
+      "niveau": "haute",
+      "cvss_min": 7.0,
+      "mois": 3,
+      "source": "Décision d'équipe, délai selon le risque demandé par OWASP ASVS 15.1.1."
+    },
+    {
+      "niveau": "moyenne",
+      "cvss_min": 4.0,
+      "mois": 6,
+      "source": "Décision d'équipe, délai selon le risque demandé par OWASP ASVS 15.1.1."
+    },
+    {
+      "niveau": "basse ou sans score",
+      "cvss_min": 0.0,
+      "mois": 12,
+      "source": "Décision d'équipe, délai selon le risque demandé par OWASP ASVS 15.1.1. Une alerte sans score CVSS reçoit ce délai."
+    }
+  ]
+}
