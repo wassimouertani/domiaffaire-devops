@@ -8,7 +8,9 @@ Règles :
 - score = CVSS v3 le plus haut donné par l'outil ; sans score, la vulnérabilité prend le délai du niveau le plus bas ;
 - le délai compte à partir de la première détection : si le registre existe déjà, la date « detectee_le » d'une
   vulnérabilité déjà connue est gardée, sinon c'est la date de la mesure (--date) ;
-- sortie en erreur (code 1) si une vulnérabilité n'a pas de délai (politique incomplète).
+- sortie en erreur (code 1) si une vulnérabilité n'a pas de délai (politique incomplète) ;
+- avec --bloquant (pipeline, action 17) : sortie en erreur aussi si une échéance écrite est dépassée
+  (OWASP ASVS 15.2.1 : aucun composant au-delà de son délai de correction documenté).
 
 Usage : python scripts/s4_registre.py --trivy T.json --npm N.json --lock package-lock.json --date 2026-12-15
           --csv docs/mesures/v1/securite/registre-vulnerabilites.csv [--delais qualite/delais-correction.json]
@@ -84,6 +86,7 @@ def main():
     ap.add_argument("--date", required=True, help="date de la mesure, AAAA-MM-JJ")
     ap.add_argument("--csv", required=True)
     ap.add_argument("--delais", default="qualite/delais-correction.json")
+    ap.add_argument("--bloquant", action="store_true", help="code 1 aussi si une échéance est dépassée")
     a = ap.parse_args()
     jour = dt.date.fromisoformat(a.date)
     delais = sorted(json.load(open(a.delais, encoding="utf-8"))["delais"], key=lambda x: -x["cvss_min"])
@@ -119,6 +122,11 @@ def main():
           f"échéance dépassée : {sum(x[9] == 'oui' for x in lignes)}")
     if sans_delai:
         print("  Sans délai :", " ".join(sans_delai))
+        sys.exit(1)
+    depassees = [x for x in lignes if x[9] == "oui"]
+    if a.bloquant and depassees:
+        for x in depassees:
+            print(f"  BLOQUANT {x[0]} {x[1]} {x[2]} CVSS {x[4]} : échéance {x[8]} dépassée ({x[10]})")
         sys.exit(1)
 
 

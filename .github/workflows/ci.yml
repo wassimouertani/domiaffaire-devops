@@ -2,6 +2,7 @@
 # Déclenché à chaque push sur develop et main, et à chaque pull request.
 # Stages (liés par « needs ») : build -> tests unitaires -> tests d'intégration -> couverture
 #   -> analyse statique (SonarQube + ISO 5055, Quality Gate bloquant) -> artefacts.
+# En parallèle dès le début : contrôles de sécurité bloquants (securite.yml, action 17), attendus par artefacts.
 name: ci
 
 on:
@@ -232,10 +233,16 @@ jobs:
         if: always()
         with: { name: rapport-sonarqube-iso5055-web, path: analyse-sortie/ci-web/, if-no-files-found: ignore }
 
+  # ---------- Contrôles de sécurité bloquants (action 17) : Gitleaks (S3), Trivy + npm audit (S4) ----------
+  # Workflow réutilisable, aussi lancé chaque lundi seul (une nouvelle CVE arrive sans commit).
+  securite:
+    name: "Sécurité"
+    uses: ./.github/workflows/securite.yml
+
   # ---------- Stage 5 : publication de l'artefact de build ----------
   artefacts:
     name: "Publication : artefact de build"
-    needs: [build-web, couverture, analyse-api, analyse-web]
+    needs: [build-web, couverture, analyse-api, analyse-web, securite]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
