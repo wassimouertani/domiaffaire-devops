@@ -11,6 +11,11 @@ Règle (la même en v0 et en v1) :
 - compté si date du correctif <= date de mesure moins un mois (calendaire).
 
 Usage : python scripts/s4_cvss9.py --trivy T.json --npm N.json --date 2026-12-07 --csv sortie.csv [--comparer ref.csv]
+        [--bloquant]
+--bloquant (pipeline, action 17) : code 1 si le total S4 dépasse 0, code 2 si une date de correctif n'a pas pu être
+lue (erreur réseau) : sans cette date, une vulnérabilité ne serait pas comptée et le contrôle passerait à tort.
+Sans --bloquant, le comportement de la mesure v0 ne change pas.
+Variable GITHUB_TOKEN facultative : envoyée seulement à api.github.com (limite de 60 appels par heure sans jeton).
 Bibliothèque standard uniquement. Réseau nécessaire (Maven Central, api.github.com, registry.npmjs.org).
 """
 import argparse
@@ -18,26 +23,38 @@ import csv
 import datetime as dt
 import email.utils
 import json
+import os
 import sys
 import time
 import urllib.error
 import urllib.request
 
 UA = {"User-Agent": "domiaffaire-mesure"}
+ERREURS = []  # adresses qui n'ont répondu ni 200 ni 404 (réseau, limite d'appels) : la date est alors inconnue
 
 
 def http(url, methode="GET"):
-    req = urllib.request.Request(url, headers=UA, method=methode)
+    entetes = dict(UA)
+    if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):
+        entetes["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    req = urllib.request.Request(url, headers=entetes, method=methode)
+    code, reponse = 0, ({}, b"")
     for essai in range(3):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.status, r.headers, (r.read() if methode == "GET" else b"")
         except urllib.error.HTTPError as e:
-            if e.code in (429, 503) and essai < 2:
+            code, reponse = e.code, (e.headers, b"")
+            if e.code in (403, 429, 503) and essai < 2:
                 time.sleep(5 * (essai + 1))
                 continue
-            return e.code, e.headers, b""
-    return 0, {}, b""
+            break
+        except (urllib.error.URLError, TimeoutError):
+            if essai < 2:
+                time.sleep(5 * (essai + 1))
+    if code != 404:
+        ERREURS.append(f"{code or 'réseau'} {url}")
+    return (code,) + reponse
 
 
 def date_maven(paquet, version):
@@ -111,6 +128,7 @@ def main():
     ap.add_argument("--date", required=True, help="date de la mesure, AAAA-MM-JJ")
     ap.add_argument("--csv", required=True)
     ap.add_argument("--comparer")
+    ap.add_argument("--bloquant", action="store_true", help="code de sortie non nul si le seuil S4 est dépassé")
     a = ap.parse_args()
     limite = moins_un_mois(dt.date.fromisoformat(a.date))
     lignes = list(lignes_api(a.trivy)) + list(lignes_client(a.npm))
@@ -127,6 +145,17 @@ def main():
         print(f"  {partie:6} CVSS >= 9 : {len(r):3}   correctif depuis plus d'un mois : "
               f"{sum(x['plus_d_un_mois'] == 'oui' for x in r)}")
     print(f"  Total S4 (correctif sorti au plus tard le {limite}) : {sum(x['plus_d_un_mois'] == 'oui' for x in rows)}")
+    if ERREURS and not a.bloquant:
+        print("  Attention, date de correctif illisible :", *ERREURS, sep="\n    ", file=sys.stderr)
+    if a.bloquant:
+        if ERREURS:
+            print("  Date de correctif illisible (le contrôle ne peut pas conclure) :", *ERREURS, sep="\n    ")
+            sys.exit(2)
+        comptees = [x for x in rows if x["plus_d_un_mois"] == "oui"]
+        for x in comptees:
+            print(f"  BLOQUANT {x['partie']} {x['id']} {x['paquet']} CVSS {x['cvss']} : corrigé en "
+                  f"{x['premiere_version_corrigee']} le {x['date_correctif']}, mise à jour attendue depuis un mois")
+        sys.exit(1 if comptees else 0)
     if a.comparer:
         ref = list(csv.DictReader(open(a.comparer, encoding="utf-8")))
         cle = lambda x: (x["partie"], x["id"], x["date_correctif"], x["plus_d_un_mois"])
