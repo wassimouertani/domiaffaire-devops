@@ -3,6 +3,7 @@
 # Stages (liés par « needs ») : build -> tests unitaires -> tests d'intégration -> couverture
 #   -> analyse statique (SonarQube + ISO 5055, Quality Gate bloquant) -> artefacts.
 # En parallèle dès le début : contrôles de sécurité bloquants (securite.yml, action 17), attendus par artefacts.
+# Sur main, après artefacts : déploiement continu vers le staging (cd.yml, action 16).
 name: ci
 
 on:
@@ -10,9 +11,11 @@ on:
     branches: [develop, main]
   pull_request:
 
+# Un nouveau push annule le pipeline en cours de la même branche, sauf sur main : là, le pipeline peut être en
+# train de déployer (action 16) et ne doit pas s'arrêter à mi-chemin.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -255,3 +258,14 @@ jobs:
           name: domiaffaire-${{ github.sha }}
           path: domiaffaire/
           retention-days: 30
+
+  # ---------- Déploiement continu vers le staging (action 16), seulement sur main ----------
+  # Images versionnées publiées sur GHCR, déployées par scripts/deploy.sh, vérifiées par le smoke test.
+  deploiement:
+    name: "Déploiement continu"
+    needs: artefacts
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/cd.yml

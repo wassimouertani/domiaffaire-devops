@@ -4,5 +4,8 @@
 # Sorties des scripts d'analyse (hors docs/)
 analyse-sortie/
 
+# Dernière version déployée avec succès sur le staging de ce poste (scripts/deploy.sh)
+.staging-version
+
 # IDE
 .idea/
