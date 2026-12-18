@@ -12,6 +12,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 10 Contournement XSS | S4 : 2 `bypassSecurityTrustHtml` actifs (+ 6 en commentaire) | Pas de contrôle de sécurité automatique | 0 | `feature/10-xss` |
 | 3 Dépendances de l'API | S4 : 18 vulnérabilités CVSS ≥ 9 (Trivy) | Spring Boot 3.1.10 jamais mis à jour | 0 | `feature/3-spring-boot` |
 | 3 Dépendances du client et délais | S4 : 5 alertes CVSS ≥ 9 (`npm audit`) ; 360 vulnérabilités sans délai écrit | Aucune politique de correction écrite | 0 et 0 | `feature/3-dependances-client` |
+| 29 Supervision | aucun endpoint de santé, aucun smoke test | Mise en service manuelle, sans vérification | `/actuator/health` (MongoDB comprise) ; smoke test 4 contrôles, code 1 si l'application ne répond pas | `feature/29-supervision` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -302,6 +303,58 @@ CVE publiée sur une dépendance déjà présente n'était vue qu'à la mesure s
 - Le lancement du lundi teste `develop` seulement ; `main` est contrôlé à chaque fusion.
 - Rendre les 2 jobs **obligatoires** sur `develop` et `main` se fait dans les règles du dépôt GitHub, après la fusion.
 
+## Action 29 : l'endpoint de santé et le smoke test (supervision)
+
+**Défaut.** À v0, l'API n'a aucun moyen de dire si elle fonctionne : pas d'Actuator dans `api/pom.xml` (0 occurrence),
+pas de route `/health`, aucun test après une mise en service (audit DevOps, ligne « Supervision »). Si MongoDB tombe,
+l'API reste lancée mais chaque page renvoie une erreur : la panne est découverte par l'utilisateur.
+
+**DevOps (supervision et vérification après déploiement, §4.5).**
+- `spring-boot-starter-actuator` ajouté à l'API. Un seul endpoint est exposé, `GET /actuator/health`
+  (`management.endpoints.web.exposure.include=health`) ; JMX est coupé. L'état global agrège les indicateurs de
+  Spring Boot, dont **MongoDB** : base injoignable = `DOWN` et HTTP 503.
+- `WebSecurityConfiguration` : `GET /actuator/health` est ouvert sans jeton (un outil de supervision n'a pas de
+  compte). Ce chemin exact seulement : `/actuator`, `/actuator/env`, `/actuator/health/mongo`… restent fermés (403).
+- Nouveau `scripts/smoke-test.sh [url_api] [url_client]` : attend que l'API écoute (180 s au plus, `SMOKE_DELAI`),
+  puis 4 contrôles, et s'arrête au premier échec avec le code 1 :
+  1. santé `200` et `"status":"UP"` (MongoDB comprise) ;
+  2. route publique `GET /api/visitors/packs` = 200 (l'API lit vraiment la base) ;
+  3. route protégée sans jeton `GET /api/clients/{email}` = 403 (la sécurité est active) ;
+  4. page du client = 200 avec `<app-root>` (le client est servi).
+- Chaque requête a une durée maximale (10 s, 40 s pour la santé car le pilote MongoDB attend 30 s avant de répondre
+  `DOWN`) : une API bloquée fait échouer le test au lieu de le faire attendre. Le script est celui que le déploiement
+  continu (action 16) lancera après chaque mise en service.
+
+**Qualité (Fiabilité, disponibilité ; Sécurité, confidentialité).**
+- La disponibilité devient vérifiable par une machine : un seul appel dit si l'application peut servir, base comprise.
+- Le smoke test vérifie un parcours minimal de bout en bout, pas seulement que le processus tourne : une API lancée
+  mais sans base est rouge.
+- Rien n'est publié en plus : `show-details=never` et `show-components=never`, la réponse est réduite à l'état
+  (`UP` ou `DOWN`), sans version, ni nom de base, ni variable d'environnement. Les autres endpoints d'Actuator ne
+  sont pas exposés, même avec un jeton administrateur (404).
+- Nouveau test d'intégration `SanteIT` (5 tests, vraie base MongoDB en conteneur), rejoué à chaque PR :
+  santé `UP` sans jeton et sans détail ; `UP` aussi avec un jeton invalide ; l'indicateur MongoDB fait partie de la
+  santé ; `/actuator`, `/actuator/env`, `/actuator/beans`, `/actuator/health/mongo` = 403 sans jeton ;
+  `/actuator/env`, `/actuator/beans`, `/actuator/configprops` = 404 avec un jeton administrateur.
+
+**Résultat.** Vérifié le 18/12/2026 sur le poste de développement (API de la branche, MongoDB 6.0 en conteneur,
+client dans son image nginx).
+
+| Contrôle | v0 | Branche de l'action |
+|---|---|---|
+| Endpoint de santé | aucun (0 Actuator) | `GET /actuator/health` = 200 `UP` |
+| `SanteIT` | - | 5 / 5 ; sans la règle `permitAll` : 2 échecs (santé refusée, 403) |
+| Smoke test, application complète | aucun | 4 / 4 contrôles, code 0 |
+| Smoke test, MongoDB arrêtée | - | santé HTTP 503 `DOWN`, code 1 en 32 s |
+| Smoke test, API absente (`SMOKE_DELAI=6`) | - | « l'API n'écoute pas », code 1 |
+| Smoke test, MongoDB relancée | - | 4 / 4, code 0 |
+
+**Limites.**
+- Le smoke test n'est lancé par le pipeline qu'avec le déploiement continu (action 16) : c'est là que le pipeline
+  échoue si l'application déployée ne répond pas. Dans cette action, il se lance à la main.
+- La santé dit si l'application répond maintenant ; elle ne mesure ni les temps de réponse ni l'historique des pannes.
+- Sans base, la réponse `DOWN` arrive après 30 s (délai du pilote MongoDB), pas immédiatement.
+
 ## Preuves
 
 Captures dans `docs/improve/captures/wassim/` :
@@ -329,3 +382,6 @@ Captures dans `docs/improve/captures/wassim/` :
 | `17-1-securite-vert.png` | « Sécurité / Secrets » et « Sécurité / Dépendances » verts, avec le résumé : 0 secret, total S4 = 0, 0 sans délai | GitHub Actions, run `ci` de la PR de l'action 17 |
 | `17-3-s4-bloquant-v0.png` | rapports v0, mode bloquant : 4 vulnérabilités CVSS ≥ 9 listées « BLOQUANT », code de sortie 1 | `scripts/s4_cvss9.py --bloquant` |
 | `17-4-controles-obligatoires.png` | règles de `develop` : les 2 contrôles de sécurité obligatoires en plus des 8 jobs `ci` | GitHub, Settings > Rules |
+| `29-1-sante-it-vert.png` | `SanteIT` : 5 tests, 0 échec | `mvnw verify -Dit.test=SanteIT` |
+| `29-2-smoke-vert.png` | application complète : 4 contrôles sur 4, code de sortie 0 | `bash scripts/smoke-test.sh` |
+| `29-3-smoke-rouge-mongodb.png` | MongoDB arrêtée : santé HTTP 503 `DOWN`, code de sortie 1 | `bash scripts/smoke-test.sh` après `docker stop` |
