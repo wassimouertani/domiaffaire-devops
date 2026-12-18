@@ -1,5 +1,6 @@
 # Client web DomiAffaire v0 (Angular 15) — image de mesure, code du tag v0-baseline non modifié.
 # Le code arrive par le contexte nommé « code » (voir compose.yaml, additional_contexts).
+# Même Dockerfile pour l'image de staging (action 16), avec le code courant : scripts/construire-images.sh.
 
 # --- Étape 1 : build Angular ---
 FROM node:20.19.4-alpine AS build
