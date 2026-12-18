@@ -31,11 +31,13 @@ requete() {
 
 command -v curl > /dev/null || echec "curl est introuvable"
 
-# --- 1. attente du démarrage : tant que le port refuse la connexion (curl 7), l'API n'est pas encore lancée ---
+# --- 1. attente du démarrage : tant que l'API n'est pas encore lancée ---
+# curl 7 : connexion refusée (API lancée à la main) ; curl 52 et 56 : connexion acceptée puis fermée sans réponse
+# (API dans un conteneur : Docker tient le port publié avant que l'application écoute).
 echo "Smoke test : API $API , client $WEB (attente maximale ${DELAI} s)"
 debut=$SECONDS
 requete "$API/actuator/health" 2
-while [ "$ERREUR" = 7 ]; do
+while [ "$ERREUR" = 7 ] || [ "$ERREUR" = 52 ] || [ "$ERREUR" = 56 ]; do
   [ $((SECONDS - debut)) -ge "$DELAI" ] && echec "l'API n'écoute pas après ${DELAI} s ($API)"
   sleep 3
   requete "$API/actuator/health" 2
