@@ -12,7 +12,9 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 10 Contournement XSS | S4 : 2 `bypassSecurityTrustHtml` actifs (+ 6 en commentaire) | Pas de contrôle de sécurité automatique | 0 | `feature/10-xss` |
 | 3 Dépendances de l'API | S4 : 18 vulnérabilités CVSS ≥ 9 (Trivy) | Spring Boot 3.1.10 jamais mis à jour | 0 | `feature/3-spring-boot` |
 | 3 Dépendances du client et délais | S4 : 5 alertes CVSS ≥ 9 (`npm audit`) ; 360 vulnérabilités sans délai écrit | Aucune politique de correction écrite | 0 et 0 | `feature/3-dependances-client` |
+| 17 Contrôles de sécurité absents du pipeline | S3 et S4 mesurés à la main seulement | Aucun contrôle de sécurité automatique | 2 jobs bloquants à chaque PR et chaque lundi (0 secret, total S4 = 0, 0 sans délai) | `feature/17-devsecops` |
 | 29 Supervision | aucun endpoint de santé, aucun smoke test | Mise en service manuelle, sans vérification | `/actuator/health` (MongoDB comprise) ; smoke test 4 contrôles, code 1 si l'application ne répond pas | `feature/29-supervision` |
+| 16 Livraison manuelle | DORA : ≈ 1 mise en service / mois, délai médian ≈ 2 semaines (estimé) | Aucun déploiement automatisé ni staging (H7) | Images versionnées sur GHCR, déploiement + smoke test à chaque fusion sur `main` ; retour arrière en 1 commande | `feature/16-deploiement-continu` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -355,6 +357,73 @@ client dans son image nginx).
 - La santé dit si l'application répond maintenant ; elle ne mesure ni les temps de réponse ni l'historique des pannes.
 - Sans base, la réponse `DOWN` arrive après 30 s (délai du pilote MongoDB), pas immédiatement.
 
+## Action 16 : le déploiement continu vers le staging (DORA)
+
+**Défaut.** À v0, aucune livraison n'est automatisée (hypothèse H7 confirmée) : pas d'image versionnée, pas de registre,
+pas d'environnement de staging, pas de script de déploiement. DORA v0 (estimé, `docs/mesures/v0/dora.md`) : environ
+**1 mise en service par mois**, à la main, **délai médian ≈ 2 semaines** entre une modification et sa mise en service,
+25 % des mises en service avec une erreur découverte pendant la démonstration.
+
+**DevOps (livraison continue, environnement de staging, §4.5).**
+- `scripts/construire-images.sh <version>` : construit l'image de l'API et celle du client avec les Dockerfiles
+  multi-étapes de l'environnement de mesure (`docker/v0/{api,web}`), en leur donnant le code courant du dépôt. Chaque
+  image a 2 étiquettes : la version `1.0.<n° d'exécution du pipeline>` et le commit court ; les étiquettes OCI
+  `source`, `revision` et `version` relient l'image au dépôt et au commit.
+- `compose.staging.yaml` : API + client + MongoDB 6.0 (volume `mongo-staging`, gardé d'un déploiement à l'autre).
+  Rien n'y est construit : les images viennent du registre, par version. Secrets par l'environnement ou `.env`
+  uniquement (`JWT_SECRET` obligatoire). Projet compose distinct de l'environnement de mesure v0.
+- `scripts/deploy.sh <version>` : vérifie la version, Docker, les variables obligatoires et les ports 8080 et 4200 ;
+  télécharge les images ; démarre ; lance le smoke test de l'action 29. Si le smoke test échoue : état des conteneurs,
+  100 dernières lignes de journal, commande de retour arrière, code 1. **Retour arrière = la même commande avec la
+  dernière version réussie**, notée sur la machine à chaque succès (`.staging-version`, non versionné).
+- `.github/workflows/cd.yml`, appelé par `ci.yml` (job « Déploiement continu ») à chaque push sur `main`, **seulement
+  après** les 5 stages et les contrôles de sécurité :
+  1. « Images » : construction, étiquettes, publication sur **GHCR** (`ghcr.io/wassimouertani/domiaffaire-api` et
+     `domiaffaire-web`) avec le jeton du pipeline, sans secret ajouté ;
+  2. « Déploiement » : `scripts/deploy.sh <version>` dans l'environnement GitHub **`staging`**, qui enregistre chaque
+     déploiement (date, commit, succès ou échec). Un seul déploiement à la fois, jamais annulé en cours.
+- Sur une PR qui modifie le déploiement (Dockerfiles, compose, scripts, `cd.yml`) : job « Essai du déploiement »,
+  mêmes images et même script, **sans publication ni environnement** : le déploiement est testé avant la fusion.
+- `ci.yml` : un nouveau push n'annule plus le pipeline en cours sur `main` (il pourrait arrêter un déploiement à
+  mi-chemin) ; sur les autres branches, l'annulation reste.
+- Choix du staging : le pipeline déploie et teste sur le runner GitHub ; le poste de l'équipe lance le même
+  `scripts/deploy.sh` avec la même image publiée, pour les sessions de qualité en usage (action 25). Pas de runner
+  auto-hébergé : sur un dépôt public, il pourrait exécuter le code d'une PR inconnue sur ce poste.
+- `scripts/smoke-test.sh` corrigé : derrière un port publié par Docker, la connexion est acceptée avant que l'API
+  écoute (curl 52 ou 56, et non 7 « connexion refusée ») ; le test attend aussi dans ces deux cas.
+
+**Qualité (Fiabilité, disponibilité et récupération ; métriques de processus DORA).**
+- Ce qui est déployé est exactement ce qui a été testé : l'image publiée est construite dans le même pipeline, après
+  les tests, la couverture, le Quality Gate et les contrôles de sécurité, et l'étiquette commit permet de retrouver le
+  code exact d'une version.
+- Une version qui ne répond pas est détectée tout de suite (smoke test) et non pendant une démonstration : c'est la
+  cause du taux d'échec v0 (25 %).
+- Le retour arrière est une commande connue, affichée à chaque échec : il agit sur le temps de rétablissement.
+- Les 4 métriques DORA v1 se calculent sur des traces (déploiements de l'environnement `staging`, historique Git) et
+  non plus sur un témoignage, avec les définitions de `docs/mesures/v0/dora.md` (section 5). Valeurs v1 : clôture.
+
+**Résultat.** Vérifié le 18/12/2026 sur le poste de développement, images construites par
+`scripts/construire-images.sh`, `DEPLOY_PULL=non` (pas encore de version publiée).
+
+| Contrôle | v0 | Branche de l'action |
+|---|---|---|
+| Image versionnée, registre, staging, script de déploiement | aucun | 2 images étiquetées (version + commit), GHCR, `compose.staging.yaml`, `scripts/deploy.sh` |
+| Premier déploiement (`1.0.0-local`) | à la main | smoke test 4 / 4, code 0, 23 s (API joignable après 7 s) |
+| Nouvelle version (`1.0.1-local`) | - | 4 / 4, code 0, ancienne version affichée pour le retour arrière |
+| Version cassée exprès (image du client à la place de celle de l'API ; attente limitée à 20 s) | - | « l'API n'écoute pas après 20 s », état et journaux affichés, retour arrière proposé, code 1 |
+| Retour arrière (`deploy.sh 1.0.0-local`) | - | 4 / 4, code 0 |
+| Version absente du registre / `JWT_SECRET` absent | - | arrêt avant tout démarrage, code 1 |
+| Déploiement à chaque fusion sur `main` | ≈ 1 / mois, à la main | automatique, après les 5 stages et la sécurité |
+
+**Limites.**
+- Le staging du pipeline vit le temps du job : il prouve que la version démarre et répond, il ne reste pas en ligne.
+  Le staging durable est le poste de l'équipe, mis à jour par la même commande.
+- Le client appelle l'API sur `http://localhost:8080` (adresse écrite dans son code) : le staging doit tourner sur la
+  machine du navigateur, ports 8080 et 4200. Une seule de ces deux applications à la fois : v0 (`compose.yaml`) ou
+  staging.
+- L'image du client est construite en configuration « development » tant que le build de production échoue (action 8).
+- Les paquets GHCR d'un compte personnel sont privés à leur création : les rendre publics est un réglage du dépôt.
+
 ## Preuves
 
 Captures dans `docs/improve/captures/wassim/` :
@@ -385,3 +454,9 @@ Captures dans `docs/improve/captures/wassim/` :
 | `29-1-sante-it-vert.png` | `SanteIT` : 5 tests, 0 échec | `mvnw verify -Dit.test=SanteIT` |
 | `29-2-smoke-vert.png` | application complète : 4 contrôles sur 4, code de sortie 0 | `bash scripts/smoke-test.sh` |
 | `29-3-smoke-rouge-mongodb.png` | MongoDB arrêtée : santé HTTP 503 `DOWN`, code de sortie 1 | `bash scripts/smoke-test.sh` après `docker stop` |
+| `16-1-deploiement-rouge-retour.png` | version cassée exprès : smoke test en échec, journaux, commande de retour arrière, code 1 | `bash scripts/deploy.sh 1.0.2-casse` sur le poste |
+| `16-2-essai-pr-vert.png` | job « Essai du déploiement » vert sur la PR : images construites, déployées, smoke test 4 / 4 | GitHub Actions, run `cd` de la PR de l'action 16 |
+| `16-3-pipeline-main-deploiement.png` | push sur `main` : 5 stages, sécurité, puis « Images » et « Déploiement » verts | GitHub Actions, run `ci` sur `main` |
+| `16-4-environnement-staging.png` | déploiement enregistré dans l'environnement `staging` (date, commit) | GitHub, Deployments |
+| `16-5-ghcr-paquets.png` | paquet public avec les étiquettes `1.0.<n>` et commit | GitHub, Packages |
+| `16-6-deploy-poste-ghcr.png` | sur le poste : image téléchargée depuis GHCR, smoke test 4 / 4 | `bash scripts/deploy.sh 1.0.<n>` |
