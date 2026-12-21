@@ -1,5 +1,6 @@
 # API DomiAffaire v0 (Spring Boot 3.1, Java 17) — image de mesure, code du tag v0-baseline non modifié.
 # Le code arrive par le contexte nommé « code » (voir compose.yaml, additional_contexts).
+# Même Dockerfile pour l'image de staging (action 16), avec le code courant : scripts/construire-images.sh.
 
 # --- Étape 1 : build Maven ---
 FROM maven:3.9-eclipse-temurin-17 AS build
