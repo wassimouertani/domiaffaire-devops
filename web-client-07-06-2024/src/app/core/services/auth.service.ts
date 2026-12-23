@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { ToastService } from './toast.service';
+import { messageDuCorps, PREFIXE_MESSAGE_ERREUR } from '../utils/message-erreur';
 
 @Injectable({
   providedIn: 'root',
@@ -145,24 +146,16 @@ export class AuthServiceService {
   }
 
   private handleError(err: HttpErrorResponse): void {
-    let errorMessage = 'An error occurred: ';
-    if(err.status===403){
-      errorMessage="Your account is disabled!";
-    }else{
-      if (err.error instanceof ErrorEvent) {
-        errorMessage += `Error: ${err.error.message}`;
-      } else {
-        
-        if (err.error) {
-          for (const key in err.error) {
-            if (err.error.hasOwnProperty(key)) {
-              errorMessage += `${err.error[key]} `;
-            }
-          }
-        }
-      }
+    this.toastService.showToast('error', this.messageErreur(err));
+  }
+
+  private messageErreur(err: HttpErrorResponse): string {
+    if (err.status === 403) {
+      return 'Your account is disabled!';
     }
-    
-    this.toastService.showToast('error', errorMessage);
+    if (err.error instanceof ErrorEvent) {
+      return `${PREFIXE_MESSAGE_ERREUR}Error: ${err.error.message}`;
+    }
+    return PREFIXE_MESSAGE_ERREUR + messageDuCorps(err.error);
   }
 }
