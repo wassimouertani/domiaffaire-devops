@@ -127,8 +127,8 @@ active avec le seuil 15 dans les deux profils restaurés par le pipeline (`docs/
 
 | Mesure | v0 | Après l'action 23 | Seuil | Outil |
 |---|---|---|---|---|
-| Méthodes de l'API au-dessus de 15 (S3776) | 1 (18) | à lire dans le pipeline de la PR | 0 | SonarQube 26.10, job d'analyse de l'API |
-| Fonctions du client au-dessus de 15 (S3776) | 1 (17) | à lire dans le pipeline de la PR | 0 | SonarQube 26.10, job d'analyse du client |
+| Méthodes de l'API au-dessus de 15 (S3776) | 1 (18) | **0** | 0 | SonarQube 26.10, job d'analyse de l'API (PR #63, run `51352246063`) |
+| Fonctions du client au-dessus de 15 (S3776) | 1 (17) | **0** | 0 | SonarQube 26.10, job d'analyse du client (PR #63, run `51352246063`) |
 | Comportement de `checkDeadlines` | — | inchangé | — | `DeadlineServiceImplTest`, 13 tests sur l'ancien et le nouveau code |
 | Message de `handleError` | — | inchangé | — | comparaison sur 15 corps d'erreur |
 | Lignes `hasOwnProperty` du code du client (boucle recopiée) | 59 (31 fichiers) | 58 (30 fichiers) | — | `grep -rn "hasOwnProperty" web-client-07-06-2024/src/app` |
