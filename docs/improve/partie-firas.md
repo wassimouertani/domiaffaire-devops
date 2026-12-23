@@ -62,13 +62,12 @@ déjà actives dans le profil DomiAffaire restauré par le pipeline (`docs/mesur
 
 ## Preuves
 
-Les deux captures sont des extraits du journal du pipeline de la PR #62 (run GitHub Actions `51332609143`, commit
-`e7466de`), lus avec `gh run view 51332609143 --log` et mis en page sans changer le texte des lignes.
+Les deux captures sont des captures d'écran prises par Firas sur la page GitHub Actions du pipeline de la PR #62.
 
 - `docs/improve/captures/firas/04-1-regles-s106-s4507.png` : job « Analyse : SonarQube API + ISO 5055 (Quality Gate
-  bloquant) », tableau « Règle / Ouverts / Max » avec `java:S106 0 0` et `java:S4507 0 0`, puis « Règles du contrat :
-  tous les seuils sont respectés ».
-- `docs/improve/captures/firas/04-2-test-journalisation.png` : job « Tests : unitaires (Surefire) », test
-  `fichierIllisibleRenvoie500EtJournaliseLaCause` : la ligne `ERROR … ApplicationExceptionHandler` avec l'exception
-  d'origine, puis 10 tests sur 10 réussis dans la classe et 212 sur 212 dans le job (lignes `INFO` du démarrage de
-  MockMvc retirées de l'extrait).
+  bloquant) », étape « Analyse SonarQube, Quality Gate DomiAffaire et contrôle ISO 5055 » : tableau « Règle /
+  Ouverts / Max » avec `java:S106 0 0` et `java:S4507 0 0`, puis « Règles du contrat : tous les seuils sont
+  respectés ».
+- `docs/improve/captures/firas/04-2-test-journalisation.png` : job « Tests : unitaires (Surefire) », bloc
+  `ApplicationExceptionHandlerTest` : la ligne `ERROR … Lecture d'un fichier envoyé impossible` avec
+  `java.io.IOException: disque plein`, puis `Tests run: 10, Failures: 0`.
