@@ -8,6 +8,7 @@ import { VisitorsService } from 'src/app/core/services/visitors.service';
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
+  host: { class: 'theme-accueil' }, // thème global limité à ce composant (src/theme-accueil.scss)
 })
 export class HomeComponent implements OnInit {
   carouselItems = [

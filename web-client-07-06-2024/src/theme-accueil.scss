@@ -1,0 +1,22 @@
+// Thème de l'accueil et du pied de page (gabarit TemplateMo « Chain App Dev »), chargé une seule fois en style
+// global (action 8). Avant, chaque composant l'importait dans son CSS : Angular le recopiait dans chaque style
+// de composant, d'où les budgets dépassés (home 49,20 kB, footer 47,15 kB pour 4 kB) et l'échec du build de production.
+//
+// Les règles sont limitées aux descendants de .theme-accueil, classe posée sur l'hôte de HomeComponent et de
+// FooterComponent : comme avant, le thème ne touche pas les autres pages.
+// meta.load-css charge un fichier CSS sous un sélecteur :
+// https://sass-lang.com/documentation/modules/meta/#load-css
+@use 'sass:meta';
+
+.theme-accueil {
+  @include meta.load-css('assets/home/assets/css/templatemo-chain-app-dev');
+  @include meta.load-css('assets/home/assets/css/animated');
+  @include meta.load-css('assets/home/assets/css/owl');
+}
+
+// Le carrousel (composant enfant de l'accueil) n'était pas atteint par le thème quand celui-ci était encapsulé
+// dans le style de HomeComponent. Seule la règle « img { overflow: hidden } » du thème lui change une valeur
+// calculée : on rend aux images du carrousel la valeur du navigateur, comme avant.
+.theme-accueil app-carousel img {
+  overflow: revert;
+}
