@@ -296,9 +296,25 @@ l'option, 2 problèmes et le code 1, et le script complet signale les deux ligne
 valable : aucun fichier `.ts` du client ne contient de commentaire `eslint`, ni dans `v0-baseline` ni aujourd'hui
 (`git grep`), et les totaux du client ne changent pas (`no-explicit-any` 411, `no-console` 152).
 
-**Preuve du verrou (à faire par Firas).** Une branche de démonstration `demo/2-any-rouge` (jamais fusionnée), partie
-de `feature/2-eslint-ci`, ajoute une ligne avec un `any` ; sa PR en brouillon doit avoir le job d'analyse du client
-rouge, et le résumé du job doit nommer la ligne. Captures à venir (pipeline de cette PR et de la PR de l'action 2).
+**Preuve du verrou dans le pipeline.** Résultats lus dans les journaux GitHub Actions des deux PR (job « Analyse :
+SonarQube client + ISO 5055 (Quality Gate bloquant) ») :
+
+| PR | Run | Commit analysé | Étape ESLint du nouveau code | Total du client (information) | Job d'analyse du client |
+|---|---|---|---|---|---|
+| [#65](https://github.com/wassimouertani/domiaffaire-devops/pull/65), action 2 (base `feature/8-build-production`) | [51387902306](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51387902306) | `c7d652b` | 0 fichier `.ts` modifié depuis `4c26766` : aucun problème | `no-explicit-any` 411, `no-console` 152 | **vert** (Quality Gate vert aussi) |
+| [#66](https://github.com/wassimouertani/domiaffaire-devops/pull/66), démonstration `demo/2-any-rouge` (base `feature/2-eslint-ci`, jamais fusionnée) | [51389195220](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51389195220) | `018c41f` | 2 problèmes : `demo-any.ts:1:32` et `demo-any.ts:3:42` (`@typescript-eslint/no-explicit-any`), code de sortie 1 | `no-explicit-any` 413, `no-console` 152 | **rouge**, à cause de l'étape ESLint seule (Quality Gate vert dans le même job) |
+
+La branche de démonstration ajoute un fichier `demo-any.ts` de 3 lignes : un `any` simple (ligne 1), et un `any`
+précédé de `// eslint-disable-next-line @typescript-eslint/no-explicit-any` (ligne 3). Les deux sont signalés : le
+contournement corrigé plus haut est bien bloqué dans le pipeline. Le build du client reste vert (le fichier n'est
+importé nulle part). La PR #66 est fermée après les captures, sans supprimer la branche.
+
+Dans les deux runs, le job « Sécurité / Dépendances (Trivy 0.77.0, npm audit) » est aussi rouge : échec lié à la CVE
+Tomcat (CVE-2026-118028, `tomcat-embed-core`), sans lien avec l'action 2 ; à corriger avant toute fusion.
+
+**Captures à faire par Firas** (`docs/improve/captures/firas/`) : `02-1-pr-eslint-vert.png` (résumé du run de la
+PR #65), `02-2-demo-any-rouge.png` (résumé du run de la PR #66), `02-3-demo-any-journal.png` (journal de l'étape
+ESLint de la PR #66).
 
 **Limites.**
 - Une ligne déplacée ou réindentée compte comme modifiée : un `any` ancien sur cette ligne est alors signalé. C'est
