@@ -9,6 +9,7 @@ membre.
 | Action | Défaut mesuré (v0) | Cause | Résultat | Branche |
 |---|---|---|---|---|
 | 4 Journalisation de l'API | M3 : 5 `System.out` (S106) + 2 `printStackTrace` (S4507) ; 24 lignes au `grep` du contrat | Journalisation utilisée seulement par endroits (2.3) | 0 et 0, bloquant dans le pipeline ; 0 ligne au `grep` ; erreur 500 journalisée | `feature/4-journalisation-api` |
+| 23 Méthodes trop complexes | M3 : complexité cognitive > 15 (S3776) : API 1 (`checkDeadlines`, 18), client 1 (`auth.service.ts handleError`, 17) | Une méthode fait tout (conditions imbriquées, code recopié par mode de paiement) | 0 et 0, bloquant dans le pipeline ; comportement inchangé (tests) | `feature/23-complexite-cognitive` |
 
 ## Action 4 : la journalisation de l'API (M3 Analysabilité)
 
@@ -71,3 +72,77 @@ Les deux captures sont des captures d'écran prises par Firas sur la page GitHub
 - `docs/improve/captures/firas/04-2-test-journalisation.png` : job « Tests : unitaires (Surefire) », bloc
   `ApplicationExceptionHandlerTest` : la ligne `ERROR … Lecture d'un fichier envoyé impossible` avec
   `java.io.IOException: disque plein`, puis `Tests run: 10, Failures: 0`.
+
+## Action 23 : les méthodes trop complexes (M3 Analysabilité)
+
+**Défaut v0.** SonarQube (profil DomiAffaire, règle S3776, seuil 15) trouve une méthode trop complexe de chaque
+côté (`docs/mesures/v0/partie-firas.md`) :
+- API : `DeadlineServiceImpl.checkDeadlines`, complexité cognitive **18**. Cette méthode tourne chaque seconde
+  (`@Scheduled`) et décide des rappels de paiement et des périodes impayées.
+- Client : `auth.service.ts handleError`, complexité cognitive **17**. Elle construit le message d'erreur affiché
+  après un échec de connexion.
+
+**Cause.** Une seule méthode fait tout. `checkDeadlines` imbrique une boucle, deux conditions et une cascade
+`if / else if` recopiée trois fois (une branche par mode de paiement). `handleError` imbrique quatre niveaux de
+conditions autour d'une boucle `for … in` / `hasOwnProperty`. Cette boucle est recopiée dans tout le client :
+**59 lignes `hasOwnProperty` dans 31 fichiers** de `src/app` (`grep` du 2026-12-23).
+
+**Côté Qualité (refactoring sans changement de comportement).**
+- API : `checkDeadlines` ne garde que le parcours des demandes. Le travail passe dans trois méthodes privées :
+  - `rappelSiEcheanceProche` : rappel moins de 5 jours avant la date limite ;
+  - `traiterEcheanceDepassee` : période impayée comptée, échéance repoussée ;
+  - `repousserEcheance` : un `switch` donne 3, 6 ou 12 mois selon le mode de paiement ; sans mode, les dates ne
+    bougent pas, comme en v0.
+
+  Les bascules de `emailSent` sans effet sont retirées : le double `setEmailSent(true)`, et le `false` remis alors
+  que la valeur est déjà `false`. Les enregistrements, leur ordre et la valeur enregistrée ne changent pas.
+- Client : la boucle devient une fonction partagée et typée, `messageDuCorps(corps: unknown)`, dans
+  `core/utils/message-erreur.ts`, avec le préfixe commun `PREFIXE_MESSAGE_ERREUR`. Elle n'utilise pas `any`.
+  `handleError` ne fait plus qu'afficher le message, construit par `messageErreur(err)` : 403, puis erreur
+  réseau du navigateur, puis corps de la réponse. Les 30 autres fichiers adopteront la fonction à l'action 5 ;
+  ici, seul `auth.service.ts` l'utilise.
+- Comportement inchangé, et vérifié :
+  - `DeadlineServiceImplTest` (tests d'Ines) passe avant le refactoring (10 tests) et après. Trois tests sont
+    ajoutés : demande déjà notifiée laissée telle quelle ; échéance dépassée sans mode de paiement ; échéance
+    dépassée enregistrée comme en v0. Ce dernier test vérifie que la demande est enregistrée 2 fois et
+    l'échéance 1 fois, dans l'ordre demande → échéance → demande, avec `emailSent` à `true` puis `false`.
+  - Les 13 tests passent sur le nouveau code **et** sur l'ancienne méthode : ils décrivent bien le comportement
+    de v0.
+  - Le message de `handleError` a été comparé, ancien et nouveau code, sur 15 corps d'erreur différents
+    (objet, texte, tableau, `null`, erreur réseau, 403…) : même texte à l'octet près.
+
+**Côté DevOps (verrou).** Les deux règles sont ajoutées à `qualite/quality-gate.json`, avec un maximum de 0 sur
+**tout** le code (et pas seulement le nouveau code) :
+
+| Règle | Max | Partie | Seuil du contrat |
+|---|---|---|---|
+| `java:S3776` | 0 | api | M3 : 0 méthode de complexité cognitive au-dessus de 15 |
+| `typescript:S3776` | 0 | web | M3 : 0 fonction de complexité cognitive au-dessus de 15 |
+
+Les jobs « Analyse : SonarQube API » et « Analyse : SonarQube client » les contrôlent à chaque PR et à chaque push
+(`scripts/sonar_ci.py regles`) : une seule méthode au-dessus de 15 fait échouer le pipeline. La règle est déjà
+active avec le seuil 15 dans les deux profils restaurés par le pipeline (`docs/mesures/v0/sonarqube/`).
+
+**Résultat.**
+
+| Mesure | v0 | Après l'action 23 | Seuil | Outil |
+|---|---|---|---|---|
+| Méthodes de l'API au-dessus de 15 (S3776) | 1 (18) | à lire dans le pipeline de la PR | 0 | SonarQube 26.10, job d'analyse de l'API |
+| Fonctions du client au-dessus de 15 (S3776) | 1 (17) | à lire dans le pipeline de la PR | 0 | SonarQube 26.10, job d'analyse du client |
+| Comportement de `checkDeadlines` | — | inchangé | — | `DeadlineServiceImplTest`, 13 tests sur l'ancien et le nouveau code |
+| Message de `handleError` | — | inchangé | — | comparaison sur 15 corps d'erreur |
+| Lignes `hasOwnProperty` du code du client (boucle recopiée) | 59 (31 fichiers) | 58 (30 fichiers) | — | `grep -rn "hasOwnProperty" web-client-07-06-2024/src/app` |
+
+**Limites.**
+- Le comportement de v0 est gardé, défauts compris : sur une erreur réseau, le message reste « An error occurred:
+  true » (le corps est un `ProgressEvent`, dont la seule propriété propre est `isTrusted`), et un corps texte est
+  écrit lettre par lettre. Ces messages sont corrigés à l'action 5 : l'action 23 ne change aucun comportement.
+- Le client n'a aucun test automatique : la comparaison des messages a été faite par un script hors du dépôt.
+
+**Preuves (captures à faire par Firas sur la page GitHub Actions du pipeline de la PR).**
+- `docs/improve/captures/firas/23-1-regles-s3776-api.png` : job « Analyse : SonarQube API + ISO 5055 », tableau
+  « Règle / Ouverts / Max » avec la ligne `java:S3776`.
+- `docs/improve/captures/firas/23-2-regles-s3776-web.png` : job « Analyse : SonarQube client + ISO 5055 », même
+  tableau avec la ligne `typescript:S3776`.
+- `docs/improve/captures/firas/23-3-tests-echeances.png` : job « Tests : unitaires (Surefire) », ligne
+  `Tests run: 13, Failures: 0` de `DeadlineServiceImplTest`.
