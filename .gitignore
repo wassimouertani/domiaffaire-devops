@@ -9,3 +9,6 @@ analyse-sortie/
 
 # IDE
 .idea/
+
+# Cache Python des scripts (scripts/*.py)
+__pycache__/
