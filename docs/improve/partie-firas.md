@@ -10,6 +10,7 @@ membre.
 |---|---|---|---|---|
 | 4 Journalisation de l'API | M3 : 5 `System.out` (S106) + 2 `printStackTrace` (S4507) ; 24 lignes au `grep` du contrat | Journalisation utilisée seulement par endroits (2.3) | 0 et 0, bloquant dans le pipeline ; 0 ligne au `grep` ; erreur 500 journalisée | `feature/4-journalisation-api` |
 | 23 Méthodes trop complexes | M3 : complexité cognitive > 15 (S3776) : API 1 (`checkDeadlines`, 18), client 1 (`auth.service.ts handleError`, 17) | Une méthode fait tout (conditions imbriquées, code recopié par mode de paiement) | 0 et 0, bloquant dans le pipeline ; comportement inchangé (tests) | `feature/23-complexite-cognitive` |
+| 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle à terminer | `feature/8-build-production` |
 
 ## Action 4 : la journalisation de l'API (M3 Analysabilité)
 
@@ -146,3 +147,86 @@ active avec le seuil 15 dans les deux profils restaurés par le pipeline (`docs/
   tableau avec la ligne `typescript:S3776`.
 - `docs/improve/captures/firas/23-3-tests-echeances.png` : job « Tests : unitaires (Surefire) », ligne
   `Tests run: 13, Failures: 0` de `DeadlineServiceImplTest`.
+
+## Action 8 : le build de production du client (famille web)
+
+**Défaut v0.** `npx ng build --configuration production` échoue (`docs/mesures/v0/partie-firas.md`,
+`web/ng-build-v0.txt`) : 3 feuilles de style de composant dépassent le budget d'erreur de 4 kB d'`angular.json`,
+`deadlines` (87,74 kB), `home` (49,20 kB) et `footer` (47,15 kB). v0 ne peut donc pas être livrée en configuration de
+production. Le pipeline acceptait cet échec (`continue-on-error` et un simple avertissement).
+
+**Cause.** De grosses feuilles de style sont importées dans des CSS de composant, et Angular les recopie dans le style
+de chaque composant :
+- `deadlines.component.css` importait la feuille du Gantt (`dhtmlx-gantt/codebase/dhtmlxgantt.css`) ;
+- `home.component.css` et `footer.component.css` importaient tous les deux le même thème (TemplateMo « Chain App Dev » :
+  `templatemo-chain-app-dev.css`, `animated.css`, `owl.css`), plus deux feuilles distantes (Google Fonts Roboto,
+  Font Awesome 5.8.1) et Bootstrap 4.5.2.
+
+**Côté Qualité (correction, un sujet par commit).** Les budgets ne changent pas : c'est le code qui est corrigé.
+1. **Gantt** : la feuille passe dans les styles globaux (`angular.json`, après `styles.css`). Le composant est en
+   `ViewEncapsulation.None` : la feuille était déjà globale dès l'ouverture de la page. Elle est maintenant chargée dès
+   le démarrage, sur toutes les pages ; ses sélecteurs sont propres au Gantt (`.gantt_*`, `.dhx_*`), et ses rares
+   sélecteurs génériques (`.buttonBg`, `.chartHeaderBg`, `.gridHoverStyle`, `.gridSelection`) ne sont utilisés par
+   aucun gabarit.
+2. **Bootstrap 4.5.2** : son `@import` est supprimé de l'accueil et du pied de page, et n'est remis nulle part. Une
+   fois les feuilles du thème insérées par Angular, il arrivait après des règles CSS (ligne 3809 du CSS traité) : le
+   build le signalait (`All "@import" rules must come first`) et le navigateur l'ignore. Il est retiré **avant** le
+   thème : sinon, dans le commit intermédiaire, l'`@import` serait redevenu valide et Bootstrap 4.5.2 se serait
+   appliqué.
+3. **Thème** : une seule feuille globale, `src/theme-accueil.scss`, charge le thème avec `meta.load-css` sous la
+   classe `.theme-accueil`, posée sur l'hôte de `HomeComponent` et de `FooterComponent` (`host: { class: … }`). Comme
+   avec l'encapsulation d'Angular, le thème ne touche que ces deux composants : dans le CSS produit, 525 sélecteurs
+   commencent par `.theme-accueil` et aucune règle du thème n'en sort (les `html` et `body` sans préfixe viennent de
+   Tailwind). Les images du thème sont trouvées et copiées par le build.
+   Différence avec l'encapsulation : le thème atteint aussi le composant enfant de l'accueil, `<app-carousel>`. Deux
+   règles le touchent : `* { box-sizing: border-box }` (valeur déjà donnée à tous les éléments par Tailwind) et
+   `img { width: 100%; overflow: hidden }` (largeur déjà donnée par le carrousel lui-même). Pour l'`overflow`, une
+   règle rend aux images du carrousel la valeur du navigateur (`overflow: revert`).
+4. **Polices** : Roboto (Google Fonts) et Font Awesome 5.8.1 restent en `@import` dans les deux CSS de composant
+   (quelques octets, non insérés par Angular, hors budget). Seuls les `;` de l'URL Roboto sont encodés en `%3B` :
+   Angular coupait l'URL à chaque `;` et y insérait `_ngcontent`, et la police était bloquée
+   (`ERR_BLOCKED_BY_ORB`, mesuré en v0 dans `defauts/blog.md`). Google Fonts renvoie la même feuille avec `%3B`.
+   Elles ne sont **pas** déplacées dans `index.html` : `index.html` charge déjà Font Awesome 6.5.2, et les pages admin
+   utilisent des classes `fas` ; Font Awesome 5.8.1 en global changerait leurs icônes, alors qu'en v0 il ne
+   s'appliquait qu'une fois l'accueil ou le pied de page affiché.
+
+**Côté DevOps (verrou).** Dans `ci.yml`, le build de production du job « Build : client web (Angular) » n'a plus de
+`continue-on-error` ni d'étape d'avertissement, et le téléchargement de `web-dist` dans « Publication : artefact de
+build » n'a plus de `continue-on-error` : un budget dépassé ou une erreur de compilation fait échouer le pipeline, et
+l'artefact publié contient toujours le client.
+
+**Résultat.**
+
+| Mesure | v0 | Après l'action 8 | Seuil | Outil |
+|---|---|---|---|---|
+| Build de production | échec | **réussi** | réussi | `npx ng build --configuration production` (Angular CLI 15.2) |
+| Erreurs de budget (style de composant, 4 kB) | 3 (87,74 / 49,20 / 47,15 kB) | **0** | 0 | même commande |
+| Bundle initial | — (build en échec) | 580,38 kB (160,54 kB compressé) | erreur à 1 Mo | même commande |
+| URL Roboto servie | réécrite (`_ngcontent`), bloquée | intacte, 200, 10 polices Roboto chargées | — | Edge sans interface, accueil servi par `ng serve` |
+| Build bloquant dans le pipeline | non (`continue-on-error`) | **oui** | — | `ci.yml` |
+
+Avertissements restants (non bloquants) : bundle initial au-dessus de 500 kB ; `home.component.css` (2,59 kB, ses
+propres règles), `register` (2,33 kB) et `my-domiciliation-requests` (2,46 kB) au-dessus de 2 kB.
+
+**Affichage : ce qui a été comparé, et ce qui reste à faire.**
+- Contrôle fait par une IA, sur une solution équivalente (Gantt et thème en styles globaux, `meta.load-css` sous
+  `.theme-accueil`, tous les `@import` retirés des 3 CSS de composant), dans Chrome sans interface, **sans API ni
+  internet** : styles calculés identiques sur l'accueil et `/faq` (1440 et 390 px de large) et sur `/login` (1440 px).
+  Seul écart : l'`overflow` des images du carrousel, sans effet visible. Ce contrôle ne couvre pas les feuilles
+  distantes (polices, Font Awesome) ni la règle `overflow: revert`, ajoutée ensuite.
+- **La comparaison visuelle des pages client, admin et Gantt reste à faire** (captures avant/après de Firas : accueil,
+  `/client/all-blogs`, `/admin`, `/admin/deadlines`, réseau de l'accueil). L'état « avant » est le commit `b4cca69`.
+- Différence attendue et acceptée : la police Roboto, bloquée en v0, se charge maintenant. Toute autre différence
+  sera traitée comme une régression.
+
+**Limites.**
+- Les 76 `@keyframes` du thème sont maintenant globaux. Noms en double vérifiés par une IA : `flash`
+  (`my-domiciliation-requests`) reste préfixé par Angular, et `pulse` (Dropzone) n'est utilisé par aucune page :
+  aucun effet.
+- Spécificité : l'encapsulation d'Angular ajoutait un attribut à chaque partie d'un sélecteur ; `.theme-accueil`
+  n'ajoute qu'une classe. L'ordre des règles du thème entre elles peut donc changer dans de rares cas ; le contrôle
+  ci-dessus n'a trouvé aucun écart sur l'accueil.
+- Le JavaScript de Bootstrap 4.5.2 (`bootstrap.min.js`) est toujours chargé par `home.component.ts` et
+  `footer.component.ts`, comme en v0 : hors du sujet de cette action (build et styles).
+- Le Dockerfile du client (`docker/v0/web`) n'est pas modifié ici : il sert aussi à v0, dont le build de production
+  échoue. Le build de production dans l'image est traité à l'action 15.
