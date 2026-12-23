@@ -242,8 +242,9 @@ linter, et le `tsconfig` permet les `any` explicites. Le seuil du contrat porte 
 
 **Côté Qualité (mesure, même outil qu'en v0).** Le contrôle reprend l'outil de la mesure v0, `outils/eslint-mesure`
 (eslint 8.57.1, @typescript-eslint 5.62.0, typescript 4.9.5), avec la même `.eslintrc.json` (`no-explicit-any` et
-`no-console`) et les mêmes options que `scripts/analyse-firas.sh`. v0, le pipeline et la re-mesure v1 comptent donc
-avec le même instrument. Le script `scripts/eslint_nouveau_code.py <base>` :
+`no-console`) et les mêmes options que `scripts/analyse-firas.sh`, plus `--no-inline-config` (voir « Correction
+après relecture » plus bas). v0, le pipeline et la re-mesure v1 comptent donc avec le même instrument. Le script
+`scripts/eslint_nouveau_code.py <base>` :
 1. lance ESLint sur tout `web-client-07-06-2024/src` ;
 2. lit les lignes ajoutées ou modifiées entre `<base>` et `HEAD` (`git diff -U0`, fichiers `.ts` ajoutés, modifiés
    ou renommés) ;
@@ -283,6 +284,17 @@ Le contrôle a aussi été lancé avec `v0-baseline` comme base, pour vérifier 
 `filtre-consultations.pipe.ts`, commit `292a44e`, déjà dans `develop`). Ce sont les 6 `any` de plus entre 405 et
 411. Ce code n'est pas celui de Firas et n'est pas modifié ici (à signaler à son autrice) ; ces 6 `any` seront dans
 le total v1. Le verrou ne les aurait pas laissés passer : il n'existait pas encore quand ils ont été écrits.
+
+**Correction après relecture : contournement par `eslint-disable`.** Une relecture faite par une IA, après
+l'ouverture de la PR #65, a trouvé un contournement : un commentaire `// eslint-disable-next-line` au-dessus d'un
+`any` faisait passer le contrôle (ESLint applique par défaut les commentaires de configuration écrits dans le code).
+Correction : ESLint est appelé avec `--no-inline-config`, qui ignore ces commentaires
+([documentation ESLint 8](https://eslint.org/docs/v8.x/use/command-line-interface#--no-inline-config)).
+Vérifié en local par Claude, sur un fichier temporaire supprimé après l'essai : sans l'option,
+`// eslint-disable-next-line` + `any` et `/* eslint-disable */` + `console.log` donnent 0 problème (code 0) ; avec
+l'option, 2 problèmes et le code 1, et le script complet signale les deux lignes (code 1). La comparaison avec v0 reste
+valable : aucun fichier `.ts` du client ne contient de commentaire `eslint`, ni dans `v0-baseline` ni aujourd'hui
+(`git grep`), et les totaux du client ne changent pas (`no-explicit-any` 411, `no-console` 152).
 
 **Preuve du verrou (à faire par Firas).** Une branche de démonstration `demo/2-any-rouge` (jamais fusionnée), partie
 de `feature/2-eslint-ci`, ajoute une ligne avec un `any` ; sa PR en brouillon doit avoir le job d'analyse du client
