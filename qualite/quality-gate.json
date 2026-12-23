@@ -99,6 +99,24 @@
         ],
         "contrat": "M3 Analysabilité : 0 printStackTrace dans l'API (2 en v0 ; la règle S1148 du contrat n'existe plus dans SonarQube 26.10, S4507 la remplace)",
         "action": "4 (Firas)"
+      },
+      {
+        "regle": "java:S3776",
+        "max": 0,
+        "parties": [
+          "api"
+        ],
+        "contrat": "M3 Analysabilité : 0 méthode de complexité cognitive au-dessus de 15 dans l'API (1 en v0 : DeadlineServiceImpl.checkDeadlines, 18)",
+        "action": "23 (Firas)"
+      },
+      {
+        "regle": "typescript:S3776",
+        "max": 0,
+        "parties": [
+          "web"
+        ],
+        "contrat": "M3 Analysabilité : 0 fonction de complexité cognitive au-dessus de 15 dans le client (1 en v0 : auth.service.ts handleError, 17)",
+        "action": "23 (Firas)"
       }
     ]
   },
