@@ -3,7 +3,7 @@
   python scripts/eslint_nouveau_code.py <base> [--client web-client-07-06-2024] [--outil outils/eslint-mesure]
 
 Même outil que la mesure v0 (outils/eslint-mesure : mêmes versions, même .eslintrc.json, mêmes options
-que scripts/analyse-firas.sh) ; il faut d'abord « npm ci --prefix outils/eslint-mesure ».
+que scripts/analyse-firas.sh, plus --no-inline-config) ; il faut d'abord « npm ci --prefix outils/eslint-mesure ».
 ESLint passe sur tout <client>/src, puis le script ne garde que les problèmes situés sur une ligne ajoutée ou
 modifiée entre <base> et HEAD (git diff -U0) : c'est la logique du « nouveau code » de SonarQube, toucher un
 fichier n'oblige pas à nettoyer tout l'existant. Le total sur tout le client est affiché pour information.
@@ -42,12 +42,15 @@ def lignes_ajoutees(racine, base, dossier):
 
 
 def eslint(racine, outil, client):
-    """Rapport JSON d'ESLint sur tout <client>/src (mêmes options que la mesure v0)."""
+    """Rapport JSON d'ESLint sur tout <client>/src (mêmes options que la mesure v0, plus --no-inline-config)."""
     binaire = outil / "node_modules" / "eslint" / "bin" / "eslint.js"
     if not binaire.is_file():
         sys.exit(f"ESLint absent : lancer d'abord « npm ci --prefix {outil.relative_to(racine).as_posix()} »")
+    # --no-inline-config : les commentaires « // eslint-disable… » du code sont ignorés, sinon ils contournent
+    # le contrôle (trouvé en relecture). Sans effet sur les totaux : aucun dans le client, en v0 comme aujourd'hui.
+    # https://eslint.org/docs/v8.x/use/command-line-interface#--no-inline-config
     p = subprocess.run(["node", str(binaire), "--no-eslintrc", "-c", str(outil / ".eslintrc.json"),
-                        "--resolve-plugins-relative-to", str(outil), "-f", "json",
+                        "--resolve-plugins-relative-to", str(outil), "--no-inline-config", "-f", "json",
                         f"{client.relative_to(racine).as_posix()}/src/**/*.ts"],
                        cwd=racine, capture_output=True, text=True, encoding="utf-8")
     if p.returncode not in (0, 1):   # 1 = problèmes trouvés, 2 = configuration ou exécution en échec
