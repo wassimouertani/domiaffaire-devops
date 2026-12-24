@@ -37,11 +37,7 @@ export class PacksComponent implements OnInit {
   getPacks() {
     this.adminService.getAllPacks().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.packs = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

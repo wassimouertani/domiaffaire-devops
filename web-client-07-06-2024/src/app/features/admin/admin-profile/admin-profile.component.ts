@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { AdminService } from 'src/app/core/services/admin.service';
 import { AuthServiceService } from 'src/app/core/services/auth.service';
@@ -25,10 +24,6 @@ export class AdminProfileComponent implements OnInit {
     if(this.email){
       this.adminService.getAdminProfile(this.email).subscribe({
         next: (data: any) => {
-          console.log(data);
-        },
-        error: (err: HttpErrorResponse) => {
-          console.log(err);
         },
       });
     }

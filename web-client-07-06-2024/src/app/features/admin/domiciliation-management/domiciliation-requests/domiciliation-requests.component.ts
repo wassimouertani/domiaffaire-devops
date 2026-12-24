@@ -29,14 +29,10 @@ export class DomiciliationRequestsComponent implements OnInit {
   getAllDomiRequests() {
     this.adminService.getAllDomiciliationRequests().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.domiciliationRequests = data.map((item: any) => ({
           ...item,
           createdAt: item.createdAt ? this.parseSentDate(item.createdAt) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -91,7 +87,6 @@ export class DomiciliationRequestsComponent implements OnInit {
     const files = event.target.files;
     if (files.length > 0) {
       this.selectedFile = files[0];
-      console.log(this.selectedFile);
     }
   }
   openAddModal(id?: any) {

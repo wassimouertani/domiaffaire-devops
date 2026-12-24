@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AdminService } from 'src/app/core/services/admin.service';
@@ -24,11 +23,7 @@ export class DomiciliationDetailsComponent implements OnInit {
   getDomiDetails(id: any) {
     this.adminService.getDomiciliationRequestDetails(id).subscribe({
       next: (data: any) => {
-        console.log(data);
         this.domiciliation=data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

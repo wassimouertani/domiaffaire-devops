@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { AdminService } from 'src/app/core/services/admin.service';
 
@@ -17,11 +16,7 @@ export class AccountantComponent {
   getAllClients() {
     this.adminService.getAllAccountants().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.accountants=data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
