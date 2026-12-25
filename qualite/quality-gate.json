@@ -81,6 +81,42 @@
         ],
         "contrat": "M3 Analysabilité : 0 fonction de complexité cyclomatique au-dessus de 20, déjà atteint en v0 : pas de régression",
         "action": "27 (Rihab)"
+      },
+      {
+        "regle": "java:S106",
+        "max": 0,
+        "parties": [
+          "api"
+        ],
+        "contrat": "M3 Analysabilité : 0 System.out / System.err dans l'API (5 en v0), journalisation par Slf4j",
+        "action": "4 (Firas)"
+      },
+      {
+        "regle": "java:S4507",
+        "max": 0,
+        "parties": [
+          "api"
+        ],
+        "contrat": "M3 Analysabilité : 0 printStackTrace dans l'API (2 en v0 ; la règle S1148 du contrat n'existe plus dans SonarQube 26.10, S4507 la remplace)",
+        "action": "4 (Firas)"
+      },
+      {
+        "regle": "java:S3776",
+        "max": 0,
+        "parties": [
+          "api"
+        ],
+        "contrat": "M3 Analysabilité : 0 méthode de complexité cognitive au-dessus de 15 dans l'API (1 en v0 : DeadlineServiceImpl.checkDeadlines, 18)",
+        "action": "23 (Firas)"
+      },
+      {
+        "regle": "typescript:S3776",
+        "max": 0,
+        "parties": [
+          "web"
+        ],
+        "contrat": "M3 Analysabilité : 0 fonction de complexité cognitive au-dessus de 15 dans le client (1 en v0 : auth.service.ts handleError, 17)",
+        "action": "23 (Firas)"
       }
     ]
   },

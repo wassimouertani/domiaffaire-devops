@@ -1,6 +1,7 @@
 package com.domiaffaire.api.advice;
 
 import com.domiaffaire.api.exceptions.*;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -18,6 +19,7 @@ import java.util.Map;
  * Les contrôleurs ne recopient plus de try/catch : chaque exception est traduite ici,
  * avec le même code HTTP qu'avant et le même corps {"message": "..."}.
  */
+@Slf4j
 @RestControllerAdvice
 public class ApplicationExceptionHandler {
 
@@ -68,9 +70,14 @@ public class ApplicationExceptionHandler {
         return ResponseEntity.noContent().build();
     }
 
-    /** Lecture d'un fichier envoyé impossible : 500. */
+    /**
+     * Lecture d'un fichier envoyé impossible : 500, même réponse qu'avant.
+     * La cause est journalisée avec sa pile d'appels (action 4, M3 Analysabilité) : sans ce log, la panne
+     * n'était visible que par l'utilisateur.
+     */
     @ExceptionHandler(IOException.class)
-    public ResponseEntity<Map<String, String>> fichierIllisible() {
+    public ResponseEntity<Map<String, String>> fichierIllisible(IOException ex) {
+        log.error("Lecture d'un fichier envoyé impossible", ex);
         return message(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to process file.");
     }
 

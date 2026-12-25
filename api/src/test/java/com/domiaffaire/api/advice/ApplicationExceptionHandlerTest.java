@@ -8,15 +8,20 @@ import com.domiaffaire.api.exceptions.*;
 import com.domiaffaire.api.services.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.io.IOException;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -120,9 +125,15 @@ class ApplicationExceptionHandlerTest {
         assertNull(reponse.getBody());
     }
 
+    /** Action 4 : même réponse 500 qu'avant, et la cause est maintenant écrite dans le journal de l'API. */
     @Test
-    void fichierIllisibleRenvoie500() {
-        verifier(handler.fichierIllisible(), HttpStatus.INTERNAL_SERVER_ERROR, "Failed to process file.");
+    @ExtendWith(OutputCaptureExtension.class)
+    void fichierIllisibleRenvoie500EtJournaliseLaCause(CapturedOutput journal) {
+        verifier(handler.fichierIllisible(new IOException("disque plein")),
+                HttpStatus.INTERNAL_SERVER_ERROR, "Failed to process file.");
+        assertTrue(journal.getOut().contains("ERROR"), "niveau ERROR attendu dans le journal");
+        assertTrue(journal.getOut().contains("Lecture d'un fichier envoy"), "message du journal attendu");
+        assertTrue(journal.getOut().contains("java.io.IOException: disque plein"), "cause et pile d'appels attendues");
     }
 
     @Test
