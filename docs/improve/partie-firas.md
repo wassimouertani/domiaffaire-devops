@@ -63,7 +63,7 @@ déjà actives dans le profil DomiAffaire restauré par le pipeline (`docs/mesur
 
 ## Preuves
 
-Les deux captures sont des captures d'écran prises par Firas sur la page GitHub Actions du pipeline de la PR #62.
+Les deux images sont des extraits du journal du pipeline de la PR #62, mis en forme par Claude Code ; ce ne sont pas des captures d'écran de la page GitHub.
 
 - `docs/improve/captures/firas/04-1-regles-s106-s4507.png` : job « Analyse : SonarQube API + ISO 5055 (Quality Gate
   bloquant) », étape « Analyse SonarQube, Quality Gate DomiAffaire et contrôle ISO 5055 » : tableau « Règle /
