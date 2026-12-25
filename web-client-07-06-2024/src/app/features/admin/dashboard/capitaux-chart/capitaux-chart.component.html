@@ -1,6 +1,6 @@
 <div style="display: block">
 <h2 class="chart-title">Classification des capitaux sociaux par tranche</h2>
-    <canvas baseChart
+    <canvas baseChart *ngIf="barChartData.length"
             [datasets]="barChartData"
             [options]="barChartOptions"
             [labels]="barChartLabels"

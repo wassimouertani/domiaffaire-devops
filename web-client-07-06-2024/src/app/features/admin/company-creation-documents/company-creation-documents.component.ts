@@ -58,6 +58,7 @@ export class CompanyCreationDocumentsComponent implements OnInit {
       }
       this.isUpdateModalOpen = !this.isUpdateModalOpen;
     } catch (error) {
+      this.toastService.showToast('error', 'Unable to load the file. Please try again later.');
     }
   }
 

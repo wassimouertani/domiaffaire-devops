@@ -22,10 +22,7 @@ export class AdminProfileComponent implements OnInit {
   }
   getAdminProfile() {
     if(this.email){
-      this.adminService.getAdminProfile(this.email).subscribe({
-        next: (data: any) => {
-        },
-      });
+      this.adminService.getAdminProfile(this.email).subscribe();
     }
   }
 }
