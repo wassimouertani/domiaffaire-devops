@@ -97,13 +97,14 @@
               >
                 <div class="w-6 h-6 image-fit mr-3">
                   <img
+                    *ngIf="AccountantProfile"
                     class="rounded"
                     alt="Admin"
                     [src]="'data:image/png;base64,' + AccountantProfile.image"
   
                   />
                 </div>
-                <input value="{{AccountantProfile.firstName}} {{AccountantProfile.lastName}}" class="form-control" disabled />
+                <input value="{{AccountantProfile?.firstName}} {{AccountantProfile?.lastName}}" class="form-control" disabled />
               </div>
             </div>
             <div class="mt-3">

@@ -104,11 +104,7 @@ export class HandleBlogComponent implements OnInit {
     if (email) {
       this.accountantService.getAccountantData(email).subscribe({
         next: (data) => {
-          console.log(data);
           this.AccountantProfile = data;
-        },
-        error: (err) => {
-          console.error('Error getting admin data', err);
         },
       });
     }
@@ -127,11 +123,7 @@ export class HandleBlogComponent implements OnInit {
   getBlogsCategories() {
     this.accountantService.getCategoriesBlogs().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.blogsCategories = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -176,7 +168,6 @@ export class HandleBlogComponent implements OnInit {
     this.toastService.showToast('error', errorMessage);
   }
   prepareFormData(): FormData {
-    console.log(this.blogForm.value);
     const formData = new FormData();
     const blog = {
       title: this.blogForm.get('title')?.value,
@@ -195,7 +186,6 @@ export class HandleBlogComponent implements OnInit {
       );
       formData.append('image', blob);
     } else if (this.selectedFile) {
-      console.log(this.selectedFile);
       // Append the new image if selected
       formData.append('image', this.selectedFile);
     }
@@ -207,7 +197,6 @@ export class HandleBlogComponent implements OnInit {
     const files = event.target.files;
     if (files.length > 0) {
       this.selectedFile = files[0];
-      console.log(this.selectedFile);
       this.getBase64(files[0]);
     }
   }
@@ -216,9 +205,6 @@ export class HandleBlogComponent implements OnInit {
     reader.readAsDataURL(file);
     reader.onload = () => {
       this.selectedImageURL = reader.result;
-    };
-    reader.onerror = (error) => {
-      console.log('Error: ', error);
     };
   }
   isCategorySelected(categoryId: any): boolean {
