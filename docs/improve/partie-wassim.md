@@ -434,7 +434,8 @@ Pipeline (GitHub Actions) et poste, après la première livraison `develop` → 
 - Le client appelle l'API sur `http://localhost:8080` (adresse écrite dans son code) : le staging doit tourner sur la
   machine du navigateur, ports 8080 et 4200. Une seule de ces deux applications à la fois : v0 (`compose.yaml`) ou
   staging.
-- L'image du client est construite en configuration « development » tant que le build de production échoue (action 8).
+- La version `1.0.120` a été construite avec le client en configuration « development » : le build de production n'était pas
+  encore corrigé (action 8). Depuis les actions 8 et 15, l'image est construite en production.
 - Les paquets GHCR d'un compte personnel sont privés à leur création : ils ont été rendus publics à la main
   (réglage du paquet), une seule fois.
 
