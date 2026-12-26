@@ -1,0 +1,114 @@
+# Environnement de mesure v0 : API + client web + MongoDB, construits depuis le tag v0-baseline (code non modifié).
+#
+#   docker compose up --build        ->  client http://localhost:4200 , API http://localhost:8080
+#
+# Variables : voir .env.example (JWT_SECRET obligatoire, jamais dans le dépôt).
+# Par défaut, le code est pris sur GitHub au tag v0-baseline (marche sur un poste vierge).
+# Pour construire depuis le worktree local ../v0 : V0_API=../v0/api et V0_WEB=../v0/web-client-07-06-2024 dans .env.
+
+name: domiaffaire
+
+services:
+  mongo:
+    image: mongo:6.0
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./docker/v0/api
+      additional_contexts:
+        code: ${V0_API:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:api}
+    environment:
+      SPRING_DATA_MONGODB_HOST: mongo
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant (voir .env.example)}
+      LINK: ${LINK:-factice}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-factice}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-factice}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./docker/v0/web
+      additional_contexts:
+        code: ${V0_WEB:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:web-client-07-06-2024}
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+
+  # SonarQube de mesure (même version pour v0 et v1), avec sa base PostgreSQL 17.
+  #   docker compose --profile sonarqube up -d      ->  http://localhost:9000
+  # Pas démarré par « docker compose up » (profil). Au premier lancement : importer le profil DomiAffaire
+  # (XML dans docs/mesures/v0/sonarqube/), créer un jeton, puis lancer les analyses (voir docs/mesures/v0/README.md).
+  sonar-db:
+    profiles: ["sonarqube"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${SONAR_DB_PASSWORD:-sonar}   # base locale, non exposée hors du réseau compose
+      POSTGRES_DB: sonar
+    volumes:
+      - sonar-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  sonarqube:
+    profiles: ["sonarqube"]
+    image: sonarqube:26.10.0.133078-community
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:-sonar}
+    volumes:
+      - sonarqube-data:/opt/sonarqube/data
+      - sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-logs:/opt/sonarqube/logs
+    ports:
+      - "9000:9000"
+    depends_on:
+      sonar-db:
+        condition: service_healthy
+
+  # Refaire toutes les mesures v0 : docker compose run --rm analyse
+  # (un seul script : docker compose run --rm analyse scripts/analyse-wassim.sh)
+  # Pas démarré par « docker compose up » (profil). SonarQube : service ci-dessus (profil sonarqube, port 9000).
+  analyse:
+    profiles: ["analyse"]
+    build: ./docker/analyse
+    working_dir: /repo
+    volumes:
+      - .:/repo
+      - /var/run/docker.sock:/var/run/docker.sock   # Testcontainers (tests d'Ines)
+      - analyse-m2:/root/.m2
+      - trivy-cache:/root/.cache/trivy
+    environment:
+      SONAR_TOKEN: ${SONAR_TOKEN:-}               # vide : scripts/preparer-sonarqube.sh prépare le serveur
+      SONAR_ADMIN_PASSWORD: ${SONAR_ADMIN_PASSWORD:-}
+      SONAR_HOST_URL: ${SONAR_HOST_URL:-http://host.docker.internal:9000}
+      JWT_SECRET: ${JWT_SECRET:-}
+      API_URL: ${API_URL:-http://api:8080}
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  mongo-data:
+  analyse-m2:
+  trivy-cache:
+  sonar-db:
+  sonarqube-data:
+  sonarqube-extensions:
+  sonarqube-logs:

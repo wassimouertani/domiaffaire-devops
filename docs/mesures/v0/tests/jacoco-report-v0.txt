@@ -1,0 +1,16 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.domiaffaire:api >-------------------------
+[INFO] Building api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (default-cli) @ api ---
+[INFO] Loading execution data file api\target\jacoco.exec
+[INFO] Analyzed bundle 'api' with 126 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  2.251 s
+[INFO] Finished at: 2026-12-07T22:48:07+01:00
+[INFO] ------------------------------------------------------------------------

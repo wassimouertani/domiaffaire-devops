@@ -1,0 +1,105 @@
+# Déploiement continu de DomiAffaire vers le staging (plan d'action, action 16).
+#   - appelé par ci.yml à chaque push sur main, seulement si les 5 stages et les contrôles de sécurité sont verts :
+#     images construites -> étiquetées 1.0.<n° d'exécution> et commit -> publiées sur GHCR
+#     -> déployées par scripts/deploy.sh dans l'environnement GitHub « staging » -> smoke test ;
+#   - sur une PR qui modifie le déploiement : mêmes images et même script, sans publication ni environnement,
+#     pour tester le déploiement avant la fusion.
+# Le staging est le runner GitHub (Docker, ports 8080 et 4200) ; un poste lance le même scripts/deploy.sh avec la
+# même image publiée. Chaque déploiement de l'environnement « staging » est enregistré par GitHub (onglet
+# Environments) : c'est la trace des métriques DORA v1 (docs/mesures/v0/dora.md, section 5).
+name: cd
+
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - compose.staging.yaml
+      - scripts/deploy.sh
+      - scripts/construire-images.sh
+      - scripts/smoke-test.sh
+      - docker/v0/api/**
+      - docker/v0/web/**
+      - .github/workflows/cd.yml
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  REGISTRE: ghcr.io/wassimouertani
+  VERSION: 1.0.${{ github.run_number }}
+
+jobs:
+  # ---------- push sur main : publication puis déploiement ----------
+  images:
+    name: "Images : construction et publication (GHCR)"
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construction des images API et client
+        run: bash scripts/construire-images.sh "$VERSION"
+      - name: Connexion à GHCR (jeton du pipeline, jamais écrit)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Publication (étiquettes version et commit)
+        run: |
+          docker push --all-tags "$REGISTRE/domiaffaire-api"
+          docker push --all-tags "$REGISTRE/domiaffaire-web"
+          {
+            echo "## Images publiées : version $VERSION"
+            echo "- \`$REGISTRE/domiaffaire-api:$VERSION\`"
+            echo "- \`$REGISTRE/domiaffaire-web:$VERSION\`"
+            echo "- commit \`${GITHUB_SHA:0:7}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploiement:
+    name: "Déploiement : staging + smoke test"
+    needs: images
+    runs-on: ubuntu-latest
+    # Enregistre le déploiement dans l'environnement « staging » (date, commit, succès ou échec).
+    environment: staging
+    # Un seul déploiement à la fois, et jamais interrompu à mi-chemin par le suivant.
+    concurrency:
+      group: staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clé JWT du staging (aléatoire, jamais écrite dans le dépôt)
+        run: |
+          k="$(openssl rand -base64 48 | tr -d '\n')"; echo "::add-mask::$k"; echo "JWT_SECRET=$k" >> "$GITHUB_ENV"
+      - name: Connexion à GHCR (lecture)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Déploiement de la version publiée (images téléchargées depuis GHCR), puis smoke test
+        run: bash scripts/deploy.sh "$VERSION"
+      - name: Résumé
+        if: always()
+        run: |
+          echo "## Déploiement staging : version $VERSION, ${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
+
+  # ---------- PR qui touche au déploiement : essai complet, rien n'est publié ----------
+  essai:
+    name: "Essai du déploiement (PR, sans publication)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: essai-${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construction des images API et client
+        run: bash scripts/construire-images.sh "$VERSION"
+      - name: Clé JWT d'essai (aléatoire, jamais écrite dans le dépôt)
+        run: |
+          k="$(openssl rand -base64 48 | tr -d '\n')"; echo "::add-mask::$k"; echo "JWT_SECRET=$k" >> "$GITHUB_ENV"
+      - name: Déploiement des images locales, puis smoke test
+        env:
+          DEPLOY_PULL: non
+        run: bash scripts/deploy.sh "$VERSION"

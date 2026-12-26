@@ -1,0 +1,34 @@
+
+ISO/IEC 5055 view of 'domiaffaire-web-v0'  (37013 lines of code, languages: css, js, ts, web)
+Quality profile: css = Sonar way core, js = Sonar way core, ts = DomiAffaire, web = Sonar way core
+Open SonarQube issues: 413; with an ISO 5055 CWE: 14
+
+Characteristic           ISO CWEs  has rule  active  Found  /KLOC  CWEs found
+Security                       73        12      11     17   0.46  CWE-79, CWE-477
+Reliability                    74         3       3      0    0.0  
+Performance Efficiency         18         0       0      0    0.0  
+Maintainability                29         4       3      0    0.0  
+
+'has rule' = ISO CWEs that SonarQube has at least one rule for (these languages); 'active' = turned on in
+your quality profile. One CWE can count in several characteristics (ISO 5055 clause 6.3).
+
+CWE-79 Improper Neutralization of Input During Web Page Generation  (Security): 2 issues, rules typescript:S6268
+  src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts:78  [typescript:S6268]  Make sure disabling Angular built-in sanitization is safe here.
+  src/app/features/client/consultation/consultation.component.ts:95  [typescript:S6268]  Make sure disabling Angular built-in sanitization is safe here.
+
+CWE-477 Use of Obsolete Function  (Security): 15 issues, rules typescript:S1874
+  src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts:135  [typescript:S1874]  'keyCode' is deprecated.
+  src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts:136  [typescript:S1874]  'keyCode' is deprecated.
+  src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts:143  [typescript:S1874]  'keyCode' is deprecated.
+  src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts:143  [typescript:S1874]  'keyCode' is deprecated.
+  src/app/guards/accountant.guard.ts:4  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/accountant.guard.ts:15  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/admin.guard.ts:4  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/admin.guard.ts:15  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/client.guard.ts:4  [typescript:S1874]  'CanActivate' is deprecated.
+  src/app/guards/client.guard.ts:5  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/client.guard.ts:16  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/no-guard.guard.ts:2  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/no-guard.guard.ts:2  [typescript:S1874]  'CanActivate' is deprecated.
+  src/app/guards/no-guard.guard.ts:9  [typescript:S1874]  'CanActivateChild' is deprecated.
+  src/app/guards/no-guard.guard.ts:9  [typescript:S1874]  'CanActivate' is deprecated.

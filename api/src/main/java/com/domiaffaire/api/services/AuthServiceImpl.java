@@ -5,15 +5,24 @@ import com.domiaffaire.api.entities.User;
 import com.domiaffaire.api.enums.UserRole;
 import com.domiaffaire.api.exceptions.WrongCodeAccountantException;
 import com.domiaffaire.api.repositories.UserRepository;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 @Service
-@RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService{
-    private  final UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final String accountantSignupCode;
+
+    public AuthServiceImpl(UserRepository userRepository,
+                           @Value("${ACCOUNTANT_SIGNUP_CODE:}") String accountantSignupCode) {
+        this.userRepository = userRepository;
+        this.accountantSignupCode = accountantSignupCode;
+    }
 
     @Override
     public User createUser(SignupRequest signupRequest, byte[] imageBytes) throws WrongCodeAccountantException {
@@ -40,10 +49,9 @@ public class AuthServiceImpl implements AuthService{
             comptable.setPwd(new BCryptPasswordEncoder().encode(signupRequest.getPwd()));
             comptable.setImage(imageBytes);
             comptable.setPhoneNumber(signupRequest.getPhoneNumber());
-            comptable.setCode(signupRequest.getCode());
             comptable.setUserRole(UserRole.ACCOUNTANT);
             comptable.setEnabled(true);
-            if ("abcd".equals(signupRequest.getCode())) {
+            if (isAccountantCodeValid(signupRequest.getCode())) {
                 User createdAccountant = userRepository.save(comptable);
                 User createdUser = new User();
                 BeanUtils.copyProperties(createdAccountant, createdUser);
@@ -56,6 +64,17 @@ public class AuthServiceImpl implements AuthService{
         }
     }
 
+    /**
+     * Code lu dans la variable ACCOUNTANT_SIGNUP_CODE. Variable vide ou absente : toute inscription comptable est
+     * refusée. MessageDigest.isEqual compare en temps constant (le temps de réponse ne renseigne pas sur le code).
+     */
+    private boolean isAccountantCodeValid(String receivedCode) {
+        if (accountantSignupCode.isBlank() || receivedCode == null) {
+            return false;
+        }
+        return MessageDigest.isEqual(accountantSignupCode.getBytes(StandardCharsets.UTF_8),
+                receivedCode.getBytes(StandardCharsets.UTF_8));
+    }
 
     @Override
     public boolean hasUserWithEmail(String email) {

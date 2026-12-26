@@ -1,0 +1,50 @@
+# Environnement de staging de DomiAffaire (plan d'action, action 16 : déploiement continu).
+# Version courante de l'application, à partir des images publiées sur GHCR par le pipeline (cd.yml) :
+#   ghcr.io/wassimouertani/domiaffaire-api:<version>   et   ghcr.io/wassimouertani/domiaffaire-web:<version>
+# Ne pas lancer à la main : passer par scripts/deploy.sh <version> (vérifications, smoke test, journaux si échec).
+#
+# Différences avec compose.yaml (environnement de mesure v0, code du tag v0-baseline) :
+#   - aucune construction ici : l'image déployée est celle que le pipeline a testée et publiée ;
+#   - projet compose distinct (domiaffaire-staging) : ses conteneurs et sa base ne touchent pas à ceux de v0.
+# Les deux utilisent les ports 8080 et 4200 (le client appelle l'API sur http://localhost:8080) : un seul à la fois.
+# Secrets : uniquement par l'environnement ou le fichier .env (jamais dans le dépôt), voir .env.example.
+
+name: domiaffaire-staging
+
+services:
+  mongo:
+    image: mongo:6.0
+    volumes:
+      - mongo-staging:/data/db   # les données restent d'un déploiement à l'autre, et après un retour arrière
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    # Pas de port publié : seule l'API parle à la base (et le poste peut avoir son propre mongod sur 27017).
+
+  api:
+    image: ${REGISTRE:-ghcr.io/wassimouertani}/domiaffaire-api:${VERSION:?VERSION manquante (scripts/deploy.sh <version>)}
+    environment:
+      SPRING_MONGODB_HOST: mongo
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant (voir .env.example)}
+      ACCOUNTANT_SIGNUP_CODE: ${ACCOUNTANT_SIGNUP_CODE:-}   # vide : toute inscription comptable est refusée
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: ${REGISTRE:-ghcr.io/wassimouertani}/domiaffaire-web:${VERSION:?VERSION manquante (scripts/deploy.sh <version>)}
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  mongo-staging:

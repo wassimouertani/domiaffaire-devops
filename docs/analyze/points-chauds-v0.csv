@@ -1,0 +1,16 @@
+rang,fichier,constats,score_pondere,cbo,wmc,loc
+1,api:src/main/java/com/domiaffaire/api/controllers/AdminController.java,101,360,41,157,545
+2,web:src/assets/js/maps.js,108,324,,,
+3,api:src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java,111,281,78,206,1179
+4,web:src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.html,57,183,,,
+5,api:src/main/java/com/domiaffaire/api/controllers/AccountantController.java,52,178,20,68,243
+6,web:src/assets/js/chart.js,59,177,,,
+7,api:src/main/java/com/domiaffaire/api/controllers/ClientController.java,48,164,26,57,239
+8,web:src/assets/home/assets/css/animated.css,52,156,,,
+9,api:src/main/java/com/domiaffaire/api/ApiApplication.java,56,114,9,2,22
+10,api:src/main/java/com/domiaffaire/api/controllers/UserController.java,30,91,12,26,108
+11,web:src/app/core/services/admin.service.ts,40,81,,,
+12,web:src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.ts,29,77,,,
+13,web:src/app/features/admin/company-creation-documents/company-creation-documents.component.ts,30,74,,,
+14,web:src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts,27,70,,,
+15,web:src/app/features/register/register.component.ts,28,70,,,

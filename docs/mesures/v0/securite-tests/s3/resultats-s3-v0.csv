@@ -1,0 +1,9 @@
+cas,attendu_v1,http,resultat_v0,compte_dans_S3
+"Inscription comptable, mauvais code",refusé,400,refusé,oui
+"Inscription comptable, sans code",refusé,400,refusé,oui
+Inscription comptable avec le code écrit en dur dans le code source,refusé (code non public),201,ACCEPTÉ,non (contrôle)
+Contrôle : sans jeton,refusé,403,refusé,non (contrôle)
+Contrôle : jeton valide,accepté,200,ACCEPTÉ,non (contrôle)
+Jeton signé avec une autre clé,refusé,403,refusé,oui
+Jeton expiré (signé avec la bonne clé),refusé,403,refusé,oui
+Jeton sans exp (signé avec la bonne clé),refusé,403,refusé,oui

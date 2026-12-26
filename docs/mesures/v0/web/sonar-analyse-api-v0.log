@@ -1,0 +1,169 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.domiaffaire:api >-------------------------
+[INFO] Building api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ api ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ api ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] ------------------------< com.domiaffaire:api >-------------------------
+[INFO] Building api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- sonar:5.9.0.7382:sonar (default-cli) @ api ---
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.4.1/plexus-utils-3.4.1.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/codehaus/plexus/plexus-utils/3.4.1/plexus-utils-3.4.1.jar (264 kB at 188 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/sonarsource/scanner/lib/sonar-scanner-download-cache/4.3.0.11766/sonar-scanner-download-cache-4.3.0.11766.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/io/github/hakky54/sude/2.0.2/sude-2.0.2.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.86/bcprov-jdk18on-1.86.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/de/siegmar/fastcsv/3.7.0/fastcsv-3.7.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/io/github/hakky54/sude/2.0.2/sude-2.0.2.jar (8.6 kB at 46 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/sonarsource/scanner/lib/sonar-scanner-download-cache/4.3.0.11766/sonar-scanner-download-cache-4.3.0.11766.jar (9.5 kB at 31 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/de/siegmar/fastcsv/3.7.0/fastcsv-3.7.0.jar (82 kB at 108 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.18.0/commons-lang3-3.18.0.jar (703 kB at 427 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.86/bcprov-jdk18on-1.86.jar (7.2 MB at 1.6 MB/s)
+[WARNING] Using an unspecified version instead of an explicit plugin version may introduce breaking analysis changes at an unwanted time. It is highly recommended to use an explicit version, e.g. 'org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382'.
+[INFO] Java 17.0.9 Oracle Corporation (64-bit)
+[INFO] Windows 10 10.0 (amd64)
+[INFO] Communicating with SonarQube Community Build 26.10.0.133078
+[INFO] JRE provisioning: os[windows], arch[amd64]
+[INFO] Starting SonarScanner Engine...
+[INFO] Java 21.0.12.1 Eclipse Adoptium (64-bit)
+[INFO] Load global settings
+[INFO] Load global settings (done) | time=514ms
+[INFO] Server id: 243B8A4D-AaJVyITRNmqgolD1MJuQ
+[INFO] Loading required plugins
+[INFO] Load plugins index
+[INFO] Load plugins index (done) | time=69ms
+[INFO] Load/download plugins
+[INFO] Load/download plugins (done) | time=942ms
+[INFO] Load project settings for component key: 'domiaffaire-api-v0'
+[INFO] Process project properties
+[INFO] Process project properties (done) | time=42ms
+[INFO] Project key: domiaffaire-api-v0
+[INFO] Base dir: C:\Users\Lenovo\Desktop\sana\v0\api
+[INFO] Working dir: C:\Users\Lenovo\Desktop\sana\v0\api\target\sonar
+[INFO] Load quality profiles
+[INFO] Load quality profiles (done) | time=124ms
+[INFO] Load active rules
+[INFO] Load active rules (done) | time=655ms
+[INFO] Load analysis cache
+[INFO] Load analysis cache (404) | time=21ms
+[INFO] Preprocessing files...
+[INFO] 2 languages detected in 132 preprocessed files (done) | time=1511ms
+[INFO] 0 files ignored because of scm ignore settings
+[INFO] Loading plugins for detected languages
+[INFO] Load/download plugins
+[INFO] Load/download plugins (done) | time=1772ms
+[INFO] Load project repositories
+[INFO] Load project repositories (done) | time=29ms
+[INFO] Indexing files...
+[INFO] Project configuration:
+[INFO] 132 files indexed (done) | time=194ms
+[INFO] Quality profile for java: DomiAffaire
+[INFO] Quality profile for xml: Sonar way core
+[INFO] ------------- Run sensors on module api
+[INFO] Load metrics repository
+[INFO] Load metrics repository (done) | time=50ms
+[INFO] Sensor IaC YAML File Type Classification Sensor [iac]
+[INFO] Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=17ms
+[INFO] Sensor JavaSensor [java]
+[INFO] Configured Java source version (sonar.java.source): 17, preview features enabled (sonar.java.enablePreview): false
+[INFO] Server-side caching is enabled. The Java analyzer will not try to leverage data from a previous analysis.
+[INFO] Using ECJ batch to parse 131 Main java source files with batch size 266 KB.
+[INFO] Starting batch processing.
+[INFO] The Java analyzer cannot skip unchanged files in this context. A full analysis is performed for all files.
+[INFO] 50% analyzed
+[INFO] 73% analyzed
+[INFO] 93% analyzed
+[INFO] Slowest analyzed files (batch mode enabled):
+    src/main/java/com/domiaffaire/api/services/DomiAffaireServiceImpl.java (3584ms, 77143B)
+    src/main/java/com/domiaffaire/api/controllers/AdminController.java (2188ms, 32229B)
+    src/main/java/com/domiaffaire/api/config/WebSecurityConfiguration.java (1493ms, 3502B)
+    src/main/java/com/domiaffaire/api/controllers/AccountantController.java (1259ms, 14389B)
+    src/main/java/com/domiaffaire/api/controllers/UserController.java (1250ms, 6503B)
+[INFO] 100% analyzed
+[INFO] Batch processing: Done.
+[INFO] Did not optimize analysis for any files, performed a full analysis for all 131 files.
+[WARNING] Unresolved imports/types have been detected during analysis. Enable DEBUG mode to see them.
+[WARNING] Use of preview features have been detected during analysis. Enable DEBUG mode to see them.
+[INFO] No "Test" source files to scan.
+[INFO] No "Generated" source files to scan.
+[INFO] Sensor JavaSensor [java] (done) | time=38615ms
+[INFO] Sensor JaCoCo XML Report Importer [jacoco]
+[INFO] 'sonar.coverage.jacoco.xmlReportPaths' is not defined. Using default locations: target/site/jacoco/jacoco.xml,target/site/jacoco-it/jacoco.xml,build/reports/jacoco/test/jacocoTestReport.xml
+[INFO] No report imported, no coverage information will be imported by JaCoCo XML Report Importer
+[INFO] Sensor JaCoCo XML Report Importer [jacoco] (done) | time=10ms
+[INFO] Sensor IaC hadolint report Sensor [iac]
+[INFO] Sensor IaC hadolint report Sensor [iac] (done) | time=1ms
+[INFO] Sensor Java Config Sensor [iac]
+[INFO] There are no files to be analyzed for the Java language
+[INFO] Sensor Java Config Sensor [iac] (done) | time=1ms
+[INFO] Sensor IaC Docker Sensor [iac]
+[INFO] There are no files to be analyzed for the Docker language
+[INFO] Sensor IaC Docker Sensor [iac] (done) | time=26ms
+[INFO] Sensor SurefireSensor [java]
+[INFO] parsing [C:\Users\Lenovo\Desktop\sana\v0\api\target\surefire-reports]
+[INFO] Sensor SurefireSensor [java] (done) | time=6ms
+[INFO] Sensor XML Sensor [xml]
+[INFO] 1 source file to be analyzed
+[INFO] 1/1 source file has been analyzed
+[INFO] Sensor XML Sensor [xml] (done) | time=683ms
+[INFO] Sensor TextAndSecretsSensor [text]
+[INFO] Available processors: 8
+[INFO] Using 8 threads for analysis.
+[INFO] The property "sonar.tests" is not set. To improve the analysis accuracy, we categorize a file as a test file if any of the following is true:
+  * The filename starts with "test"
+  * The filename contains "test." or "tests."
+  * Any directory in the file path is named: "doc", "docs", "test", "tests", "mock" or "mocks"
+  * Any directory in the file path has a name ending in "test" or "tests"
+
+[INFO] Start fetching files for the text and secrets analysis
+[INFO] Using Git CLI to retrieve dirty files
+[INFO] Retrieving language associated files and files included via "sonar.text.inclusions" that are tracked by git
+[INFO] Starting the text and secrets analysis
+[INFO] 132 source files to be analyzed for the text and secrets analysis
+[INFO] 132/132 source files have been analyzed for the text and secrets analysis
+[INFO] Sensor TextAndSecretsSensor [text] (done) | time=3074ms
+[INFO] ------------- Run sensors on project
+[INFO] Sensor JaCoCo Aggregate XML Report Importer [jacoco]
+[INFO] Sensor JaCoCo Aggregate XML Report Importer [jacoco] (done) | time=0ms
+[INFO] Sensor IaC Project Sensor [iac]
+[INFO] Sensor IaC Project Sensor [iac] (done) | time=5ms
+[INFO] Sensor JavaProjectSensor [java]
+[INFO] Sensor JavaProjectSensor [java] (done) | time=6ms
+[INFO] Sensor Zero Coverage Sensor
+[INFO] Sensor Zero Coverage Sensor (done) | time=562ms
+[INFO] Sensor Java CPD Block Indexer
+[INFO] Sensor Java CPD Block Indexer (done) | time=774ms
+[INFO] ------------- Gather SCA dependencies on project
+[INFO] Dependency analysis skipped
+[INFO] SCM Publisher SCM provider for this project is: git
+[INFO] SCM Publisher 132 source files to be analyzed
+[INFO] SCM Publisher 132/132 source files have been analyzed (done) | time=5475ms
+[INFO] CPD Executor 76 files had no CPD blocks
+[INFO] CPD Executor Calculating CPD for 55 files
+[INFO] CPD Executor CPD calculation finished (done) | time=403ms
+[INFO] SCM revision ID '84216f3bd578c61f1be1ee75bdf07ef0b31e7131'
+[INFO] Analysis report generated in 1170ms, dir size=785.4 kB
+[INFO] Analysis report compressed in 20129ms, zip size=355.8 kB
+[INFO] Analysis report uploaded in 1898ms
+[INFO] ANALYSIS SUCCESSFUL, you can find the results at: http://localhost:9000/dashboard?id=domiaffaire-api-v0
+[INFO] Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+[INFO] More about the report processing at http://localhost:9000/api/ce/task?id=66095fd9-3429-40c1-be7b-31c724c1181c
+[INFO] Analysis total time: 1:33.319 min
+[INFO] SonarScanner Engine completed successfully
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:09 min
+[INFO] Finished at: 2026-12-08T15:14:45+01:00
+[INFO] ------------------------------------------------------------------------

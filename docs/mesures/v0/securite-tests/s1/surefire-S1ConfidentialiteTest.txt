@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.domiaffaire.api.mesures.S1ConfidentialiteTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.346 s - in com.domiaffaire.api.mesures.S1ConfidentialiteTest

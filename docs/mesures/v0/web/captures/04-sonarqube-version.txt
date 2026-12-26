@@ -1,0 +1,8 @@
+# SonarQube local - 2026-12-08 14:14 +0100
+Commande : curl -s http://localhost:9000/api/system/status
+{"id":"243B8A4D-AaJVyITRNmqgolD1MJuQ","version":"26.10.0.133078","status":"UP"}
+
+Images Docker (docker ps) :
+sonarqube:26.10.0.133078-community Up 3 minutes
+postgres:17 Up 3 minutes
+PostgreSQL : postgres (PostgreSQL) 17.12 (Debian 17.12-1.pgdg13+1)

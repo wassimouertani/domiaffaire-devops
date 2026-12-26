@@ -335,19 +335,6 @@
                   <i class="fa fa-eye-slash" *ngIf="passwordHidden"></i>
                 </div>
               </div>
-                  <div
-                    *ngIf="
-                      signupForm.get('secretCode')?.hasError('invalidCode') &&
-                      signupForm.get('secretCode')?.touched
-                    "
-                    class="text-danger"
-                  >
-                    Invalid code. Please try again.
-                  </div>
-                  <div *ngIf="verifyingCode" class="text-primary">
-                    <i class="fas fa-spinner fa-spin"></i> Verifying code...
-                  </div>
-                   
                     <div class="button-container">
                       <button
                         class="btn btn-secondary py-3 px-4 mr-2"
@@ -360,10 +347,8 @@
                       <button
                         class="btn btn-primary py-3 px-4"
                         type="button"
-                        [disabled]="
-                        !signupForm.get('secretCode')!.valid || verifyingCode
-                      "
-                      (click)="verifyCode()"
+                        [disabled]="!signupForm.get('code')!.value"
+                      (click)="submitCode()"
                       >
                         Next
                       </button>
@@ -593,7 +578,7 @@
                     <div class="text-center flex items-center justify-center">
                       <button
                         class="btn btn-outline-secondary py-3 px-4"
-                        type="submit"
+                        type="button"
                         (click)="skipUpload()"
                       >
                         Skip

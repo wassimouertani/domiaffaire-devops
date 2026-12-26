@@ -1,140 +1,105 @@
 package com.domiaffaire.api.controllers;
 
-import com.domiaffaire.api.dto.ChangePasswordRequest;
+import com.domiaffaire.api.config.ControleProprietaire;
 import com.domiaffaire.api.dto.RecommendationRequest;
-import com.domiaffaire.api.dto.UpdateProfileRequest;
-import com.domiaffaire.api.dto.UserDTO;
 import com.domiaffaire.api.entities.User;
 import com.domiaffaire.api.exceptions.*;
-import com.domiaffaire.api.services.DomiAffaireServiceImpl;
+import com.domiaffaire.api.services.BlogService;
+import com.domiaffaire.api.services.BlogUtilisateurService;
+import com.domiaffaire.api.services.ChatService;
+import com.domiaffaire.api.services.CompteService;
 import com.domiaffaire.api.services.ReservationServiceImpl;
-import jakarta.validation.Valid;
+import com.domiaffaire.api.services.SalleService;
+import com.domiaffaire.api.services.ExportCsvService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
+import com.domiaffaire.api.dto.BlogDTO;
+import com.domiaffaire.api.dto.ChatDTO;
+import com.domiaffaire.api.dto.RoomDTO;
+import com.domiaffaire.api.entities.Blog;
+import com.domiaffaire.api.entities.Message;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/users")
 public class UserController {
-    private final DomiAffaireServiceImpl service;
+    private final ControleProprietaire controle;
+    private final BlogService blogService;
+    private final BlogUtilisateurService blogUtilisateurService;
+    private final ChatService chatService;
+    private final CompteService compteService;
     final ReservationServiceImpl reservationService;
+    private final SalleService salleService;
+    private final ExportCsvService exportCsvService;
 
     @GetMapping("/all-chats/{id}")
-    public ResponseEntity<?> findChatById(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(service.getChatById(id));
-        } catch (ChatNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<ChatDTO> findChatById(@PathVariable String id) throws ExceptionMetier {
+        return ResponseEntity.ok().body(chatService.getChatById(id));
     }
 
     @GetMapping("/all-chats")
-    public ResponseEntity<?> findAllChatsForAuthenticatedClient(){
-        try {
-            System.out.println(service.getAllChatsByAuthenticatedUserClient().size());
-            return ResponseEntity.ok().body(service.getAllChatsByAuthenticatedUserClient());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<ChatDTO>> findAllChatsForAuthenticatedClient() throws ExceptionMetier {
+        return ResponseEntity.ok().body(chatService.getAllChatsByAuthenticatedUserClient());
     }
 
     @GetMapping("/chat/messages/{id}")
-    public ResponseEntity<?> findChatMessages(@PathVariable String id){
-        return ResponseEntity.ok().body(service.getAllMessagesByChat(id));
+    public ResponseEntity<List<Message>> findChatMessages(@PathVariable String id) {
+        return ResponseEntity.ok().body(chatService.getAllMessagesByChat(id));
     }
 
     @GetMapping("/blogs")
-    public ResponseEntity<?> findAllBlogs(){
-        return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsNotArchived());
+    public ResponseEntity<List<BlogDTO>> findAllBlogs() {
+        return ResponseEntity.status(HttpStatus.OK).body(blogService.getAllBlogsNotArchived());
     }
 
     @GetMapping("/blogs/save/{id}")
-    public ResponseEntity<?> saveBlog(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.saveBlogForClient(id));
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (BlogAlreadyExistsException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<Blog>> saveBlog(@PathVariable String id) throws ExceptionMetier {
+        return ResponseEntity.status(HttpStatus.OK).body(blogUtilisateurService.saveBlogForClient(id));
     }
 
     @GetMapping("/blogs/unsave/{id}")
-    public ResponseEntity<?> unsaveBlog(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.unsaveBlogForClient(id));
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        } catch (BlogDoesNotExistException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<BlogDTO> unsaveBlog(@PathVariable String id) throws ExceptionMetier {
+        return ResponseEntity.status(HttpStatus.OK).body(blogUtilisateurService.unsaveBlogForClient(id));
     }
 
     @GetMapping("/saved-blogs")
-    public ResponseEntity<?> findAllSavedBlogsByClient(){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllSavedBlogsByClient());
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<BlogDTO>> findAllSavedBlogsByClient() throws ExceptionMetier {
+        return ResponseEntity.status(HttpStatus.OK).body(blogUtilisateurService.getAllSavedBlogsByClient());
     }
     @GetMapping("/blogs/{id}")
-    public ResponseEntity<?> findBlogById(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getBlogById(id));
-        } catch (BlogNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<BlogDTO> findBlogById(@PathVariable String id) throws ExceptionMetier {
+        return ResponseEntity.status(HttpStatus.OK).body(blogService.getBlogById(id));
     }
 
     @GetMapping("/blogs/category/{id}")
-    public ResponseEntity<?> findAllBlogsByCategory(@PathVariable String id){
-        try {
-            return ResponseEntity.status(HttpStatus.OK).body(service.getAllBlogsByCategory(id));
-        } catch (BlogCategoryNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<List<BlogDTO>> findAllBlogsByCategory(@PathVariable String id) throws ExceptionMetier {
+        return ResponseEntity.status(HttpStatus.OK).body(blogService.getAllBlogsByCategory(id));
     }
 
     @DeleteMapping("/delete/{email}")
-    public ResponseEntity<?> deleteUser(@PathVariable String email){
-        try {
-            service.deleteAccount(email);
-            return ResponseEntity.ok().body("{\"message\": \"User has been deleted successfully\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
+    public ResponseEntity<String> deleteUser(@PathVariable String email) throws ExceptionMetier {
+        if (!controle.estMonEmail(email)) {
+            throw new AccesRefuseException();
         }
+        compteService.deleteAccount(email);
+        return ResponseEntity.ok().body("{\"message\": \"User has been deleted successfully\"}");
     }
 
     @GetMapping("/rooms/{id}")
-    public ResponseEntity<?> getRoomById(@PathVariable String id){
-        try {
-            return ResponseEntity.ok().body(reservationService.getRoomById(id));
-        } catch (RoomNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+    public ResponseEntity<RoomDTO> getRoomById(@PathVariable String id) throws ExceptionMetier {
+        return ResponseEntity.ok().body(salleService.getRoomById(id));
     }
     @PostMapping("/reservations")
-    public ResponseEntity<?> saveRecommendation(@RequestBody RecommendationRequest recommendationRequest){
+    public ResponseEntity<String> saveRecommendation(@RequestBody RecommendationRequest recommendationRequest) throws ExceptionMetier {
         String message = "";
-        try {
-            message = reservationService.addReservation(recommendationRequest);
-            reservationService.exportReservationsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/reservations.csv");
-            reservationService.exportRoomsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/rooms.csv");
-            return ResponseEntity.ok().body("{\"message\":\"" + message + "\"}");
-        } catch (UserNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("{\"message\":\"" + e.getMessage() + "\"}");
-        }
+        message = reservationService.addReservation(recommendationRequest);
+        exportCsvService.exportReservationsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/reservations.csv");
+        exportCsvService.exportRoomsToCSV("C:/Users/ouert/Desktop/DomiAffaire-master/room-recommendation-system/data/rooms.csv");
+        return ResponseEntity.ok().body("{\"message\":\"" + message + "\"}");
 
     }
 

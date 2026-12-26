@@ -1,0 +1,14 @@
+num;route;attaquant;victime;code_http;objet_modifie;verdict
+1;DELETE /api/users/delete/{email};client A;compte du client B;200;oui;acceptee
+2;PUT /api/clients/update-profile/{id};client A;profil du client B;201;oui;acceptee
+3;DELETE /api/clients/consultion-request/{id};client A;consultation envoyée par B;200;oui;acceptee
+4;POST /api/clients/domiciliation-requests/response-client/accept/{id};client A;domiciliation de B;200;oui;acceptee
+5;PUT /api/clients/change-password/{id};client A;mot de passe du client B;200;oui;acceptee
+6;DELETE /api/clients/domiciliation-request/{id};client A;domiciliation de B;200;oui;acceptee
+7;POST /api/clients/domiciliation-requests/response-client/reject/{id};client A;domiciliation de B;200;oui;acceptee
+8;PUT /api/accountants/update-profile/{id};comptable A2;profil du comptable B2;201;oui;acceptee
+9;PUT /api/accountants/consultation-requests/accept/{id};comptable A2;consultation prise par B2;201;oui;acceptee
+10;PUT /api/accountants/consultation-requests/reject/{id};comptable A2;consultation prise par B2;201;oui;acceptee
+11;PUT /api/accountants/change-password/{id};comptable A2;mot de passe du comptable B2;200;oui;acceptee
+12;PUT /api/accountants/blogs/{id};comptable A2;blog écrit par B2;200;oui;acceptee
+13;DELETE /api/accountants/blogs/{id};comptable A2;blog écrit par B2;200;oui;acceptee

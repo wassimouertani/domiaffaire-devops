@@ -1,0 +1,87 @@
+motif,source,regle,constats_agreges,defauts_uniques,score_pondere
+Accessibilité et HTML invalide,SonarQube,Web:InputWithoutLabelCheck,66,66,198
+Accessibilité et HTML invalide,SonarQube,Web:S7930,20,20,80
+Accessibilité et HTML invalide,SonarQube,Web:S6853,7,7,21
+Accessibilité et HTML invalide,SonarQube,Web:S6821,5,5,15
+Accessibilité et HTML invalide,SonarQube,Web:S6843,4,4,12
+Accessibilité et HTML invalide,SonarQube,Web:S5256,1,1,3
+CSS invalide,SonarQube,css:S4662,53,53,159
+CSS invalide,SonarQube,css:S8773,52,52,156
+CSS invalide,SonarQube,css:S4656,4,4,12
+CSS invalide,SonarQube,css:S4649,2,2,6
+CSS invalide,SonarQube,css:S4657,1,1,4
+CSS invalide,SonarQube,javascript:S1534,1,1,3
+Classe ou méthode surdimensionnée,SonarQube,java:S1200,4,4,12
+Classe ou méthode surdimensionnée,SonarQube,java:S3776,1,1,4
+Classe ou méthode surdimensionnée,SonarQube,typescript:S3776,1,1,4
+Classe ou méthode surdimensionnée,SonarQube,java:S104,1,1,3
+Classe ou méthode surdimensionnée,SonarQube,typescript:S107,1,1,3
+Code copié (duplication),SonarQube,SonarQube duplication,362,181,543
+Code copié (duplication),SonarQube,java:S1192,16,16,64
+Contrôle d'accès incomplet,tests S2,S2 modification interdite acceptée,13,13,65
+Contrôle d'accès incomplet,tests S1,S1 lecture interdite acceptée,4,4,20
+Contrôle d'accès incomplet,SonarQube,typescript:S6268,2,2,10
+Contrôle d'accès incomplet,SonarQube,java:S4502,1,1,4
+Contrôle d'accès incomplet,SonarQube,java:S5122,1,1,3
+Conventions et code mort,SonarQube,typescript:S2933,69,69,207
+Conventions et code mort,SonarQube,java:S6204,37,37,111
+Conventions et code mort,SonarQube,java:S7476,54,54,108
+Conventions et code mort,SonarQube,java:S1612,34,34,68
+Conventions et code mort,SonarQube,java:S1128,33,33,66
+Conventions et code mort,SonarQube,typescript:S7655,11,11,55
+Conventions et code mort,SonarQube,typescript:S1128,26,26,52
+Conventions et code mort,SonarQube,java:S1488,21,21,42
+Conventions et code mort,SonarQube,javascript:S7773,9,9,27
+Conventions et code mort,SonarQube,java:S8688,21,21,21
+Conventions et code mort,SonarQube,typescript:S7758,10,10,20
+Conventions et code mort,SonarQube,java:S1948,4,4,16
+Conventions et code mort,SonarQube,java:S3252,4,4,16
+Conventions et code mort,SonarQube,java:S9391,4,4,12
+Conventions et code mort,SonarQube,typescript:S6660,4,4,12
+Conventions et code mort,SonarQube,javascript:S3403,4,4,12
+Conventions et code mort,SonarQube,typescript:S6353,5,5,10
+Conventions et code mort,SonarQube,java:S125,3,3,9
+Conventions et code mort,SonarQube,javascript:S2245,3,3,9
+Conventions et code mort,SonarQube,javascript:S1848,3,3,9
+Conventions et code mort,SonarQube,java:S2143,8,8,8
+Conventions et code mort,SonarQube,typescript:S1874,4,4,8
+Conventions et code mort,SonarQube,java:S1854,2,2,6
+Conventions et code mort,SonarQube,java:S5869,2,2,6
+Conventions et code mort,SonarQube,java:S116,3,3,6
+Conventions et code mort,SonarQube,java:S2209,2,2,6
+Conventions et code mort,SonarQube,java:S2589,2,2,6
+Conventions et code mort,SonarQube,typescript:S7773,2,2,6
+Conventions et code mort,SonarQube,typescript:S7762,2,2,6
+Conventions et code mort,SonarQube,typescript:S6535,2,2,6
+Conventions et code mort,SonarQube,javascript:S2703,1,1,5
+Conventions et code mort,SonarQube,java:S1481,2,2,4
+Conventions et code mort,SonarQube,java:S1186,1,1,4
+Conventions et code mort,SonarQube,typescript:S6582,2,2,4
+Conventions et code mort,SonarQube,java:S6126,1,1,3
+Conventions et code mort,SonarQube,java:S8700,1,1,3
+Conventions et code mort,SonarQube,java:S4144,1,1,3
+Conventions et code mort,SonarQube,java:S1604,1,1,3
+Conventions et code mort,SonarQube,java:S9357,1,1,3
+Conventions et code mort,SonarQube,typescript:S2245,1,1,3
+Conventions et code mort,SonarQube,typescript:S4043,1,1,3
+Conventions et code mort,SonarQube,javascript:S8786,1,1,3
+Conventions et code mort,SonarQube,java:S1611,1,1,2
+Conventions et code mort,SonarQube,java:S2094,1,1,2
+Conventions et code mort,SonarQube,java:S1155,1,1,2
+Conventions et code mort,SonarQube,typescript:S1940,1,1,2
+Conventions et code mort,SonarQube,typescript:S7770,1,1,2
+Conventions et code mort,SonarQube,typescript:S1533,1,1,2
+Conventions et code mort,SonarQube,typescript:S6606,1,1,2
+Dépendances obsolètes et vulnérables,npm audit,npm audit,290,261,913
+Dépendances obsolètes et vulnérables,Trivy,Trivy,99,94,330
+Erreurs mal gérées et traces de débogage,ESLint,ESLint no-console,152,152,456
+Erreurs mal gérées et traces de débogage,SonarQube,java:S2259,36,36,108
+Erreurs mal gérées et traces de débogage,SonarQube,java:S2147,21,21,42
+Erreurs mal gérées et traces de débogage,SonarQube,java:S3655,9,9,27
+Erreurs mal gérées et traces de débogage,SonarQube,java:S106,5,5,15
+Erreurs mal gérées et traces de débogage,SonarQube,java:S4507,2,2,4
+Erreurs mal gérées et traces de débogage,SonarQube,typescript:S9383,1,1,3
+Erreurs mal gérées et traces de débogage,SonarQube,javascript:S3699,1,1,3
+Secret écrit en dur,Gitleaks,Gitleaks secret en dur,1,1,5
+"Typage faible (any, joker générique)",ESLint,ESLint no-explicit-any,405,405,810
+"Typage faible (any, joker générique)",SonarQube,java:S1452,130,130,520

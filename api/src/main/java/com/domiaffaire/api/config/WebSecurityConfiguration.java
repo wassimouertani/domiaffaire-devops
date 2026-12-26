@@ -6,6 +6,7 @@ import com.domiaffaire.api.services.jwt.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -34,6 +35,8 @@ public class WebSecurityConfiguration{
         http
                 .authorizeHttpRequests(request->
                         request.requestMatchers("/api/auth/**","/api/visitors/**").permitAll()
+                                // Supervision (action 29) : l'état de santé seul, sans jeton. Les autres /actuator/** restent fermés.
+                                .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                                 .requestMatchers("/api/admin/**").hasAnyAuthority(UserRole.ADMIN.name())
                                 .requestMatchers("/api/clients/**").hasAnyAuthority(UserRole.CLIENT.name())
                                 .requestMatchers("/api/users/**").hasAnyAuthority(UserRole.CLIENT.name(),UserRole.ACCOUNTANT.name())
@@ -56,8 +59,7 @@ public class WebSecurityConfiguration{
 
     @Bean
     public AuthenticationProvider authenticationProvider(){
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userService.userDetailsService());
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userService.userDetailsService());
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }

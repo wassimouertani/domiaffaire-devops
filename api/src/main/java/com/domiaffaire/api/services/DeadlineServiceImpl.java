@@ -1,6 +1,5 @@
 package com.domiaffaire.api.services;
 
-import ch.qos.logback.core.net.server.Client;
 import com.domiaffaire.api.dto.DeadlineCountDTO;
 import com.domiaffaire.api.dto.DeadlineDTO;
 import com.domiaffaire.api.dto.DeadlineFilterRequest;
@@ -47,43 +46,52 @@ public class DeadlineServiceImpl implements DeadlineService{
         LocalDateTime now = LocalDateTime.now();
 
         for (DomiciliationRequest request : requests) {
-            Deadline deadline = request.getDeadline();
-            if (deadline != null && !request.isEmailSent()) {
-                LocalDateTime limitedDate = deadline.getLimitedDate();
-
-                // Check if it's 5 days before the limited date
-//                limitedDate.minusDays(5).isBefore(now) && limitedDate.isAfter(now)
-                if (now.compareTo(limitedDate.minusDays(5)) > 0 && !request.isEmailSent()) {
-                    log.info("Reminder: Payment Due Your payment is due in 5 days.");
-                    request.setEmailSent(true);
-                    domiciliationRequestRepository.save(request);
-                    request.setEmailSent(false);
-
-                }
-//                if limitedDate.isBefore(now)
-                // Check if the limited date has passed
-                if (now.compareTo(limitedDate) > 0 && !request.isEmailSent()) {
-                    log.info("Alert: Payment Overdue Your payment is overdue.");
-                    request.setEmailSent(true);
-                    request.setEmailSent(true);
-                    if (request.getPaymentMode() == PaymentMode.QUARTER) {
-                        request.getDeadline().setDateBeginig(request.getDeadline().getDateBeginig().plusMonths(3));
-                        request.getDeadline().setLimitedDate(request.getDeadline().getLimitedDate().plusMonths(3));
-                    } else if (request.getPaymentMode() == PaymentMode.SEMESTER) {
-                        request.getDeadline().setDateBeginig(request.getDeadline().getDateBeginig().plusMonths(6));
-                        request.getDeadline().setLimitedDate(request.getDeadline().getLimitedDate().plusMonths(6));
-                    } else if (request.getPaymentMode() == PaymentMode.ANNUALLY) {
-                        request.getDeadline().setDateBeginig(request.getDeadline().getDateBeginig().plusMonths(12));
-                        request.getDeadline().setLimitedDate(request.getDeadline().getLimitedDate().plusMonths(12));
-                    }
-                    deadline.setCounterOfNotPaidPeriods(deadline.getCounterOfNotPaidPeriods() + 1);
-                    request.setEmailSent(false);
-                    deadlineRepository.save(request.getDeadline());
-                    domiciliationRequestRepository.save(request);
-                    request.setEmailSent(false);
-                }
+            if (request.getDeadline() != null && !request.isEmailSent()) {
+                LocalDateTime limitedDate = request.getDeadline().getLimitedDate();
+                rappelSiEcheanceProche(request, limitedDate, now);
+                traiterEcheanceDepassee(request, limitedDate, now);
             }
         }
+    }
+
+    // Moins de 5 jours avant la date limite (ou après) : rappel. emailSent vaut true le temps de
+    // l'enregistrement puis revient à false en mémoire, comme en v0.
+    private void rappelSiEcheanceProche(DomiciliationRequest request, LocalDateTime limitedDate, LocalDateTime now) {
+        if (!now.isAfter(limitedDate.minusDays(5))) {
+            return;
+        }
+        log.info("Reminder: Payment Due Your payment is due in 5 days.");
+        request.setEmailSent(true);
+        domiciliationRequestRepository.save(request);
+        request.setEmailSent(false);
+    }
+
+    // Date limite dépassée : période impayée comptée et échéance repoussée d'une période.
+    // emailSent vaut déjà false ici (rappel ci-dessus) : les bascules true/false de v0 sans effet sont retirées.
+    private void traiterEcheanceDepassee(DomiciliationRequest request, LocalDateTime limitedDate, LocalDateTime now) {
+        if (!now.isAfter(limitedDate)) {
+            return;
+        }
+        log.info("Alert: Payment Overdue Your payment is overdue.");
+        Deadline deadline = request.getDeadline();
+        repousserEcheance(deadline, request.getPaymentMode());
+        deadline.setCounterOfNotPaidPeriods(deadline.getCounterOfNotPaidPeriods() + 1);
+        deadlineRepository.save(deadline);
+        domiciliationRequestRepository.save(request);
+    }
+
+    // 3, 6 ou 12 mois selon le mode de paiement ; sans mode, les dates ne bougent pas (comme en v0).
+    private static void repousserEcheance(Deadline deadline, PaymentMode mode) {
+        if (mode == null) {
+            return;
+        }
+        long mois = switch (mode) {
+            case QUARTER -> 3;
+            case SEMESTER -> 6;
+            case ANNUALLY -> 12;
+        };
+        deadline.setDateBeginig(deadline.getDateBeginig().plusMonths(mois));
+        deadline.setLimitedDate(deadline.getLimitedDate().plusMonths(mois));
     }
 
     @Override

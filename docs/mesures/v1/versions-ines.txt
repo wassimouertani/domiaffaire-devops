@@ -1,0 +1,5 @@
+Mesure v1 d'Ines : afa786e3daee03fb9beee72a21a8739c6b5afa7b = afa786e3daee03fb9beee72a21a8739c6b5afa7b (officielle : avant-tag)
+openjdk version "17.0.21.1" 2026-11-17
+Docker 29.4.2
+Python 3.14.4
+SonarQube 26.10.0.133078
