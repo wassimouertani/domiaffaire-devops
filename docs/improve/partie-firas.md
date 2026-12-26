@@ -326,7 +326,7 @@ temporaire non modifié par la branche (supprimé ensuite), code 1 et la ligne e
 | CIN `01234567` | refusé par l'API (400) | accepté | — | `DomiciliationPostRequestTest` |
 | Fichiers de plus de 9,5 Mo au total | connexion coupée, « An error occurred: true » | message clair, aucune requête | — | Edge sans interface, API simulée |
 | Réponse absente du serveur (statut 0) | « An error occurred: true » | « Server unreachable. Please try again later. » | — | intercepteur (PR #68) |
-| `any` sur tout le client (information) | 405 | 404 | — | ESLint `no-explicit-any` |
+| `any` sur tout le client (information) | 405 | 392 | — | ESLint `no-explicit-any` |
 
 **Vérifications faites par Claude (PR #81, en local).** 226 tests unitaires de l'API verts (JDK 17), dont les 11 du
 CIN ; les mêmes 11 tests lancés sur l'ancienne règle remise un instant : 5 échecs (`null`, `-1234567`, `|1234567`
@@ -344,6 +344,28 @@ avant le correctif des dates et ce commit de documentation) : 10 jobs verts, dé
 `new_duplicated_lines_density = 0.0` sur 141 lignes nouvelles ; ESLint « aucun problème » sur 6 fichiers modifiés
 et `no-console` sur tout le client ; `no-explicit-any` 405 sur tout le client (404 après le correctif des dates).
 API : `new_duplicated_lines_density = 0.0` sur 65 lignes nouvelles, Quality Gate vert.
+
+**Pipeline rouge après le correctif des dates (erreur de l'IA, rattrapée par le pipeline).** Run
+[51990537067](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51990537067) de la PR #81 (commit
+`41bbbce`, après `1130ef4`) : job « Analyse : SonarQube client + ISO 5055 » rouge, seule condition en échec
+`new_duplicated_lines_density = 5.59006` (seuil GT 3), 9 lignes nouvelles dupliquées sur 161 ; les autres jobs
+sont verts. Cause, trouvée par Claude avec un SonarQube local (même version et même scanner que la CI) croisé avec
+les lignes ajoutées par la PR : `all-blogs` et `favorite-blogs` contenaient la même suite de méthodes recopiée
+(`saveBlog`, `unsaveBlog`, `isBlogSaved`, `toggleSave`, `handleError`), déjà dupliquée avant l'action 5 mais sur
+des lignes anciennes. Dans `all-blogs`, `parseSentDate` séparait cette suite de la fin de `chargerBlogs`. Le
+correctif des dates, écrit par Claude, a retiré `parseSentDate` : le bloc recopié s'est étendu à la fin de
+`chargerBlogs` et de `getSavedBlogs`, écrites par la PR (`all-blogs` lignes 44 et 46 à 48, `favorite-blogs`
+lignes 36 à 40 : 4 + 5 = 9 lignes). Le SonarQube local n'avait pas été relancé après ce correctif. **Rejeté
+(décision de Firas) :** déplacer `ngOnInit` entre les deux pour couper la suite ; le code resterait recopié, seul le
+calcul serait contourné. **Correction :** classe commune `favorite-blogs/blogs-enregistres.ts` (`BlogsEnregistres`,
+classe abstraite `@Directive()`) avec le constructeur, `isBlogSaved`, `toggleSave`, `saveBlog` et `unsaveBlog`
+(privées) et le message d'erreur ; les deux composants en héritent et n'ont plus de copie. `any` sur tout le client :
+404 → 392. Le message d'erreur de l'enregistrement est le même, sans l'espace final de l'ancienne boucle. Vérifié par
+Claude : `tsc` et build de production réussis (581,83 kB, mêmes 9 avertissements) ; ESLint : 0 problème sur les
+lignes modifiées par rapport à `develop` ; Edge sans interface (port 4300, API simulée) : enregistrer puis retirer
+(icône vide → pleine → vide, 2 toasts), retrait du dernier favori (« No saved blogs yet. »), enregistrement en
+erreur 400 et API refusée, retrait en erreur 500 (icône et liste inchangées, 1 toast avec le message de l'API),
+0 `TypeError`. Résultat du pipeline après cette correction : à lire après le push.
 
 **Preuves.** Les quatre captures « après » sont prises par Claude Code avec Edge sans interface (puppeteer-core), sur
 le client servi par `ng serve` (port 4300) et une **API simulée** dans le navigateur (réponses écrites par le
