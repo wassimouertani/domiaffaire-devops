@@ -145,6 +145,11 @@
   .pricing-item-pro ul li {
     margin-bottom: 10px; /* Add space between list items */
   }
+  /* Action 8 : la règle « li:last-child » du thème est passée sous .theme-accueil et perd contre la règle
+     ci-dessus (spécificité plus faible) ; on la redonne ici pour garder la marge de v0 sous le dernier élément. */
+  .pricing-item-pro ul li:last-child {
+    margin-bottom: 0;
+  }
 @media (max-width: 768px) {
     .pricing-item-pro {
       flex: 1 1 100%; 
