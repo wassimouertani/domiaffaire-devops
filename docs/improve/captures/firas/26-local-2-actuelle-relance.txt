@@ -1,0 +1,270 @@
+# Action 26, essai 2 : version actuelle, second passage de la même commande (.env déjà là)
+# Lancé par Claude le 2026-12-26 23:20:31, sous Git Bash (MINGW64_NT-10.0-19045 3.6.10-5a1665c8.x86_64, bash 5.3.15(2)-release), dossier action26 (git worktree).
+# Commit : 1e88ff3 Merge remote-tracking branch 'origin/develop' into feature/26-iac
+# Docker : 29.4.1 ; Docker Compose version v5.1.3
+# Le cache Docker du poste de Firas existait déjà (images et couches des essais de l'action 15) : ce n'est pas un poste vierge.
+# .env avant l'essai : présent (valeurs jamais affichées)
+# conteneurs des projets domiaffaire-app et domiaffaire (docker ps -a) :
+#   domiaffaire-app-web-1  Up About a minute
+#   domiaffaire-app-api-1  Up About a minute
+#   domiaffaire-app-mongo-1  Up About a minute (healthy)
+# volumes domiaffaire* (docker volume ls) :
+#   domiaffaire-app_analyse-m2
+#   domiaffaire-app_mongo-data
+#   domiaffaire-app_trivy-cache
+#   domiaffaire_analyse-m2
+#   domiaffaire_mongo-data
+#   domiaffaire_sonar-db
+#   domiaffaire_sonarqube-data
+#   domiaffaire_sonarqube-extensions
+#   domiaffaire_sonarqube-logs
+#   domiaffaire_trivy-cache
+# ===== $ bash infra/provisionner.sh actuelle =====
+== Outils
+ok     : bash 5.3.15(2)-release, Docker qui répond, Docker Compose 5.1.3, git, curl
+== Ports (8080 4200)
+ok     : port 8080 tenu par ce même environnement (projet domiaffaire-app, service api) : relance
+ok     : port 4200 tenu par ce même environnement (projet domiaffaire-app, service web) : relance
+== Fichier .env
+ok     : .env présent, non modifié
+== Démarrage : docker compose up --build -d
+ Image domiaffaire-app-web Building 
+ Image domiaffaire-app-api Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.43kB 0.3s done
+#1 DONE 0.3s
+
+#2 [web internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 1.45kB 0.0s done
+#2 DONE 0.2s
+
+#3 [api internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.97kB 0.0s done
+#3 DONE 0.2s
+
+#4 [api internal] load metadata for docker.io/library/eclipse-temurin:17-jre-alpine
+#4 ...
+
+#5 [api context code] load .dockerignore
+#5 transferring code: 2B 0.0s done
+#5 DONE 0.1s
+
+#6 [web context code] load .dockerignore
+#6 transferring code: 2B 0.0s done
+#6 DONE 0.1s
+
+#7 [web internal] load metadata for docker.io/library/nginx:1.27-alpine
+#7 ...
+
+#8 [api internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-17
+#8 DONE 1.8s
+
+#9 [web internal] load metadata for docker.io/library/node:20.19.4-alpine
+#9 DONE 1.8s
+
+#7 [web internal] load metadata for docker.io/library/nginx:1.27-alpine
+#7 DONE 1.8s
+
+#4 [api internal] load metadata for docker.io/library/eclipse-temurin:17-jre-alpine
+#4 DONE 1.8s
+
+#10 [web internal] load .dockerignore
+#10 transferring context: 2B 0.0s done
+#10 DONE 0.1s
+
+#11 [api internal] load .dockerignore
+#11 transferring context: 2B 0.0s done
+#11 DONE 0.1s
+
+#12 [web internal] load build context
+#12 DONE 0.0s
+
+#13 [web context code] load from client
+#13 DONE 0.0s
+
+#14 [web context code] load from client
+#14 DONE 0.0s
+
+#15 [web context code] load from client
+#15 DONE 0.0s
+
+#16 [api context code] load from client
+#16 DONE 0.0s
+
+#17 [api context code] load from client
+#17 DONE 0.0s
+
+#18 [api stage-1 1/3] FROM docker.io/library/eclipse-temurin:17-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3
+#18 resolve docker.io/library/eclipse-temurin:17-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3
+#18 resolve docker.io/library/eclipse-temurin:17-jre-alpine@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3 0.2s done
+#18 DONE 0.3s
+
+#19 [web build 1/7] FROM docker.io/library/node:20.19.4-alpine@sha256:df02558528d3d3d0d621f112e232611aecfee7cbc654f6b375765f72bb262799
+#19 resolve docker.io/library/node:20.19.4-alpine@sha256:df02558528d3d3d0d621f112e232611aecfee7cbc654f6b375765f72bb262799 0.2s done
+#19 DONE 0.2s
+
+#20 [web stage-1 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#20 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.2s done
+#20 DONE 0.3s
+
+#12 [web internal] load build context
+#12 transferring context: 32B 0.1s done
+#12 DONE 0.2s
+
+#21 [api build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584
+#21 resolve docker.io/library/maven:3.9-eclipse-temurin-17@sha256:1a352420f7aba21f5ad08df31bab55f74c013fb491f1ae8ab1dd7ff9ed698584 0.3s done
+#21 DONE 0.3s
+
+#17 [api context code] load from client
+#17 transferring code: 6.96kB 0.1s done
+#17 DONE 0.1s
+
+#16 [api context code] load from client
+#16 ...
+
+#13 [web context code] load from client
+#13 transferring code: 4.45kB 0.4s done
+#13 DONE 0.4s
+
+#16 [api context code] load from client
+#16 transferring code: 412.30kB 1.2s done
+#16 DONE 1.2s
+
+#15 [web context code] load from client
+#15 transferring code: 703.48kB 0.6s done
+#15 DONE 1.3s
+
+#14 [web context code] load from client
+#14 ...
+
+#22 [api build 5/6] COPY --from=code src ./src
+#22 CACHED
+
+#23 [api stage-1 2/3] WORKDIR /app
+#23 CACHED
+
+#24 [api build 2/6] WORKDIR /src
+#24 CACHED
+
+#25 [api build 3/6] COPY --from=code pom.xml .
+#25 CACHED
+
+#26 [api build 6/6] RUN mvn -B -Dmaven.test.skip=true package
+#26 CACHED
+
+#27 [api build 4/6] RUN mvn -B -q dependency:go-offline || true
+#27 CACHED
+
+#28 [api stage-1 3/3] COPY --from=build /src/target/api-0.0.1-SNAPSHOT.jar app.jar
+#28 CACHED
+
+#14 [web context code] load from client
+#14 ...
+
+#29 [api] exporting to image
+#29 exporting layers 0.0s done
+#29 exporting manifest sha256:d6b9f8c7bd0d1c291828ada65f66eaebc081d66b337b8f5c844547efc8eaa8f3 done
+#29 exporting config sha256:c674176764329103adf91a9cdc97bfde5f860ab12a1ca38d221a63a00f863f5d 0.0s done
+#29 exporting attestation manifest sha256:f10e1c1c02e645a42296eac413730453554d6cb21180c474aef8948559863e89 0.6s done
+#29 exporting manifest list sha256:0a63a86bedc19ed814523689ee1cfdd1dda64701e48b237a8af46c016d26617f 0.1s done
+#29 naming to docker.io/library/domiaffaire-app-api:latest done
+#29 unpacking to docker.io/library/domiaffaire-app-api:latest 0.1s done
+#29 DONE 1.2s
+
+#14 [web context code] load from client
+#14 ...
+
+#30 [api] resolving provenance for metadata file
+#30 DONE 0.1s
+
+#14 [web context code] load from client
+#14 transferring code: 12.95MB 5.7s
+#14 transferring code: 32.82MB 9.4s done
+#14 DONE 9.4s
+
+#31 [web build 6/7] COPY --from=code src ./src
+#31 CACHED
+
+#32 [web build 2/7] WORKDIR /src
+#32 CACHED
+
+#33 [web build 5/7] COPY --from=code angular.json tsconfig.json tsconfig.app.json tailwind.config.js ./
+#33 CACHED
+
+#34 [web build 3/7] COPY --from=code package.json package-lock.json ./
+#34 CACHED
+
+#35 [web build 4/7] RUN npm ci --legacy-peer-deps
+#35 CACHED
+
+#36 [web stage-1 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#36 CACHED
+
+#37 [web build 7/7] RUN npx ng build --configuration "production"
+#37 CACHED
+
+#38 [web stage-1 3/3] COPY --from=build /src/dist/web-client-v1.0.0 /usr/share/nginx/html
+#38 CACHED
+
+#39 [web] exporting to image
+#39 exporting layers done
+#39 exporting manifest sha256:0c4a885f24bc07baaa612eb497e8b19f9f96ac1c256b079a22917a458ee81567 done
+#39 exporting config sha256:e8957933f16bea63349953d54319e242d1891b81b6ddc1a3b95941e1696068ed done
+#39 exporting attestation manifest sha256:4177653e9cc4045950c60a110670726c5959ea75e4d05a1d07d22d8afbc6eb1d
+#39 exporting attestation manifest sha256:4177653e9cc4045950c60a110670726c5959ea75e4d05a1d07d22d8afbc6eb1d 0.0s done
+#39 exporting manifest list sha256:7402aefaaceac23ed7489865216d7a1555b5ff2c8aab6697a340181bb17cca61 0.0s done
+#39 naming to docker.io/library/domiaffaire-app-web:latest done
+#39 unpacking to docker.io/library/domiaffaire-app-web:latest 0.0s done
+#39 DONE 0.2s
+
+#40 [web] resolving provenance for metadata file
+#40 DONE 0.0s
+ Image domiaffaire-app-api Built 
+ Image domiaffaire-app-web Built 
+ Container domiaffaire-app-mongo-1 Running 
+ Container domiaffaire-app-api-1 Recreate 
+ Container domiaffaire-app-api-1 Recreated 
+ Container domiaffaire-app-web-1 Recreate 
+ Container domiaffaire-app-web-1 Recreated 
+ Container domiaffaire-app-mongo-1 Waiting 
+ Container domiaffaire-app-mongo-1 Healthy 
+ Container domiaffaire-app-api-1 Starting 
+ Container domiaffaire-app-api-1 Started 
+ Container domiaffaire-app-web-1 Starting 
+ Container domiaffaire-app-web-1 Started 
+== Contrôle : scripts/smoke-test.sh
+Smoke test : API http://localhost:8080 , client http://localhost:4200 (attente maximale 180 s)
+ok     : API joignable après 34 s
+ok     : santé UP (HTTP 200)
+ok     : route publique /api/visitors/packs (HTTP 200)
+ok     : route protégée refusée sans jeton (HTTP 403)
+ok     : page du client servie (HTTP 200)
+Smoke test réussi : 4 contrôles sur 4.
+Environnement « actuelle » prêt : client http://localhost:4200 , API http://localhost:8080
+Arrêt (données gardées) : bash infra/provisionner.sh actuelle --arret
+# ===== fin =====
+# code de sortie : 0 ; durée : 69 s
+# .env après l'essai : présent
+# conteneurs des projets domiaffaire-app et domiaffaire (docker ps -a) :
+#   domiaffaire-app-web-1  Up 38 seconds
+#   domiaffaire-app-api-1  Up 38 seconds
+#   domiaffaire-app-mongo-1  Up 3 minutes (healthy)
+# volumes domiaffaire* (docker volume ls) :
+#   domiaffaire-app_analyse-m2
+#   domiaffaire-app_mongo-data
+#   domiaffaire-app_trivy-cache
+#   domiaffaire_analyse-m2
+#   domiaffaire_mongo-data
+#   domiaffaire_sonar-db
+#   domiaffaire_sonarqube-data
+#   domiaffaire_sonarqube-extensions
+#   domiaffaire_sonarqube-logs
+#   domiaffaire_trivy-cache
+# .env : empreinte sha256 et date de modification avant / après comparées par le script de l'essai : identiques (empreinte non écrite)
+# Note de Claude (lecture de cette sortie) : au second passage, mongo reste « Running », mais api et web sont
+# « Recreate ». Les images sont les mêmes qu'au premier passage (étapes en CACHED, mêmes empreintes « exporting
+# manifest » et « exporting config » que dans 26-local-1) ; seule l'attestation de provenance ajoutée par BuildKit
+# change (« exporting attestation manifest » et « manifest list » différents). Docker Desktop utilise ici le magasin
+# d'images containerd (docker info : io.containerd.snapshotter.v1) : l'identifiant de l'image change, et Compose
+# recrée api et web. Données gardées (mongo non recréé, volumes présents), code 0, smoke test 4/4.
