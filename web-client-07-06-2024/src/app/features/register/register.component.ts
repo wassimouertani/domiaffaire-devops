@@ -155,16 +155,13 @@ export class RegisterComponent implements OnInit {
       new Blob([JSON.stringify(signupRequest)], { type: 'application/json' })
     );
 
-    console.log(formData);
     this.authService.register(formData).subscribe({
       next: (data: any) => {
-        console.log(data)
         this.goToStep(5);
         this.toastService.showToast('success', 'Success! Please check your email for a confirmation message and click on the confirmation link provided.');
 
       },
       error: (err: HttpErrorResponse) => {
-        console.log(err)
         if (err.error != null) {
           let errorMessage = 'An error occurred: ';
           for (const key in err.error) {
@@ -189,7 +186,6 @@ export class RegisterComponent implements OnInit {
       this.selectedFile = files[0];
       this.handleFiles(this.selectedFile!);
     }
-    console.log(this.selectedFile);
     this.handleFiles(this.selectedFile!);
     this.uploadedImage = true;
   }
@@ -211,7 +207,6 @@ export class RegisterComponent implements OnInit {
     event.stopPropagation();
 
     const files = event.dataTransfer!.files;
-    console.log(files);
     if (files.length > 0) {
       this.uploadedImage = true;
       this.selectedFile = files[0];
@@ -283,12 +278,6 @@ export class RegisterComponent implements OnInit {
   }
 
   isOtherType(fileType: string): boolean {
-    console.log(
-      !this.isImageType(fileType) &&
-        fileType !== 'application/pdf' &&
-        fileType !== 'application/msword' &&
-        fileType !== 'application/zip'
-    );
     return (
       !this.isImageType(fileType) &&
       fileType !== 'application/pdf' &&
@@ -325,7 +314,6 @@ export class RegisterComponent implements OnInit {
     if(this.currentStep === 5){ this.loadLottieAnimation(); }
   }
   skipUpload() {
-    console.log('skip clicked');
     this.uploadedImage = false;
     const defaultFilePath = 'assets/dist/images/user-default.jpeg';
     fetch(defaultFilePath)
@@ -337,8 +325,8 @@ export class RegisterComponent implements OnInit {
         this.selectedFile = defaultFile;
         this.onSubmit();
       })
-      .catch((error) => {
-        console.error('Error loading default file:', error);
+      .catch(() => {
+        this.toastService.showToast('error', 'Unable to load the default image. Please try again later.');
       });
   }
 
@@ -418,8 +406,6 @@ export class RegisterComponent implements OnInit {
         autoplay: true,
         path: '/assets/dist/images/mail-animation.json'
       });
-    } else {
-      console.error("Animation container element not found.");
     }
   }
 }

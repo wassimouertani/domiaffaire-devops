@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, Renderer2 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
@@ -62,7 +61,6 @@ export class HomeComponent implements OnInit {
   getPacks() {
     this.visitorService.getPacks().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.packs = data.map((pack: any) => {
           return {
             ...pack,
@@ -72,9 +70,6 @@ export class HomeComponent implements OnInit {
               .filter((item: string) => item),
           };
         });
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
