@@ -11,7 +11,7 @@ membre.
 | 4 Journalisation de l'API | M3 : 5 `System.out` (S106) + 2 `printStackTrace` (S4507) ; 24 lignes au `grep` du contrat | Journalisation utilisée seulement par endroits (2.3) | 0 et 0, bloquant dans le pipeline ; 0 ligne au `grep` ; erreur 500 journalisée | `feature/4-journalisation-api` |
 | 5 Erreurs mal gérées du client | M3 : 152 appels à `console` (ESLint `no-console`) ; blog : page blanche (liste vide, blog inexistant) ; domiciliation : CIN commençant par 0 refusé par l'API, fichier de plus de 10 Mo avec « An error occurred: true » | Traces de débogage à la place d'une gestion des erreurs ; aucun état vide ni d'erreur ; règles différentes entre le client et l'API ; limite de taille non contrôlée par le client | 0 `console`, bloquant sur tout le client ; états chargement / vide / erreur ; même règle de CIN des deux côtés (11 tests) ; taille totale contrôlée avant l'envoi | `feature/5-erreurs-client` (PR #68), `feature/5-suite-etats-saisies` (PR #74 et #81) |
 | 23 Méthodes trop complexes | M3 : complexité cognitive > 15 (S3776) : API 1 (`checkDeadlines`, 18), client 1 (`auth.service.ts handleError`, 17) | Une méthode fait tout (conditions imbriquées, code recopié par mode de paiement) | 0 et 0, bloquant dans le pipeline ; comportement inchangé (tests) | `feature/23-complexite-cognitive` |
-| 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle à terminer | `feature/8-build-production` |
+| 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle faite (API simulée) : 1 régression trouvée (marge des listes de packs) et corrigée, accueil identique à v0 hors police | `feature/8-build-production`, `fix/8-marge-packs` |
 | 2 `any` dans la CI | M4 : 405 `any` dans le client (typescript-eslint `no-explicit-any`, et `grep` du contrat) | Aucune règle de typage automatique (2.1) | `any` et `console` interdits sur toute ligne ajoutée ou modifiée, bloquant dans le pipeline ; total du client publié pour information | `feature/2-eslint-ci` |
 | 15 Conteneurisation | Audit DevOps : aucun Dockerfile ni fichier compose à `v0-baseline`, MongoDB installé à la main ; à la phase Measure, `compose.yaml` ne lançait que v0 | Environnement monté à la main (H6, H7) | `docker compose up --build -d` lance la version actuelle (projet `domiaffaire-app`), v0 reste mesurable par `infra/env/v0.env` ; images multi-étapes : API 754,8 → 241,1 Mo, client 1437,7 → 131,9 Mo ; API sans root | `feature/15-conteneurisation` (PR #72), `feature/15-suite-essais-docs` |
 
@@ -211,24 +211,61 @@ l'artefact publié contient toujours le client.
 Avertissements restants (non bloquants) : bundle initial au-dessus de 500 kB ; `home.component.css` (2,59 kB, ses
 propres règles), `register` (2,33 kB) et `my-domiciliation-requests` (2,46 kB) au-dessus de 2 kB.
 
-**Affichage : ce qui a été comparé, et ce qui reste à faire.**
+**Affichage : comparaison avant / après.**
 - Contrôle fait par une IA, sur une solution équivalente (Gantt et thème en styles globaux, `meta.load-css` sous
   `.theme-accueil`, tous les `@import` retirés des 3 CSS de composant), dans Chrome sans interface, **sans API ni
   internet** : styles calculés identiques sur l'accueil et `/faq` (1440 et 390 px de large) et sur `/login` (1440 px).
-  Seul écart : l'`overflow` des images du carrousel, sans effet visible. Ce contrôle ne couvre pas les feuilles
-  distantes (polices, Font Awesome) ni la règle `overflow: revert`, ajoutée ensuite.
-- **La comparaison visuelle des pages client, admin et Gantt reste à faire** (captures avant/après de Firas : accueil,
-  `/client/all-blogs`, `/admin`, `/admin/deadlines`, réseau de l'accueil). L'état « avant » est le commit `b4cca69`.
-- Différence attendue et acceptée : la police Roboto, bloquée en v0, se charge maintenant. Toute autre différence
-  sera traitée comme une régression.
+  Seul écart : l'`overflow` des images du carrousel, sans effet visible. Sans API, l'accueil n'affichait aucun pack.
+- **Comparaison visuelle (captures prises par Claude, IA, avec une API simulée)** :
+  - versions : `b4cca69` (avant) et `9817fb5` (fusion de l'action 8), chacune servie par `ng serve` ;
+  - navigateur : Edge 159 sans interface, 1440 px de large, internet actif ;
+  - données : les mêmes données simulées des deux côtés (packs, profils, 4 blogs, 4 rapports, 4 échéances), avec un
+    faux jeton JWT en `sessionStorage` ;
+  - pages : accueil (page entière), `/client/all-blogs`, `/admin`, `/admin/deadlines` (Gantt). Les trois dernières
+    sont capturées sur la partie visible (1440 × 900), et leur suite est comparée hors capture ;
+  - mesures : pixels (pixelmatch) et styles calculés de tous les éléments. Deux prises de la même version donnent
+    0 pixel différent.
+
+  | Page | Pixels différents | Cause | Captures |
+  |---|---|---|---|
+  | Accueil | 0,283 % | police Roboto (texte, pied de page) ; **listes des packs** (ci-dessous) | [avant](captures/firas/08-avant-01-accueil.png), [après](captures/firas/08-apres-01-accueil.png) |
+  | `/client/all-blogs` | 0,262 % | police Roboto | [avant](captures/firas/08-avant-02-all-blogs.png), [après](captures/firas/08-apres-02-all-blogs.png) |
+  | `/admin` | 0 | — | [avant](captures/firas/08-avant-03-admin.png), [après](captures/firas/08-apres-03-admin.png) |
+  | `/admin/deadlines` (Gantt) | 0 | — | [avant](captures/firas/08-avant-04-deadlines.png), [après](captures/firas/08-apres-04-deadlines.png) |
+
+  Contre-épreuve : avec la feuille Google Fonts bloquée, `/client/all-blogs` ne diffère plus d'aucun pixel, et
+  l'accueil ne diffère plus que par les listes des packs.
+- Police ([relevé réseau](captures/firas/08-reseau-roboto.txt)) :
+  - en v0, l'URL Google Fonts réécrite par Angular reçoit un code 400 et le navigateur la bloque. L'accueil était
+    pourtant déjà en Roboto, grâce à `assets/dist/css/app.css` (fichiers `v20`) ;
+  - après l'action 8, la feuille Google Fonts se charge (200) et apporte la version `v51` : les lettres changent de
+    moins d'un pixel.
+
+  C'est la différence attendue et acceptée.
+- **Régression trouvée, puis corrigée (`fix/8-marge-packs`)** :
+  - constat : sous le dernier élément de chaque liste de packs, `margin-bottom` passait de 0 à 10 px, et les listes
+    remontaient de 7 px ;
+  - cause (spécificité) : encapsulée, la règle du thème `.pricing-item-pro ul li:last-child` valait (0,5,2) et
+    l'emportait sur `.pricing-item-pro ul li` de `home.component.css`, qui vaut (0,4,2). Sous `.theme-accueil`, elle
+    ne vaut plus que (0,3,2) et perd ;
+  - correction : `home.component.css` redonne la règle `.pricing-item-pro ul li:last-child { margin-bottom: 0; }`
+    juste après la règle des `li`. Encapsulée par Angular, elle l'emporte comme en v0. Pas de `!important`, budgets
+    inchangés ;
+  - vérification (Claude, même protocole, correction appliquée sur `9817fb5`, Google Fonts bloquée) : accueil
+    corrigé contre v0, **0 pixel différent**. Dans les styles calculés, il ne reste que le port des URL d'image et
+    le nom des `@keyframes`, préfixé par Angular en v0 et global maintenant, sans effet sur l'affichage. Capture de
+    l'accueil corrigé, avec les polices : [08-corrige-01-accueil](captures/firas/08-corrige-01-accueil.png).
 
 **Limites.**
 - Les 76 `@keyframes` du thème sont maintenant globaux. Noms en double vérifiés par une IA : `flash`
   (`my-domiciliation-requests`) reste préfixé par Angular, et `pulse` (Dropzone) n'est utilisé par aucune page :
   aucun effet.
 - Spécificité : l'encapsulation d'Angular ajoutait un attribut à chaque partie d'un sélecteur ; `.theme-accueil`
-  n'ajoute qu'une classe. L'ordre des règles du thème entre elles peut donc changer dans de rares cas ; le contrôle
-  ci-dessus n'a trouvé aucun écart sur l'accueil.
+  n'ajoute qu'une classe. Une règle du thème peut donc perdre contre une règle du composant qu'elle battait en v0.
+  La comparaison avec données a trouvé un cas, la marge des listes de packs de l'accueil, corrigé ci-dessus. Les
+  états non comparés (survol, mode sombre, largeur mobile, autres données) peuvent en cacher d'autres.
+- La comparaison visuelle couvre 4 pages, une largeur (1440 px), le mode clair, un seul jeu de données simulées et
+  un navigateur (Edge, moteur Chromium), en mode développement (`ng serve`).
 - Le JavaScript de Bootstrap 4.5.2 (`bootstrap.min.js`) est toujours chargé par `home.component.ts` et
   `footer.component.ts`, comme en v0 : hors du sujet de cette action (build et styles).
 - Le Dockerfile du client (`docker/v0/web`) n'est pas modifié ici : il sert aussi à v0, dont le build de production
