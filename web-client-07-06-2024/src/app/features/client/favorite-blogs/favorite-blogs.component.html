@@ -9,6 +9,7 @@
           </button>
         </div>
       </div>
+    <app-etat-chargement [etat]="etat" messageVide="No saved blogs yet."></app-etat-chargement>
     <div class="grid grid-cols-12 gap-6 mt-5">
         <div class="intro-y col-span-12 md:col-span-6" *ngFor="let item of savedBlogs">
             <div class="box">

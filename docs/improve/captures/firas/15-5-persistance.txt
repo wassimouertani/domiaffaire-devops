@@ -1,0 +1,68 @@
+# Essai 5 : persistance des données après « docker compose down » (sans -v) puis « up ».
+# Lancé par Claude le 2026-12-26 16:30, version actuelle, projet domiaffaire-app. Projection sans mot de passe.
+# ===== 1. avant le down : le compte existe =====
+{
+  email: 'essai15@example.com',
+  userRole: 'CLIENT',
+  isEnabled: true
+}
+comptes avec cette adresse : 1
+# ===== 2. $ docker compose down   (sans -v) =====
+ Container domiaffaire-app-web-1 Stopping 
+ Container domiaffaire-app-web-1 Stopped 
+ Container domiaffaire-app-web-1 Removing 
+ Container domiaffaire-app-web-1 Removed 
+ Container domiaffaire-app-api-1 Stopping 
+ Container domiaffaire-app-api-1 Stopped 
+ Container domiaffaire-app-api-1 Removing 
+ Container domiaffaire-app-api-1 Removed 
+ Container domiaffaire-app-mongo-1 Stopping 
+ Container domiaffaire-app-mongo-1 Stopped 
+ Container domiaffaire-app-mongo-1 Removing 
+ Container domiaffaire-app-mongo-1 Removed 
+ Network domiaffaire-app_default Removing 
+ Network domiaffaire-app_default Removed 
+# code de sortie : 0
+# ===== 3. conteneurs du projet après le down =====
+# (vide = aucun conteneur)
+# ===== 4. le volume est toujours là =====
+domiaffaire-app_mongo-data
+# ===== 5. $ docker compose up -d   (sans --build) =====
+ Network domiaffaire-app_default Creating 
+ Network domiaffaire-app_default Created 
+ Container domiaffaire-app-mongo-1 Creating 
+ Container domiaffaire-app-mongo-1 Created 
+ Container domiaffaire-app-api-1 Creating 
+ Container domiaffaire-app-api-1 Created 
+ Container domiaffaire-app-web-1 Creating 
+ Container domiaffaire-app-web-1 Created 
+ Container domiaffaire-app-mongo-1 Starting 
+ Container domiaffaire-app-mongo-1 Started 
+ Container domiaffaire-app-mongo-1 Waiting 
+ Container domiaffaire-app-mongo-1 Healthy 
+ Container domiaffaire-app-api-1 Starting 
+ Container domiaffaire-app-api-1 Started 
+ Container domiaffaire-app-web-1 Starting 
+ Container domiaffaire-app-web-1 Started 
+# code de sortie : 0
+# API prête après 59 s (actuator/health : 200)
+# ===== 6. $ docker compose ps =====
+domiaffaire-app-api-1 Up 43 seconds
+domiaffaire-app-mongo-1 Up About a minute (healthy)
+domiaffaire-app-web-1 Up 41 seconds
+# ===== 7. smoke test =====
+Smoke test : API http://localhost:8080 , client http://localhost:4200 (attente maximale 180 s)
+ok     : API joignable après 1 s
+ok     : santé UP (HTTP 200)
+ok     : route publique /api/visitors/packs (HTTP 200)
+ok     : route protégée refusée sans jeton (HTTP 403)
+ok     : page du client servie (HTTP 200)
+Smoke test réussi : 4 contrôles sur 4.
+# code de sortie : 0
+# ===== 8. après le up : le compte existe toujours =====
+{
+  email: 'essai15@example.com',
+  userRole: 'CLIENT',
+  isEnabled: true
+}
+comptes avec cette adresse : 1

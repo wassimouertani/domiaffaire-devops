@@ -1,0 +1,2242 @@
+diff --git a/web-client-07-06-2024/src/app/app.module.ts b/web-client-07-06-2024/src/app/app.module.ts
+index 848e5a6..6f6c016 100644
+--- a/web-client-07-06-2024/src/app/app.module.ts
++++ b/web-client-07-06-2024/src/app/app.module.ts
+@@ -1 +1 @@
+-import { NgModule } from '@angular/core';
++import { ErrorHandler, NgModule } from '@angular/core';
+@@ -10,0 +11,2 @@ import { PaginationComponent } from './shared/components/pagination/pagination.c
++import { GestionnaireErreursGlobal } from './core/erreurs/gestionnaire-erreurs-global';
++import { ServeurInjoignableInterceptor } from './core/erreurs/serveur-injoignable.interceptor';
+@@ -27,0 +30,4 @@ import { PaginationComponent } from './shared/components/pagination/pagination.c
++  providers: [
++    { provide: ErrorHandler, useClass: GestionnaireErreursGlobal },
++    { provide: HTTP_INTERCEPTORS, useClass: ServeurInjoignableInterceptor, multi: true },
++  ],
+diff --git a/web-client-07-06-2024/src/app/core/erreurs/gestionnaire-erreurs-global.ts b/web-client-07-06-2024/src/app/core/erreurs/gestionnaire-erreurs-global.ts
+new file mode 100644
+index 0000000..f43b7eb
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/core/erreurs/gestionnaire-erreurs-global.ts
+@@ -0,0 +1,24 @@
++import { HttpErrorResponse } from '@angular/common/http';
++import { ErrorHandler, Injectable, NgZone } from '@angular/core';
++import { ToastService } from '../services/toast.service';
++
++export const MESSAGE_CHARGEMENT_IMPOSSIBLE = 'Unable to load data. Please try again later.';
++
++// Gestionnaire d'erreurs global (action 5). Une erreur HTTP qu'aucun composant ne traite (subscribe sans branche
++// « error ») est transmise par RxJS puis par la zone d'Angular jusqu'ici : l'utilisateur voit un message au lieu
++// d'une page muette. Les composants n'ont donc pas besoin d'une branche « error » qui recopie ce message.
++// Source : https://v15.angular.io/api/core/ErrorHandler
++@Injectable()
++export class GestionnaireErreursGlobal extends ErrorHandler {
++  constructor(private readonly toastService: ToastService, private readonly zone: NgZone) {
++    super();
++  }
++
++  override handleError(erreur: unknown): void {
++    super.handleError(erreur); // trace habituelle d'Angular, inchangée
++    if (erreur instanceof HttpErrorResponse) {
++      // Angular appelle ce gestionnaire hors de sa zone : NgZone.run fait afficher le toast
++      this.zone.run(() => this.toastService.showToast('error', MESSAGE_CHARGEMENT_IMPOSSIBLE));
++    }
++  }
++}
+diff --git a/web-client-07-06-2024/src/app/core/erreurs/serveur-injoignable.interceptor.ts b/web-client-07-06-2024/src/app/core/erreurs/serveur-injoignable.interceptor.ts
+new file mode 100644
+index 0000000..5755f9b
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/core/erreurs/serveur-injoignable.interceptor.ts
+@@ -0,0 +1,39 @@
++import {
++  HttpErrorResponse,
++  HttpEvent,
++  HttpHandler,
++  HttpInterceptor,
++  HttpRequest,
++} from '@angular/common/http';
++import { Injectable } from '@angular/core';
++import { Observable, catchError, throwError } from 'rxjs';
++
++export const MESSAGE_SERVEUR_INJOIGNABLE = 'Server unreachable. Please try again later.';
++
++// Requête sans réponse du serveur (status 0 : API arrêtée, réseau coupé, connexion fermée par le serveur, comme pour
++// une requête trop grosse dans docs/mesures/v0/defauts/defaut-envoi-domiciliation-v0.md). HttpClient met alors un
++// ProgressEvent dans « error », et la boucle « for … in err.error » des composants y lit isTrusted : le message
++// affiché était « An error occurred: true ». L'intercepteur remplace ce corps par un message lisible (action 5) ;
++// les composants ne changent pas. Source : https://v15.angular.io/guide/http-intercept-requests-and-responses
++@Injectable()
++export class ServeurInjoignableInterceptor implements HttpInterceptor {
++  intercept(requete: HttpRequest<unknown>, suivant: HttpHandler): Observable<HttpEvent<unknown>> {
++    return suivant.handle(requete).pipe(
++      catchError((erreur: unknown) => {
++        if (erreur instanceof HttpErrorResponse && erreur.status === 0) {
++          return throwError(
++            () =>
++              new HttpErrorResponse({
++                error: { message: MESSAGE_SERVEUR_INJOIGNABLE },
++                headers: erreur.headers,
++                status: 0,
++                statusText: erreur.statusText,
++                url: erreur.url ?? undefined,
++              })
++          );
++        }
++        return throwError(() => erreur);
++      })
++    );
++  }
++}
+diff --git a/web-client-07-06-2024/src/app/core/services/auth.service.ts b/web-client-07-06-2024/src/app/core/services/auth.service.ts
+index 249937d..57ed54a 100644
+--- a/web-client-07-06-2024/src/app/core/services/auth.service.ts
++++ b/web-client-07-06-2024/src/app/core/services/auth.service.ts
+@@ -9,0 +10 @@ import { ToastService } from './toast.service';
++import { messageDuCorps, PREFIXE_MESSAGE_ERREUR } from '../utils/message-erreur';
+@@ -148,16 +149,9 @@ export class AuthServiceService {
+-    let errorMessage = 'An error occurred: ';
+-    if(err.status===403){
+-      errorMessage="Your account is disabled!";
+-    }else{
+-      if (err.error instanceof ErrorEvent) {
+-        errorMessage += `Error: ${err.error.message}`;
+-      } else {
+-        
+-        if (err.error) {
+-          for (const key in err.error) {
+-            if (err.error.hasOwnProperty(key)) {
+-              errorMessage += `${err.error[key]} `;
+-            }
+-          }
+-        }
+-      }
++    this.toastService.showToast('error', this.messageErreur(err));
++  }
++
++  private messageErreur(err: HttpErrorResponse): string {
++    if (err.status === 403) {
++      return 'Your account is disabled!';
++    }
++    if (err.error instanceof ErrorEvent) {
++      return `${PREFIXE_MESSAGE_ERREUR}Error: ${err.error.message}`;
+@@ -165,2 +159 @@ export class AuthServiceService {
+-    
+-    this.toastService.showToast('error', errorMessage);
++    return PREFIXE_MESSAGE_ERREUR + messageDuCorps(err.error);
+diff --git a/web-client-07-06-2024/src/app/core/utils/date-api.ts b/web-client-07-06-2024/src/app/core/utils/date-api.ts
+new file mode 100644
+index 0000000..8d83387
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/core/utils/date-api.ts
+@@ -0,0 +1,14 @@
++// Conversion d'une date reçue de l'API (action 5). L'API écrit un LocalDateTime en tableau
++// [année, mois, jour, heure, minute, seconde, nanosecondes] (WRITE_DATES_AS_TIMESTAMPS et réglages de Jackson 2 :
++// api/src/main/java/com/domiaffaire/api/config/WebMvcConfig.java). Jackson n'écrit la seconde que si la seconde ou
++// les nanosecondes ne valent pas 0, et les nanosecondes que si elles ne valent pas 0 : 0 par défaut. Le mois de
++// l'API va de 1 à 12, celui de Date de 0 à 11.
++// Source : https://github.com/FasterXML/jackson-databind/blob/3.0/src/main/java/tools/jackson/databind/ext/javatime/ser/LocalDateTimeSerializer.java
++// (méthode _serializeAsArrayContents)
++
++export type DateApi = readonly number[];
++
++export function dateDeLApi(date: DateApi): Date {
++  const [annee, mois, jour, heure = 0, minute = 0, seconde = 0, nanosecondes = 0] = date;
++  return new Date(annee, mois - 1, jour, heure, minute, seconde, Math.floor(nanosecondes / 1_000_000));
++}
+diff --git a/web-client-07-06-2024/src/app/core/utils/message-erreur.ts b/web-client-07-06-2024/src/app/core/utils/message-erreur.ts
+new file mode 100644
+index 0000000..fbd2062
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/core/utils/message-erreur.ts
+@@ -0,0 +1,14 @@
++// Construction du message d'erreur affiché à partir du corps d'une réponse HTTP en erreur (action 23).
++// Remplace la boucle « for … in » sur err.error, filtrée sur les clés propres, recopiée dans le client :
++// même texte à l'octet près (valeurs des clés propres, dans le même ordre, chacune suivie d'une espace).
++
++export const PREFIXE_MESSAGE_ERREUR = 'An error occurred: ';
++
++export function messageDuCorps(corps: unknown): string {
++  if (corps === null || corps === undefined) {
++    return '';
++  }
++  return Object.values(corps)
++    .map((valeur) => `${valeur} `)
++    .join('');
++}
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/accountant-blogs.component.ts b/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/accountant-blogs.component.ts
+index 0f83d43..2d0e6d7 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/accountant-blogs.component.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/accountant-blogs.component.ts
+@@ -82 +81,0 @@ export class AccountantBlogsComponent  implements OnInit {
+-        console.log(data);
+@@ -89,3 +87,0 @@ export class AccountantBlogsComponent  implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.html b/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.html
+index 2b6d88e..f7bc591 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.html
+@@ -94 +94 @@
+-              <label class="form-label">Written By</label>
++              <label for="post-form-auteur" class="form-label">Written By</label>
+@@ -99,0 +100 @@
++                    *ngIf="AccountantProfile"
+@@ -106 +107 @@
+-                <input value="{{AccountantProfile.firstName}} {{AccountantProfile.lastName}}" class="form-control" disabled />
++                <input id="post-form-auteur" value="{{AccountantProfile?.firstName}} {{AccountantProfile?.lastName}}" class="form-control" disabled />
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.ts b/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.ts
+index 362346a..5b1e79d 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-blogs/handle-blog/handle-blog.component.ts
+@@ -107 +106,0 @@ export class HandleBlogComponent implements OnInit {
+-          console.log(data);
+@@ -110,3 +108,0 @@ export class HandleBlogComponent implements OnInit {
+-        error: (err) => {
+-          console.error('Error getting admin data', err);
+-        },
+@@ -130 +125,0 @@ export class HandleBlogComponent implements OnInit {
+-        console.log(data);
+@@ -133,3 +127,0 @@ export class HandleBlogComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -179 +170,0 @@ export class HandleBlogComponent implements OnInit {
+-    console.log(this.blogForm.value);
+@@ -198 +188,0 @@ export class HandleBlogComponent implements OnInit {
+-      console.log(this.selectedFile);
+@@ -210 +199,0 @@ export class HandleBlogComponent implements OnInit {
+-      console.log(this.selectedFile);
+@@ -220,3 +208,0 @@ export class HandleBlogComponent implements OnInit {
+-    reader.onerror = (error) => {
+-      console.log('Error: ', error);
+-    };
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.html b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.html
+index 5c2e926..a85a064 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.html
+@@ -10,44 +10 @@
+-      <div class="intro-y box mt-5">
+-        <div class="relative flex items-center p-5">
+-          <div class="w-12 h-12 image-fit">
+-            <img
+-              alt="user image"
+-              class="rounded-full"
+-              [src]="'data:image/png;base64,' + oldAccountant.image"
+-            />
+-          </div>
+-          <div class="ml-4 mr-auto">
+-            <div class="font-medium text-base">
+-              {{ oldAccountant.firstName }} {{ oldAccountant.lastName }}
+-            </div>
+-            <div class="text-slate-500">{{ oldAccountant.role }}</div>
+-          </div>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a
+-            class="flex items-center text-primary font-medium"
+-            routerLink="/accountant/profile"
+-          >
+-            <i class="fas fa-user w-4 h-4 mr-2"></i> View Profile
+-          </a>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a class="flex items-center" routerLink="/accountant/update-profile">
+-            <i class="fas fa-lock w-4 h-4 mr-2"></i> Update Profile
+-          </a>
+-        </div>
+-        <div
+-          class="p-5 border-t border-slate-200/60 dark:border-darkmode-400 flex"
+-        >
+-          <button type="button" class="btn btn-primary py-1 px-2">
+-            Delete account
+-          </button>
+-          <button
+-            type="button"
+-            class="btn btn-outline-secondary py-1 px-2 ml-auto"
+-            (click)="logout()"
+-          >
+-            <i class="fas fa-sign-out-alt mr-2"></i> logout
+-          </button>
+-        </div>
+-      </div>
++      <app-entete-profil espace="accountant" pageCourante="change-password" [profil]="oldAccountant" (deconnexion)="logout()"></app-entete-profil>
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.ts b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.ts
+index db75487..6602bc5 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-change-password/accountant-change-password.component.ts
+@@ -96 +95,0 @@ export class AccountantChangePasswordComponent {
+-    console.log(this.passwordHidden[inputId]);
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.component.html b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.component.html
+index 5004738..afb5fbc 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.component.html
+@@ -16,0 +17 @@
++            *ngIf="accountant"
+@@ -26 +27 @@
+-            {{accountant.firstName }} {{accountant.lastName}}
++            {{accountant?.firstName }} {{accountant?.lastName}}
+@@ -28 +29 @@
+-          <div class="text-slate-500">{{accountant.userRole.toUpperCase()}}</div>
++          <div class="text-slate-500">{{accountant?.userRole?.toUpperCase()}}</div>
+@@ -41 +42 @@
+-            <i class="fas fa-envelope w-4 h-4 mr-2"></i> {{accountant.email}}
++            <i class="fas fa-envelope w-4 h-4 mr-2"></i> {{accountant?.email}}
+@@ -44 +45 @@
+-            <i class="fas fa-phone w-4 h-4 mr-2"></i> {{accountant.phoneNumber}}
++            <i class="fas fa-phone w-4 h-4 mr-2"></i> {{accountant?.phoneNumber}}
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.module.ts b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.module.ts
+index 89fba71..6d25460 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.module.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/accountant-profile.module.ts
+@@ -8,0 +9 @@ import { ReactiveFormsModule } from '@angular/forms';
++import { EnteteProfilComponent } from 'src/app/shared/components/entete-profil/entete-profil.component';
+@@ -20 +21,2 @@ import { ReactiveFormsModule } from '@angular/forms';
+-    ReactiveFormsModule
++    ReactiveFormsModule,
++    EnteteProfilComponent
+diff --git a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/update-accountant-profile/update-accountant-profile.component.html b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/update-accountant-profile/update-accountant-profile.component.html
+index 00d1a8b..85d3595 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/accountant-profile/update-accountant-profile/update-accountant-profile.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/accountant-profile/update-accountant-profile/update-accountant-profile.component.html
+@@ -9,44 +9 @@
+-      <div class="intro-y box mt-5">
+-        <div class="relative flex items-center p-5">
+-          <div class="w-12 h-12 image-fit">
+-            <img
+-              alt="user image"
+-              class="rounded-full"
+-              [src]="'data:image/png;base64,' + oldAccountant.image"
+-            />
+-          </div>
+-          <div class="ml-4 mr-auto">
+-            <div class="font-medium text-base">
+-              {{ oldAccountant.firstName }} {{ oldAccountant.lastName }}
+-            </div>
+-            <div class="text-slate-500">{{ oldAccountant.role }}</div>
+-          </div>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a
+-            class="flex items-center text-primary font-medium"
+-            routerLink="/accountant/profile"
+-          >
+-            <i class="fas fa-user w-4 h-4 mr-2"></i> View Profile
+-          </a>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a class="flex items-center" routerLink="/accountant/change-password">
+-            <i class="fas fa-lock w-4 h-4 mr-2"></i> Change password
+-          </a>
+-        </div>
+-        <div
+-          class="p-5 border-t border-slate-200/60 dark:border-darkmode-400 flex"
+-        >
+-          <button type="button" class="btn btn-primary py-1 px-2">
+-            Delete account
+-          </button>
+-          <button
+-            type="button"
+-            class="btn btn-outline-secondary py-1 px-2 ml-auto"
+-            (click)="logout()"
+-          >
+-            <i class="fas fa-sign-out-alt mr-2"></i> logout
+-          </button>
+-        </div>
+-      </div>
++      <app-entete-profil espace="accountant" pageCourante="update-profile" [profil]="oldAccountant" (deconnexion)="logout()"></app-entete-profil>
+@@ -64,0 +22 @@
++                *ngIf="profileForm"
+@@ -277,0 +236 @@
++                    *ngIf="oldAccountant"
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.html b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.html
+index bfae3e9..03fd131 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.html
+@@ -37,17 +37 @@
+-        <div class="intro-y flex flex-col-reverse sm:flex-row items-center">
+-          <div class="w-full sm:w-auto relative mr-auto mt-3 sm:mt-0">
+-            <i
+-              class="fa-solid fa-magnifying-glass w-4 h-4 absolute my-auto inset-y-0 ml-3 left-0 z-10 text-slate-500"
+-            ></i>
+-            <input
+-              type="text"
+-              class="form-control w-full sm:w-64 box px-10"
+-              placeholder="Search mail"
+-            />
+-          </div>
+-          <div class="w-full sm:w-auto flex">
+-            <button class="btn btn-primary shadow-md mr-2">
+-              Print
+-            </button>
+-          </div>
+-        </div>
++        <app-recherche-consultations [(recherche)]="recherche"></app-recherche-consultations>
+@@ -62,15 +46 @@
+-              Filters
+-              <div class="dropdown ml-1" data-tw-placement="bottom-start">
+-                <button class="dropdown-toggle w-5 h-5 block">
+-                  <i class="w-5 h-5 fa-solid fa-chevron-down"></i>
+-                </button>
+-                <div class="dropdown-menu w-32">
+-                  <ul class="dropdown-content">
+-                    <li><a href="" class="dropdown-item">All</a></li>
+-                    <li><a href="" class="dropdown-item">None</a></li>
+-                    <li><a href="" class="dropdown-item">Accepted</a></li>
+-                    <li><a href="" class="dropdown-item">Rejected</a></li>
+-                    <li><a href="" class="dropdown-item">Validated</a></li>
+-                  </ul>
+-                </div>
+-              </div>
++              <app-filtres-consultations class="flex items-center" [(filtre)]="filtre"></app-filtres-consultations>
+@@ -99 +69 @@
+-              <div *ngFor="let item of acceptedConsultations"
++              <div *ngFor="let item of acceptedConsultations | filtreConsultations : recherche : filtre"
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.ts
+index 7b9482b..3d990db 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/accepted-requests/accepted-requests.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -3 +1,0 @@ import { Component, OnInit } from '@angular/core';
+-import { DomSanitizer } from '@angular/platform-browser';
+@@ -6,0 +5 @@ import { ToastService } from 'src/app/core/services/toast.service';
++import { FiltreConsultation } from '../outils/filtre-consultations';
+@@ -13,0 +13,2 @@ export class AcceptedRequestsComponent implements OnInit{
++  recherche = '';
++  filtre: FiltreConsultation = 'All';
+@@ -19 +19,0 @@ export class AcceptedRequestsComponent implements OnInit{
+-    private sanitizer: DomSanitizer,
+@@ -29 +28,0 @@ export class AcceptedRequestsComponent implements OnInit{
+-        console.log(data);
+@@ -33,3 +32,2 @@ export class AcceptedRequestsComponent implements OnInit{
+-          proposedDate: this.parseProposedDate(item.proposedDate),
+-          finalConsultationDate: this.parseSentDate(item.finalConsultationDate),
+-          // details: this.sanitizer.bypassSecurityTrustHtml(item.details),
++          proposedDate: item.proposedDate ? this.parseProposedDate(item.proposedDate) : null,
++          finalConsultationDate: item.finalConsultationDate ? this.parseSentDate(item.finalConsultationDate) : null,
+@@ -38,3 +35,0 @@ export class AcceptedRequestsComponent implements OnInit{
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -70,4 +64,0 @@ export class AcceptedRequestsComponent implements OnInit{
+-    // Sanitize the HTML content
+-    // this.sanitizedDetails = this.sanitizer.bypassSecurityTrustHtml(
+-    //   item.details
+-    // );
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/consultation-validation.module.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/consultation-validation.module.ts
+index ff70e8b..bd0efbf 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/consultation-validation.module.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/consultation-validation.module.ts
+@@ -10 +10,4 @@ import { AcceptedRequestsComponent } from './accepted-requests/accepted-requests
+-import { RejectedRequestsComponent } from './rejected-requests/rejected-requests.component'
++import { RejectedRequestsComponent } from './rejected-requests/rejected-requests.component';
++import { FiltreConsultationsPipe } from './outils/filtre-consultations.pipe';
++import { FiltresConsultationsComponent } from './outils/filtres-consultations.component';
++import { RechercheConsultationsComponent } from './outils/recherche-consultations.component';
+@@ -17 +20,4 @@ import { RejectedRequestsComponent } from './rejected-requests/rejected-requests
+-    RejectedRequestsComponent
++    RejectedRequestsComponent,
++    FiltreConsultationsPipe,
++    FiltresConsultationsComponent,
++    RechercheConsultationsComponent
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.html b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.html
+index d0d3f67..a965da8 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.html
+@@ -40,17 +40 @@
+-      <div class="intro-y flex flex-col-reverse sm:flex-row items-center">
+-        <div class="w-full sm:w-auto relative mr-auto mt-3 sm:mt-0">
+-          <i
+-            class="fa-solid fa-magnifying-glass w-4 h-4 absolute my-auto inset-y-0 ml-3 left-0 z-10 text-slate-500"
+-          ></i>
+-          <input
+-            type="text"
+-            class="form-control w-full sm:w-64 box px-10"
+-            placeholder="Search mail"
+-          />
+-        </div>
+-        <div class="w-full sm:w-auto flex">
+-          <button class="btn btn-primary shadow-md mr-2">
+-            Print
+-          </button>
+-        </div>
+-      </div>
++      <app-recherche-consultations [(recherche)]="recherche"></app-recherche-consultations>
+@@ -65,15 +49 @@
+-            Filters
+-            <div class="dropdown ml-1" data-tw-placement="bottom-start">
+-              <button class="dropdown-toggle w-5 h-5 block">
+-                <i class="w-5 h-5 fa-solid fa-chevron-down"></i>
+-              </button>
+-              <div class="dropdown-menu w-32">
+-                <ul class="dropdown-content">
+-                  <li><a href="" class="dropdown-item">All</a></li>
+-                  <li><a href="" class="dropdown-item">None</a></li>
+-                  <li><a href="" class="dropdown-item">Accepted</a></li>
+-                  <li><a href="" class="dropdown-item">Rejected</a></li>
+-                  <li><a href="" class="dropdown-item">Validated</a></li>
+-                </ul>
+-              </div>
+-            </div>
++            <app-filtres-consultations class="flex items-center" [(filtre)]="filtre"></app-filtres-consultations>
+@@ -84 +54 @@
+-            <div *ngFor="let item of inProgressConsultations"
++            <div *ngFor="let item of inProgressConsultations | filtreConsultations : recherche : filtre"
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts
+index b860722..61d1d82 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts
+@@ -3 +2,0 @@ import { Component, OnInit } from '@angular/core';
+-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+@@ -6,0 +6 @@ import { ToastService } from 'src/app/core/services/toast.service';
++import { FiltreConsultation } from '../outils/filtre-consultations';
+@@ -13,0 +14,2 @@ export class InProgressConsultationsComponent implements OnInit {
++  recherche = '';
++  filtre: FiltreConsultation = 'All';
+@@ -20 +21,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-  sanitizedDetails: SafeHtml | undefined;
+@@ -24 +24,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-    private sanitizer: DomSanitizer,
+@@ -35 +34,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-        console.log(data);
+@@ -43,3 +41,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -77,3 +72,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-  sanitizeHtml(html: string): SafeHtml {
+-    return this.sanitizer.bypassSecurityTrustHtml(html);
+-  }
+@@ -93 +85,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-        console.log(data);
+@@ -98 +89,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-        console.log(err)
+@@ -115 +105,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-        console.log(data);
+@@ -121 +110,0 @@ export class InProgressConsultationsComponent implements OnInit {
+-        console.log(err)
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtre-consultations.pipe.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtre-consultations.pipe.ts
+new file mode 100644
+index 0000000..e7e7fa3
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtre-consultations.pipe.ts
+@@ -0,0 +1,10 @@
++import { Pipe, PipeTransform } from '@angular/core';
++import { FiltreConsultation, filtrerConsultations } from './filtre-consultations';
++
++/** Utilisation : *ngFor="let item of liste | filtreConsultations : recherche : filtre". */
++@Pipe({ name: 'filtreConsultations' })
++export class FiltreConsultationsPipe implements PipeTransform {
++  transform(items: any[] | null | undefined, recherche: string, filtre: FiltreConsultation): any[] {
++    return filtrerConsultations(items, recherche, filtre);
++  }
++}
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtre-consultations.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtre-consultations.ts
+new file mode 100644
+index 0000000..f311f42
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtre-consultations.ts
+@@ -0,0 +1,37 @@
++/** Choix du menu « Filters » des listes de consultations du comptable (action 22). */
++export type FiltreConsultation = 'All' | 'None' | 'Accepted' | 'Rejected' | 'Validated';
++
++export const FILTRES_CONSULTATION: FiltreConsultation[] = ['All', 'None', 'Accepted', 'Rejected', 'Validated'];
++
++/** Texte où « Search » cherche : client, comptable, sujet et détails de la demande. */
++function texteCherchable(item: any): string {
++  const personnes = [item?.sentBy, item?.sentTo]
++    .filter((p) => !!p)
++    .map((p) => `${p.firstName ?? ''} ${p.lastName ?? ''} ${p.email ?? ''}`);
++  return [...personnes, item?.subject ?? '', item?.details ?? ''].join(' ').toLowerCase();
++}
++
++/** « None » : pas encore de réponse ; « Validated » : demande traitée (acceptée ou refusée). */
++function correspondAuFiltre(item: any, filtre: FiltreConsultation): boolean {
++  switch (filtre) {
++    case 'None':
++      return item?.status === 'IN_PROGRESS';
++    case 'Accepted':
++      return item?.status === 'ACCEPTED';
++    case 'Rejected':
++      return item?.status === 'REJECTED';
++    case 'Validated':
++      return item?.status === 'ACCEPTED' || item?.status === 'REJECTED';
++    default:
++      return true;
++  }
++}
++
++/** Filtre la liste déjà affichée, sans nouvel appel à l'API. */
++export function filtrerConsultations(items: any[] | null | undefined, recherche: string,
++                                     filtre: FiltreConsultation): any[] {
++  const mots = (recherche ?? '').trim().toLowerCase();
++  return (items ?? []).filter(
++    (item) => correspondAuFiltre(item, filtre) && (!mots || texteCherchable(item).includes(mots))
++  );
++}
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtres-consultations.component.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtres-consultations.component.ts
+new file mode 100644
+index 0000000..162dd14
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/filtres-consultations.component.ts
+@@ -0,0 +1,37 @@
++import { Component, EventEmitter, Input, Output } from '@angular/core';
++import { FILTRES_CONSULTATION, FiltreConsultation } from './filtre-consultations';
++
++/**
++ * Menu « Filters » des 4 listes de consultations. Il est ouvert et fermé par Angular : le menu du thème
++ * (classe « dropdown », géré par dropdown.js) levait une erreur et ne s'ouvrait pas en v0.
++ */
++@Component({
++  selector: 'app-filtres-consultations',
++  template: `
++    Filters<span *ngIf="filtre !== 'All'" class="ml-1 text-primary">({{ filtre }})</span>
++    <div class="relative ml-1">
++      <button type="button" class="w-5 h-5 block" aria-label="Filters" [attr.aria-expanded]="ouvert"
++              (click)="ouvert = !ouvert">
++        <i class="w-5 h-5 fa-solid fa-chevron-down"></i>
++      </button>
++      <ul *ngIf="ouvert" class="absolute left-0 z-50 mt-2 w-32 box p-2">
++        <li *ngFor="let choix of options">
++          <button type="button" class="dropdown-item w-full text-left" [class.font-medium]="choix === filtre"
++                  (click)="choisir(choix)">{{ choix }}</button>
++        </li>
++      </ul>
++    </div>
++  `,
++})
++export class FiltresConsultationsComponent {
++  @Input() filtre: FiltreConsultation = 'All';
++  @Output() filtreChange = new EventEmitter<FiltreConsultation>();
++  readonly options = FILTRES_CONSULTATION;
++  ouvert = false;
++
++  choisir(choix: FiltreConsultation): void {
++    this.filtre = choix;
++    this.ouvert = false;
++    this.filtreChange.emit(choix);
++  }
++}
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/recherche-consultations.component.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/recherche-consultations.component.ts
+new file mode 100644
+index 0000000..e159681
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/outils/recherche-consultations.component.ts
+@@ -0,0 +1,32 @@
++import { Component, EventEmitter, Input, Output } from '@angular/core';
++
++/** Champ « Search » et bouton « Print » des 4 listes de consultations (défaut corrigé par l'action 22). */
++@Component({
++  selector: 'app-recherche-consultations',
++  template: `
++    <div class="intro-y flex flex-col-reverse sm:flex-row items-center">
++      <div class="w-full sm:w-auto relative mr-auto mt-3 sm:mt-0">
++        <i class="fa-solid fa-magnifying-glass w-4 h-4 absolute my-auto inset-y-0 ml-3 left-0 z-10 text-slate-500"></i>
++        <input type="text" class="form-control w-full sm:w-64 box px-10" placeholder="Search mail"
++               [value]="recherche" (input)="chercher($event)" />
++      </div>
++      <div class="w-full sm:w-auto flex">
++        <button type="button" class="btn btn-primary shadow-md mr-2" (click)="imprimer()">Print</button>
++      </div>
++    </div>
++  `,
++})
++export class RechercheConsultationsComponent {
++  @Input() recherche = '';
++  @Output() rechercheChange = new EventEmitter<string>();
++
++  chercher(evenement: Event): void {
++    this.recherche = (evenement.target as HTMLInputElement).value;
++    this.rechercheChange.emit(this.recherche);
++  }
++
++  /** Impression de la page par le navigateur (Print n'avait aucune action en v0). */
++  imprimer(): void {
++    window.print();
++  }
++}
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.html b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.html
+index c5e00f3..7ccc4b7 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.html
+@@ -37,17 +37 @@
+-        <div class="intro-y flex flex-col-reverse sm:flex-row items-center">
+-          <div class="w-full sm:w-auto relative mr-auto mt-3 sm:mt-0">
+-            <i
+-              class="fa-solid fa-magnifying-glass w-4 h-4 absolute my-auto inset-y-0 ml-3 left-0 z-10 text-slate-500"
+-            ></i>
+-            <input
+-              type="text"
+-              class="form-control w-full sm:w-64 box px-10"
+-              placeholder="Search mail"
+-            />
+-          </div>
+-          <div class="w-full sm:w-auto flex">
+-            <button class="btn btn-primary shadow-md mr-2">
+-              Print
+-            </button>
+-          </div>
+-        </div>
++        <app-recherche-consultations [(recherche)]="recherche"></app-recherche-consultations>
+@@ -62,15 +46 @@
+-              Filters
+-              <div class="dropdown ml-1" data-tw-placement="bottom-start">
+-                <button class="dropdown-toggle w-5 h-5 block">
+-                  <i class="w-5 h-5 fa-solid fa-chevron-down"></i>
+-                </button>
+-                <div class="dropdown-menu w-32">
+-                  <ul class="dropdown-content">
+-                    <li><a href="" class="dropdown-item">All</a></li>
+-                    <li><a href="" class="dropdown-item">None</a></li>
+-                    <li><a href="" class="dropdown-item">Accepted</a></li>
+-                    <li><a href="" class="dropdown-item">Rejected</a></li>
+-                    <li><a href="" class="dropdown-item">Validated</a></li>
+-                  </ul>
+-                </div>
+-              </div>
++              <app-filtres-consultations class="flex items-center" [(filtre)]="filtre"></app-filtres-consultations>
+@@ -100 +70 @@
+-              <div *ngFor="let item of rejectedConsultation"
++              <div *ngFor="let item of rejectedConsultation | filtreConsultations : recherche : filtre"
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.ts
+index c70685f..9908b1c 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/rejected-requests/rejected-requests.component.ts
+@@ -3 +2,0 @@ import { Component, OnInit } from '@angular/core';
+-import { DomSanitizer } from '@angular/platform-browser';
+@@ -6,0 +6 @@ import { ToastService } from 'src/app/core/services/toast.service';
++import { FiltreConsultation } from '../outils/filtre-consultations';
+@@ -13,0 +14,2 @@ export class RejectedRequestsComponent implements OnInit {
++  recherche = '';
++  filtre: FiltreConsultation = 'All';
+@@ -21 +22,0 @@ export class RejectedRequestsComponent implements OnInit {
+-    private sanitizer: DomSanitizer,
+@@ -31 +31,0 @@ export class RejectedRequestsComponent implements OnInit {
+-        console.log(data);
+@@ -37 +36,0 @@ export class RejectedRequestsComponent implements OnInit {
+-          // details: this.sanitizer.bypassSecurityTrustHtml(item.details),
+@@ -40,3 +38,0 @@ export class RejectedRequestsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -72,4 +67,0 @@ export class RejectedRequestsComponent implements OnInit {
+-    // Sanitize the HTML content
+-    // this.sanitizedDetails = this.sanitizer.bypassSecurityTrustHtml(
+-    //   item.details
+-    // );
+@@ -87 +78,0 @@ export class RejectedRequestsComponent implements OnInit {
+-    console.log(this.requestId)
+@@ -91 +81,0 @@ export class RejectedRequestsComponent implements OnInit {
+-console.log(this.requestId)
+@@ -94 +83,0 @@ console.log(this.requestId)
+-        console.log(data);
+@@ -99 +87,0 @@ console.log(this.requestId)
+-        console.log(err)
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.html b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.html
+index fbbf43d..efa2046 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.html
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.html
+@@ -37,17 +37 @@
+-      <div class="intro-y flex flex-col-reverse sm:flex-row items-center">
+-        <div class="w-full sm:w-auto relative mr-auto mt-3 sm:mt-0">
+-          <i
+-            class="fa-solid fa-magnifying-glass w-4 h-4 absolute my-auto inset-y-0 ml-3 left-0 z-10 text-slate-500"
+-          ></i>
+-          <input
+-            type="text"
+-            class="form-control w-full sm:w-64 box px-10"
+-            placeholder="Search mail"
+-          />
+-        </div>
+-        <div class="w-full sm:w-auto flex">
+-          <button class="btn btn-primary shadow-md mr-2">
+-            Print
+-          </button>
+-        </div>
+-      </div>
++      <app-recherche-consultations [(recherche)]="recherche"></app-recherche-consultations>
+@@ -62,15 +46 @@
+-            Filters
+-            <div class="dropdown ml-1" data-tw-placement="bottom-start">
+-              <button class="dropdown-toggle w-5 h-5 block">
+-                <i class="w-5 h-5 fa-solid fa-chevron-down"></i>
+-              </button>
+-              <div class="dropdown-menu w-32">
+-                <ul class="dropdown-content">
+-                  <li><a href="" class="dropdown-item">All</a></li>
+-                  <li><a href="" class="dropdown-item">None</a></li>
+-                  <li><a href="" class="dropdown-item">Accepted</a></li>
+-                  <li><a href="" class="dropdown-item">Rejected</a></li>
+-                  <li><a href="" class="dropdown-item">Validated</a></li>
+-                </ul>
+-              </div>
+-            </div>
++            <app-filtres-consultations class="flex items-center" [(filtre)]="filtre"></app-filtres-consultations>
+@@ -98 +68 @@
+-          <div class="intro-y" *ngFor="let item of validatedConsultations">
++          <div class="intro-y" *ngFor="let item of validatedConsultations | filtreConsultations : recherche : filtre">
+diff --git a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.ts b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.ts
+index 08068ec..7417538 100644
+--- a/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.ts
++++ b/web-client-07-06-2024/src/app/features/accountant/consultation-validation/validated-consultations/validated-consultations.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -3 +1,0 @@ import { Component, OnInit } from '@angular/core';
+-import { DomSanitizer } from '@angular/platform-browser';
+@@ -6,0 +5 @@ import { ToastService } from 'src/app/core/services/toast.service';
++import { FiltreConsultation } from '../outils/filtre-consultations';
+@@ -13,0 +13,2 @@ export class ValidatedConsultationsComponent implements OnInit {
++  recherche = '';
++  filtre: FiltreConsultation = 'All';
+@@ -19 +19,0 @@ export class ValidatedConsultationsComponent implements OnInit {
+-    private sanitizer: DomSanitizer,
+@@ -29 +28,0 @@ export class ValidatedConsultationsComponent implements OnInit {
+-        console.log(data);
+@@ -35 +33,0 @@ export class ValidatedConsultationsComponent implements OnInit {
+-          // details: this.sanitizer.bypassSecurityTrustHtml(item.details),
+@@ -38,3 +35,0 @@ export class ValidatedConsultationsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -70,4 +64,0 @@ export class ValidatedConsultationsComponent implements OnInit {
+-    // Sanitize the HTML content
+-    // this.sanitizedDetails = this.sanitizer.bypassSecurityTrustHtml(
+-    //   item.details
+-    // );
+diff --git a/web-client-07-06-2024/src/app/features/admin/accountant/accountant.component.ts b/web-client-07-06-2024/src/app/features/admin/accountant/accountant.component.ts
+index 8fa142e..1c89cd3 100644
+--- a/web-client-07-06-2024/src/app/features/admin/accountant/accountant.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/accountant/accountant.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -20 +18,0 @@ export class AccountantComponent {
+-        console.log(data);
+@@ -23,3 +20,0 @@ export class AccountantComponent {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/admin-profile/admin-profile.component.ts b/web-client-07-06-2024/src/app/features/admin/admin-profile/admin-profile.component.ts
+index bd1b9d3..328700d 100644
+--- a/web-client-07-06-2024/src/app/features/admin/admin-profile/admin-profile.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/admin-profile/admin-profile.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -26,8 +25 @@ export class AdminProfileComponent implements OnInit {
+-      this.adminService.getAdminProfile(this.email).subscribe({
+-        next: (data: any) => {
+-          console.log(data);
+-        },
+-        error: (err: HttpErrorResponse) => {
+-          console.log(err);
+-        },
+-      });
++      this.adminService.getAdminProfile(this.email).subscribe();
+diff --git a/web-client-07-06-2024/src/app/features/admin/archived-clients/archived-clients.component.ts b/web-client-07-06-2024/src/app/features/admin/archived-clients/archived-clients.component.ts
+index 0bab306..4d4d9dd 100644
+--- a/web-client-07-06-2024/src/app/features/admin/archived-clients/archived-clients.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/archived-clients/archived-clients.component.ts
+@@ -23 +22,0 @@ export class ArchivedClientsComponent implements OnInit {
+-        console.log(data);
+@@ -26,3 +24,0 @@ export class ArchivedClientsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -40 +35,0 @@ export class ArchivedClientsComponent implements OnInit {
+-        console.log(data);
+diff --git a/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.html b/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.html
+index 5ddfcb8..7aefc6c 100644
+--- a/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.html
++++ b/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.html
+@@ -98,0 +99 @@
++                  *ngIf="AdminProfile"
+@@ -105 +106 @@
+-                value="{{ AdminProfile.name }}"
++                value="{{ AdminProfile?.name }}"
+diff --git a/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.ts b/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.ts
+index 1822e4e..82fab65 100644
+--- a/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/blogs/add-blog/add-blog.component.ts
+@@ -107 +106,0 @@ export class AddBlogComponent implements OnInit {
+-          console.log(data);
+@@ -110,3 +108,0 @@ export class AddBlogComponent implements OnInit {
+-        error: (err) => {
+-          console.error('Error getting admin data', err);
+-        },
+@@ -133 +128,0 @@ export class AddBlogComponent implements OnInit {
+-        console.log(data);
+@@ -136,3 +130,0 @@ export class AddBlogComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -182 +173,0 @@ export class AddBlogComponent implements OnInit {
+-    console.log(this.blogForm.value);
+@@ -201 +191,0 @@ export class AddBlogComponent implements OnInit {
+-      console.log(this.selectedFile);
+@@ -213 +202,0 @@ export class AddBlogComponent implements OnInit {
+-      console.log(this.selectedFile);
+@@ -223,3 +211,0 @@ export class AddBlogComponent implements OnInit {
+-    reader.onerror = (error) => {
+-      console.log('Error: ', error);
+-    };
+diff --git a/web-client-07-06-2024/src/app/features/admin/blogs/blogs.component.ts b/web-client-07-06-2024/src/app/features/admin/blogs/blogs.component.ts
+index ac3d7f4..f1e8867 100644
+--- a/web-client-07-06-2024/src/app/features/admin/blogs/blogs.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/blogs/blogs.component.ts
+@@ -83 +82,0 @@ export class BlogsComponent implements OnInit {
+-        console.log(data);
+@@ -90,3 +88,0 @@ export class BlogsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/categories/categories.component.ts b/web-client-07-06-2024/src/app/features/admin/categories/categories.component.ts
+index 73247a5..e251a7b 100644
+--- a/web-client-07-06-2024/src/app/features/admin/categories/categories.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/categories/categories.component.ts
+@@ -52 +51,0 @@ export class CategoriesComponent implements OnInit {
+-        console.log(data);
+@@ -58,3 +56,0 @@ export class CategoriesComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -65,2 +61,9 @@ export class CategoriesComponent implements OnInit {
+-    const shuffled = this.images.sort(() => 0.5 - Math.random());
+-    return shuffled.slice(0, 3);
++    // Mélange de Fisher-Yates avec crypto.getRandomValues (et non Math.random, typescript:S2245, action 24)
++    const melange = [...this.images];
++    const tirages = new Uint32Array(melange.length);
++    crypto.getRandomValues(tirages);
++    for (let i = melange.length - 1; i > 0; i--) {
++      const j = tirages[i] % (i + 1);
++      [melange[i], melange[j]] = [melange[j], melange[i]];
++    }
++    return melange.slice(0, 3);
+diff --git a/web-client-07-06-2024/src/app/features/admin/clients-documents/add-files/add-files.component.ts b/web-client-07-06-2024/src/app/features/admin/clients-documents/add-files/add-files.component.ts
+index f9e105d..622fcca 100644
+--- a/web-client-07-06-2024/src/app/features/admin/clients-documents/add-files/add-files.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/clients-documents/add-files/add-files.component.ts
+@@ -84 +83,0 @@ export class AddFilesComponent implements OnInit {
+-        console.log(err);
+@@ -94 +92,0 @@ export class AddFilesComponent implements OnInit {
+-    console.log(this.selectedFile);
+diff --git a/web-client-07-06-2024/src/app/features/admin/clients-documents/clients-documents.component.ts b/web-client-07-06-2024/src/app/features/admin/clients-documents/clients-documents.component.ts
+index ed73680..59a8577 100644
+--- a/web-client-07-06-2024/src/app/features/admin/clients-documents/clients-documents.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/clients-documents/clients-documents.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -20 +18,0 @@ export class ClientsDocumentsComponent implements OnInit {
+-        console.log(data);
+@@ -26,3 +23,0 @@ export class ClientsDocumentsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/clients-documents/domiciliation-details/domiciliation-details.component.ts b/web-client-07-06-2024/src/app/features/admin/clients-documents/domiciliation-details/domiciliation-details.component.ts
+index b937a0d..8ecc94c 100644
+--- a/web-client-07-06-2024/src/app/features/admin/clients-documents/domiciliation-details/domiciliation-details.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/clients-documents/domiciliation-details/domiciliation-details.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -27 +25,0 @@ export class DomiciliationDetailsComponent implements OnInit {
+-        console.log(data);
+@@ -30,3 +27,0 @@ export class DomiciliationDetailsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/clients/clients.component.ts b/web-client-07-06-2024/src/app/features/admin/clients/clients.component.ts
+index 253c714..d42427f 100644
+--- a/web-client-07-06-2024/src/app/features/admin/clients/clients.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/clients/clients.component.ts
+@@ -26 +25,0 @@ export class ClientsComponent implements OnInit {
+-        console.log(data);
+@@ -29,3 +27,0 @@ export class ClientsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -44 +39,0 @@ export class ClientsComponent implements OnInit {
+-        console.log(data);
+diff --git a/web-client-07-06-2024/src/app/features/admin/company-creation-documents/company-creation-documents.component.ts b/web-client-07-06-2024/src/app/features/admin/company-creation-documents/company-creation-documents.component.ts
+index 43bb425..baf709b 100644
+--- a/web-client-07-06-2024/src/app/features/admin/company-creation-documents/company-creation-documents.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/company-creation-documents/company-creation-documents.component.ts
+@@ -34 +33,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-        console.log(data);
+@@ -37,3 +35,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -59 +54,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-      console.log(this.fileToUpdate);
+@@ -65,2 +60,2 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-    } catch (error) {
+-      console.error('Error fetching file:', error);
++    } catch {
++      this.toastService.showToast('error', 'Unable to load the file. Please try again later.');
+@@ -74 +68,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-          console.log(data);
+@@ -79 +72,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-          console.log(err);
+@@ -99 +91,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-    console.log(this.selectedFile);
+@@ -128 +119,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-    console.log(this.selectedFile);
+@@ -163 +153,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-    console.log(this.selectedFile);
+@@ -193 +182,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-        console.log(data);
+@@ -200 +188,0 @@ export class CompanyCreationDocumentsComponent implements OnInit {
+-        console.log(err);
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.html b/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.html
+index ff1e222..bc964c2 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.html
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.html
+@@ -3 +3 @@
+-    <canvas baseChart
++    <canvas baseChart *ngIf="barChartData.length"
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.ts b/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.ts
+index 376b5c7..4f5a45b 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/capitaux-chart/capitaux-chart.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -38 +36,0 @@ export class CapitauxChartComponent implements OnInit {
+-        console.log('Data from backend:', data);
+@@ -40,4 +37,0 @@ export class CapitauxChartComponent implements OnInit {
+-        console.log(
+-          'Range values:',
+-          data.map((item: any) => item.range)
+-        );
+@@ -53,5 +46,0 @@ export class CapitauxChartComponent implements OnInit {
+-        console.log('Mapped labels:', this.barChartLabels);
+-        console.log('Mapped data:', this.barChartData);
+-      },
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.html b/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.html
+index 0a28558..990e9be 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.html
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.html
+@@ -3 +3 @@
+-    <canvas baseChart
++    <canvas baseChart *ngIf="lineChartData.length"
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.ts b/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.ts
+index 4f299f1..3d4a56a 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/deadline-chart/deadline-chart.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -31 +29,0 @@ export class DeadlineChartComponent implements OnInit {
+-        console.log(data);
+@@ -40,3 +37,0 @@ export class DeadlineChartComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.css b/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.css
+index f13e135..188a520 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.css
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.css
+@@ -1 +0,0 @@
+-@import 'dhtmlx-gantt/codebase/dhtmlxgantt.css';
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.ts b/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.ts
+index 222c15b..65ecaf2 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -65,3 +63,0 @@ export class DeadlinesComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.html b/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.html
+index 24b0838..7f460fa 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.html
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.html
+@@ -3 +3 @@
+-    <canvas baseChart
++    <canvas baseChart *ngIf="pieChartData.length"
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.ts b/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.ts
+index 87f021a..c3427cf 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/packs-chart/packs-chart.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -40 +38,0 @@ export class PacksChartComponent implements OnInit {
+-        console.log(data);
+@@ -44,3 +41,0 @@ export class PacksChartComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.html b/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.html
+index d40d7a2..b2bb4d6 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.html
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.html
+@@ -4 +4 @@
+-    <canvas baseChart
++    <canvas baseChart *ngIf="polarAreaChartData.length"
+diff --git a/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.ts b/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.ts
+index 2412037..70b66cf 100644
+--- a/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/dashboard/reservation-chart/reservation-chart.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -53 +51,0 @@ export class ReservationChartComponent implements OnInit {
+-        console.log(data);
+@@ -57,3 +54,0 @@ export class ReservationChartComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-admin/accepted-by-admin.component.ts b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-admin/accepted-by-admin.component.ts
+index edc746f..5cdf7a6 100644
+--- a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-admin/accepted-by-admin.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-admin/accepted-by-admin.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -27 +25,0 @@ export class AcceptedByAdminComponent  implements OnInit{
+-        console.log(data);
+@@ -33,3 +30,0 @@ export class AcceptedByAdminComponent  implements OnInit{
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -56 +50,0 @@ export class AcceptedByAdminComponent  implements OnInit{
+-      console.log(this.selectedFile);
+diff --git a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-user/accepted-by-user.component.ts b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-user/accepted-by-user.component.ts
+index 353203b..0796e27 100644
+--- a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-user/accepted-by-user.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/accepted-by-user/accepted-by-user.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -27 +25,0 @@ export class AcceptedByUserComponent implements OnInit{
+-        console.log(data);
+@@ -33,3 +30,0 @@ export class AcceptedByUserComponent implements OnInit{
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -56 +50,0 @@ export class AcceptedByUserComponent implements OnInit{
+-      console.log(this.selectedFile);
+diff --git a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-request-details/domiciliation-request-details.component.ts b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-request-details/domiciliation-request-details.component.ts
+index 6f652ab..7349624 100644
+--- a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-request-details/domiciliation-request-details.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-request-details/domiciliation-request-details.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -22 +20,0 @@ export class DomiciliationRequestDetailsComponent implements OnInit {
+-      console.log(params['id']);
+@@ -33 +30,0 @@ export class DomiciliationRequestDetailsComponent implements OnInit {
+-console.log(this.domiciliationRequestDetails)
+@@ -35 +31,0 @@ console.log(this.domiciliationRequestDetails)
+-        error:(err:HttpErrorResponse)=>{console.log(err);},
+diff --git a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-requests/domiciliation-requests.component.ts b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-requests/domiciliation-requests.component.ts
+index 7872b9e..5bd9cd4 100644
+--- a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-requests/domiciliation-requests.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/domiciliation-requests/domiciliation-requests.component.ts
+@@ -32 +31,0 @@ export class DomiciliationRequestsComponent implements OnInit {
+-        console.log(data);
+@@ -38,3 +36,0 @@ export class DomiciliationRequestsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -94 +89,0 @@ export class DomiciliationRequestsComponent implements OnInit {
+-      console.log(this.selectedFile);
+diff --git a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/rejected/rejected.component.ts b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/rejected/rejected.component.ts
+index 7165279..86025f5 100644
+--- a/web-client-07-06-2024/src/app/features/admin/domiciliation-management/rejected/rejected.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/domiciliation-management/rejected/rejected.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -27 +25,0 @@ export class RejectedComponent implements OnInit{
+-        console.log(data);
+@@ -33,3 +30,0 @@ export class RejectedComponent implements OnInit{
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -56 +50,0 @@ export class RejectedComponent implements OnInit{
+-      console.log(this.selectedFile);
+diff --git a/web-client-07-06-2024/src/app/features/admin/faqs/faqs.component.ts b/web-client-07-06-2024/src/app/features/admin/faqs/faqs.component.ts
+index 99d9fed..936e021 100644
+--- a/web-client-07-06-2024/src/app/features/admin/faqs/faqs.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/faqs/faqs.component.ts
+@@ -39 +38,0 @@ export class FAQsComponent implements OnInit{
+-        console.log(data);
+@@ -42,3 +40,0 @@ export class FAQsComponent implements OnInit{
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/packs/packs.component.html b/web-client-07-06-2024/src/app/features/admin/packs/packs.component.html
+index c001c25..3a1f56c 100644
+--- a/web-client-07-06-2024/src/app/features/admin/packs/packs.component.html
++++ b/web-client-07-06-2024/src/app/features/admin/packs/packs.component.html
+@@ -14 +14 @@
+-    *ngFor="let chunk of getChunks(packs, 3)"
++    *ngFor="let chunk of getChunks(packs || [], 3)"
+diff --git a/web-client-07-06-2024/src/app/features/admin/packs/packs.component.ts b/web-client-07-06-2024/src/app/features/admin/packs/packs.component.ts
+index a4a79b4..e3d2f98 100644
+--- a/web-client-07-06-2024/src/app/features/admin/packs/packs.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/packs/packs.component.ts
+@@ -40 +39,0 @@ export class PacksComponent implements OnInit {
+-        console.log(data);
+@@ -43,3 +41,0 @@ export class PacksComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/admin/reservation/reservation.component.ts b/web-client-07-06-2024/src/app/features/admin/reservation/reservation.component.ts
+index c8984ca..f3d24d1 100644
+--- a/web-client-07-06-2024/src/app/features/admin/reservation/reservation.component.ts
++++ b/web-client-07-06-2024/src/app/features/admin/reservation/reservation.component.ts
+@@ -23 +22,0 @@ export class ReservationComponent implements OnInit {
+-        console.log(data)
+@@ -31,3 +29,0 @@ export class ReservationComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.html b/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.html
+index 820624e..5ac46e4 100644
+--- a/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.html
++++ b/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.html
+@@ -155 +155 @@
+-                  <span [innerHTML]="sanitizedDetails"></span>
++                  <span [innerHTML]="selectedConsultation.details"></span>
+diff --git a/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.ts b/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.ts
+index c990c9b..f3f406a 100644
+--- a/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/consultation/consultation.component.ts
+@@ -5 +4,0 @@ import { DarkModeService } from 'src/app/core/services/dark-mode.service';
+-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+@@ -18 +16,0 @@ export class ConsultationComponent implements OnInit {
+-  sanitizedDetails: SafeHtml | undefined;
+@@ -23 +20,0 @@ export class ConsultationComponent implements OnInit {
+-    private sanitizer: DomSanitizer,
+@@ -41,3 +37,0 @@ export class ConsultationComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -49 +42,0 @@ export class ConsultationComponent implements OnInit {
+-    console.log(this.isCancelModalOpen)
+@@ -94,4 +86,0 @@ export class ConsultationComponent implements OnInit {
+-    // Sanitize the HTML content
+-    this.sanitizedDetails = this.sanitizer.bypassSecurityTrustHtml(
+-      item.details
+-    );
+diff --git a/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.html b/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.html
+index 8605659..f8b4066 100644
+--- a/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.html
++++ b/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.html
+@@ -41 +41 @@
+-                  *ngFor="let item of blogs.slice(0, 3)"
++                  *ngFor="let item of blogs?.slice(0, 3)"
+diff --git a/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.ts b/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.ts
+index 6e8d989..b47c82d 100644
+--- a/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/domiciliation/domiciliation-request/domiciliation-request.component.ts
+@@ -7,0 +8,6 @@ import { UsersService } from 'src/app/core/services/users.service';
++const MO = 1024 * 1024;
++// L'API refuse une requête de plus de 10 Mo : spring.servlet.multipart.max-request-size=10MB dans
++// api/src/main/resources/application.properties (10 485 760 octets). Cette taille compte toute la requête, partie
++// JSON et séparateurs multipart compris : 512 Ko de marge pour les fichiers.
++const TAILLE_MAX_FICHIERS = 9.5 * MO;
++
+@@ -37,0 +44,2 @@ export class DomiciliationRequestComponent implements OnInit {
++      // Ces 4 validateurs équivalent à ^\d{8}$ (exactement 8 chiffres, 0 en tête accepté) : même règle que l'API,
++      // DomiciliationPostRequest.cin (action 5). Gardés tels quels pour garder un message précis par erreur.
+@@ -66 +74,3 @@ export class DomiciliationRequestComponent implements OnInit {
+-    console.log(this.domiciliationForm.value);
++    if (this.fichiersTropVolumineux()) {
++      return;
++    }
+@@ -204 +213,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(this.selectedCINFile);
+@@ -208 +216,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(this.selectedDenominationFile);
+@@ -212 +219,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(this.selectedExtractRneFile);
+@@ -216 +222,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(this.selectedPvChangeAddressFile);
+@@ -220 +225,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(this.selectedOldBusinessLicenceFile);
+@@ -224 +228,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(this.selectedOldExDeclaFile);
+@@ -228,0 +233,23 @@ export class DomiciliationRequestComponent implements OnInit {
++  // Taille totale des fichiers contrôlée avant l'envoi (action 5, cas 5 de
++  // docs/mesures/v0/defauts/defaut-envoi-domiciliation-v0.md : sans contrôle, la connexion était coupée sans réponse).
++  // Seuls les fichiers envoyés pour le parcours choisi comptent, comme dans submitForm.
++  private fichiersTropVolumineux(): boolean {
++    const legalForm = this.domiciliationForm.get('legalForm')?.value;
++    const fichiers: (File | undefined)[] = [this.selectedCINFile, this.selectedDenominationFile];
++    if (legalForm === 'Corporation') {
++      fichiers.push(this.selectedExtractRneFile);
++    }
++    if (legalForm === 'Corporation' && this.domiciliationForm.get('companyStatus')?.value === 'Transfer') {
++      fichiers.push(this.selectedPvChangeAddressFile, this.selectedOldBusinessLicenceFile, this.selectedOldExDeclaFile);
++    }
++    const total = fichiers.reduce((somme, fichier) => somme + (fichier?.size ?? 0), 0);
++    if (total <= TAILLE_MAX_FICHIERS) {
++      return false;
++    }
++    const totalMo = Math.ceil((total / MO) * 10) / 10; // arrondi au dixième supérieur : jamais « 9.5 » au-delà de 9,5 Mo
++    this.toastService.showToast(
++      'error',
++      `Files too large: ${totalMo} MB in total, maximum ${TAILLE_MAX_FICHIERS / MO} MB for all files. Please choose smaller files.`
++    );
++    return true;
++  }
+@@ -232 +258,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(data);
+@@ -235,3 +260,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+@@ -376 +398,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-        console.log(data)
+@@ -379,3 +400,0 @@ export class DomiciliationRequestComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts b/web-client-07-06-2024/src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts
+index 5de0570..4d2ddd0 100644
+--- a/web-client-07-06-2024/src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts
+@@ -50 +49,0 @@ export class MyDomiciliationRequestsComponent {
+-        console.log(this.domiciliations);
+@@ -95 +93,0 @@ export class MyDomiciliationRequestsComponent {
+-    console.log(item);
+@@ -163 +160,0 @@ export class MyDomiciliationRequestsComponent {
+-          console.log(data);
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.html b/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.html
+index 7357128..0884b46 100644
+--- a/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.html
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.html
+@@ -11,0 +12 @@
++  <app-etat-chargement [etat]="etat" messageVide="No blogs yet."></app-etat-chargement>
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.ts b/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.ts
+index c5e7b40..a8bbf1d 100644
+--- a/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/all-blogs/all-blogs.component.ts
+@@ -1,4 +1,10 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+-import { ClientService } from 'src/app/core/services/client.service';
+-import { ToastService } from 'src/app/core/services/toast.service';
++import { Component, OnInit } from '@angular/core';
++import { forkJoin } from 'rxjs';
++import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
++import { DateApi, dateDeLApi } from 'src/app/core/utils/date-api';
++import {
++  EtatChargement,
++  EtatRequete,
++  etatListe,
++} from 'src/app/shared/components/etat-chargement/etat-chargement.component';
++import { BlogsEnregistres } from '../blogs-enregistres';
+@@ -11 +17 @@ import { ToastService } from 'src/app/core/services/toast.service';
+-export class AllBlogsComponent implements OnInit {
++export class AllBlogsComponent extends BlogsEnregistres implements OnInit {
+@@ -14,8 +20,3 @@ export class AllBlogsComponent implements OnInit {
+-  constructor(
+-    private clientService: ClientService,
+-    private cdr: ChangeDetectorRef,
+-    private toastService:ToastService
+-  ) {}
+-  ngOnInit(): void {
+-    this.getAllBlogs();
+-    this.getSavedBlogs();
++  requete: EtatRequete = 'chargement';
++  get etat(): EtatChargement {
++    return etatListe(this.requete, this.blogs);
+@@ -23,6 +24,9 @@ export class AllBlogsComponent implements OnInit {
+-  getAllBlogs() {
+-    this.clientService.getAllBlogs().subscribe({
+-      next: (data: any) => {
+-        console.log(data);
+-        this.blogs = data;
+-        this.blogs = data.map((item: any) => ({
++  ngOnInit(): void {
++    this.chargerBlogs();
++  }
++  // Les deux listes sont chargées ensemble (forkJoin) : une seule branche « error », donc un seul toast,
++  // même si les deux requêtes échouent. Source : https://rxjs.dev/api/index/function/forkJoin
++  chargerBlogs() {
++    forkJoin([this.clientService.getAllBlogs(), this.clientService.getSavedBlogs()]).subscribe({
++      next: ([blogs, enregistres]) => {
++        this.blogs = (blogs as { createdAt: DateApi }[]).map((item) => ({
+@@ -30 +34 @@ export class AllBlogsComponent implements OnInit {
+-          createdAt: this.parseSentDate(item.createdAt),
++          createdAt: dateDeLApi(item.createdAt),
+@@ -31,0 +36,2 @@ export class AllBlogsComponent implements OnInit {
++        this.savedBlogs = enregistres as unknown[];
++        this.requete = 'pret';
+@@ -33,37 +39,3 @@ export class AllBlogsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+-    });
+-  }
+-  getSavedBlogs() {
+-    this.clientService.getSavedBlogs().subscribe({
+-      next: (data: any) => {
+-        this.savedBlogs = data;
+-      },
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+-    });
+-  }
+-  parseSentDate(dateTimeArray: any[]): Date {
+-    const [year, month, day, hour, minute, second, milliseconds] =
+-      dateTimeArray;
+-    return new Date(
+-      year,
+-      month - 1,
+-      day,
+-      hour,
+-      minute,
+-      second,
+-      milliseconds / 1000000
+-    );
+-  }
+-  saveBlog(id: any) {
+-    this.clientService.saveBlog(id).subscribe({
+-      next: (data: any) => {
+-        this.savedBlogs.push({ id }); // Ensure you push the correct structure of data
+-        this.cdr.detectChanges();
+-        this.toastService.showToast("success",'Blog saved successfully')
+-      },
+-      error: (err: HttpErrorResponse) => {
+-        this.handleError(err);
++      error: () => {
++        this.requete = 'erreur';
++        this.toastService.showToast('error', MESSAGE_CHARGEMENT_IMPOSSIBLE);
+@@ -73,33 +44,0 @@ export class AllBlogsComponent implements OnInit {
+-
+-  unsaveBlog(id: any) {
+-    this.clientService.unSaveBlog(id).subscribe({
+-      next: (data: any) => {
+-        this.savedBlogs = this.savedBlogs.filter((blog) => blog.id !== id); 
+-        this.toastService.showToast("warning",'Blog unsaved successfully')
+-
+-      },
+-      error: (err: HttpErrorResponse) => {
+-        this.handleError(err);
+-      },
+-    });
+-  }
+-  isBlogSaved(id: any): boolean {
+-    return this.savedBlogs.some((blog) => blog.id === id); // Check if the blog is in the saved blogs list
+-  }
+-
+-  toggleSave(blog: any) {
+-    if (this.isBlogSaved(blog.id)) {
+-      this.unsaveBlog(blog.id);
+-    } else {
+-      this.saveBlog(blog.id);
+-    }
+-  }
+-  private handleError(err: HttpErrorResponse) {
+-    let errorMessage = 'An error occurred: ';
+-    for (const key in err.error) {
+-      if (err.error.hasOwnProperty(key)) {
+-        errorMessage += `${err.error[key]} `;
+-      }
+-    }
+-    this.toastService.showToast('error', errorMessage);
+-  }
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.html b/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.html
+index b9be55b..d32c57d 100644
+--- a/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.html
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.html
+@@ -1,0 +2 @@
++  <app-etat-chargement [class.mt-20]="etat !== 'pret'" [etat]="etat" messageVide="This blog does not exist or is no longer available."></app-etat-chargement>
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.ts b/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.ts
+index 323fcc2..7124042 100644
+--- a/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/blog-details/blog-details.component.ts
+@@ -0,0 +1 @@
++import { HttpErrorResponse } from '@angular/common/http';
+@@ -2,0 +4,2 @@ import { ActivatedRoute } from '@angular/router';
++import { Subscription } from 'rxjs';
++import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
+@@ -3,0 +7,3 @@ import { ClientService } from 'src/app/core/services/client.service';
++import { ToastService } from 'src/app/core/services/toast.service';
++import { DateApi, dateDeLApi } from 'src/app/core/utils/date-api';
++import { EtatChargement } from 'src/app/shared/components/etat-chargement/etat-chargement.component';
+@@ -11,0 +18,2 @@ export class BlogDetailsComponent implements OnInit {
++  etat: EtatChargement = 'chargement';
++  private chargement?: Subscription;
+@@ -15 +23,2 @@ export class BlogDetailsComponent implements OnInit {
+-    private clientService: ClientService
++    private clientService: ClientService,
++    private toastService: ToastService
+@@ -21,0 +31,4 @@ export class BlogDetailsComponent implements OnInit {
++      // Nouvel identifiant dans l'URL : l'ancien blog n'est plus affiché et sa réponse, si elle arrive, est ignorée
++      this.blog = undefined;
++      this.etat = 'chargement';
++      this.chargement?.unsubscribe();
+@@ -24,3 +37,15 @@ export class BlogDetailsComponent implements OnInit {
+-        this.clientService.getBlogByID(blogId).subscribe((data: any) => {
+-          this.blog = data;
+-          console.log('Fetched Blog Details:', this.blog);
++        this.chargement = this.clientService.getBlogByID(blogId).subscribe({
++          next: (data) => {
++            const blog = data as { createdAt: DateApi };
++            this.blog = { ...blog, createdAt: dateDeLApi(blog.createdAt) }; // tableau de l'API : refusé par DatePipe
++            this.etat = 'pret';
++          },
++          error: (err: HttpErrorResponse) => {
++            // 404 : le blog n'existe pas, ce n'est pas une panne (message dans la page, sans toast)
++            if (err.status === 404) {
++              this.etat = 'vide';
++              return;
++            }
++            this.etat = 'erreur';
++            this.toastService.showToast('error', MESSAGE_CHARGEMENT_IMPOSSIBLE);
++          },
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/blogs-enregistres.ts b/web-client-07-06-2024/src/app/features/client/favorite-blogs/blogs-enregistres.ts
+new file mode 100644
+index 0000000..568d439
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/blogs-enregistres.ts
+@@ -0,0 +1,54 @@
++import { HttpErrorResponse } from '@angular/common/http';
++import { ChangeDetectorRef, Directive } from '@angular/core';
++import { ClientService } from 'src/app/core/services/client.service';
++import { ToastService } from 'src/app/core/services/toast.service';
++
++// Enregistrer ou retirer un blog : code commun à la liste des blogs et aux favoris, avant recopié dans les deux.
++@Directive()
++export abstract class BlogsEnregistres {
++  abstract savedBlogs: { id: string }[];
++
++  constructor(
++    protected clientService: ClientService,
++    protected cdr: ChangeDetectorRef,
++    protected toastService: ToastService
++  ) {}
++
++  isBlogSaved(id: string): boolean {
++    return this.savedBlogs.some((blog) => blog.id === id);
++  }
++
++  toggleSave(blog: { id: string }) {
++    if (this.isBlogSaved(blog.id)) {
++      this.unsaveBlog(blog.id);
++    } else {
++      this.saveBlog(blog.id);
++    }
++  }
++
++  private saveBlog(id: string) {
++    this.clientService.saveBlog(id).subscribe({
++      next: () => {
++        this.savedBlogs.push({ id });
++        this.cdr.detectChanges();
++        this.toastService.showToast('success', 'Blog saved successfully');
++      },
++      error: (err: HttpErrorResponse) => this.afficherErreur(err),
++    });
++  }
++
++  private unsaveBlog(id: string) {
++    this.clientService.unSaveBlog(id).subscribe({
++      next: () => {
++        this.savedBlogs = this.savedBlogs.filter((blog) => blog.id !== id);
++        this.toastService.showToast('warning', 'Blog unsaved successfully');
++      },
++      error: (err: HttpErrorResponse) => this.afficherErreur(err),
++    });
++  }
++
++  private afficherErreur(err: HttpErrorResponse) {
++    const messages = Object.values(err.error ?? {}).join(' ');
++    this.toastService.showToast('error', `An error occurred: ${messages}`);
++  }
++}
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.html b/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.html
+index 44748d9..7cff360 100644
+--- a/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.html
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.html
+@@ -11,0 +12 @@
++    <app-etat-chargement [etat]="etat" messageVide="No saved blogs yet."></app-etat-chargement>
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.ts b/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.ts
+index 1853cde..4ada964 100644
+--- a/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.component.ts
+@@ -1,4 +1,8 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+-import { ClientService } from 'src/app/core/services/client.service';
+-import { ToastService } from 'src/app/core/services/toast.service';
++import { Component, OnInit } from '@angular/core';
++import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
++import {
++  EtatChargement,
++  EtatRequete,
++  etatListe,
++} from 'src/app/shared/components/etat-chargement/etat-chargement.component';
++import { BlogsEnregistres } from './blogs-enregistres';
+@@ -11 +15 @@ import { ToastService } from 'src/app/core/services/toast.service';
+-export class FavoriteBlogsComponent implements OnInit {
++export class FavoriteBlogsComponent extends BlogsEnregistres implements OnInit {
+@@ -13,5 +17,4 @@ export class FavoriteBlogsComponent implements OnInit {
+-  constructor(
+-    private clientService: ClientService,
+-    private cdr: ChangeDetectorRef,
+-    private toastService:ToastService
+-  ) {}
++  requete: EtatRequete = 'chargement';
++  get etat(): EtatChargement {
++    return etatListe(this.requete, this.savedBlogs);
++  }
+@@ -25,0 +29 @@ export class FavoriteBlogsComponent implements OnInit {
++        this.requete = 'pret';
+@@ -27,28 +31,3 @@ export class FavoriteBlogsComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+-    });
+-  }
+-
+-  saveBlog(id: any) {
+-    this.clientService.saveBlog(id).subscribe({
+-      next: (data: any) => {
+-        this.savedBlogs.push({ id }); 
+-        this.cdr.detectChanges();
+-        this.toastService.showToast("success",'Blog saved successfully')
+-      },
+-      error: (err: HttpErrorResponse) => {
+-        this.handleError(err);
+-      },
+-    });
+-  }
+-
+-  unsaveBlog(id: any) {
+-    this.clientService.unSaveBlog(id).subscribe({
+-      next: (data: any) => {
+-        this.savedBlogs = this.savedBlogs.filter((blog) => blog.id !== id); 
+-        this.toastService.showToast("warning",'Blog unsaved successfully')
+-
+-      },
+-      error: (err: HttpErrorResponse) => {
+-        this.handleError(err);
++      error: () => {
++        this.requete = 'erreur';
++        this.toastService.showToast('error', MESSAGE_CHARGEMENT_IMPOSSIBLE);
+@@ -58,20 +36,0 @@ export class FavoriteBlogsComponent implements OnInit {
+-  isBlogSaved(id: any): boolean {
+-    return this.savedBlogs.some((blog) => blog.id === id); 
+-  }
+-
+-  toggleSave(blog: any) {
+-    if (this.isBlogSaved(blog.id)) {
+-      this.unsaveBlog(blog.id);
+-    } else {
+-      this.saveBlog(blog.id);
+-    }
+-  }
+-  private handleError(err: HttpErrorResponse) {
+-    let errorMessage = 'An error occurred: ';
+-    for (const key in err.error) {
+-      if (err.error.hasOwnProperty(key)) {
+-        errorMessage += `${err.error[key]} `;
+-      }
+-    }
+-    this.toastService.showToast('error', errorMessage);
+-  }
+diff --git a/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.module.ts b/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.module.ts
+index f780d90..47515ac 100644
+--- a/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.module.ts
++++ b/web-client-07-06-2024/src/app/features/client/favorite-blogs/favorite-blogs.module.ts
+@@ -7,0 +8 @@ import { BlogDetailsComponent } from './blog-details/blog-details.component';
++import { EtatChargementComponent } from 'src/app/shared/components/etat-chargement/etat-chargement.component';
+@@ -18 +19,2 @@ import { BlogDetailsComponent } from './blog-details/blog-details.component';
+-    FavoriteBlogsRoutingModule
++    FavoriteBlogsRoutingModule,
++    EtatChargementComponent
+diff --git a/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.html b/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.html
+index 8b92304..b4d347d 100644
+--- a/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.html
++++ b/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.html
+@@ -9,44 +9 @@
+-      <div class="intro-y box mt-5">
+-        <div class="relative flex items-center p-5">
+-          <div class="w-12 h-12 image-fit">
+-            <img
+-              alt="user image"
+-              class="rounded-full"
+-              [src]="'data:image/png;base64,' + oldClient.image"
+-            />
+-          </div>
+-          <div class="ml-4 mr-auto">
+-            <div class="font-medium text-base">
+-              {{ oldClient.firstName }} {{ oldClient.lastName }}
+-            </div>
+-            <div class="text-slate-500">{{ oldClient.role }}</div>
+-          </div>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a
+-            class="flex items-center text-primary font-medium"
+-            routerLink="/client/profile"
+-          >
+-            <i class="fas fa-user w-4 h-4 mr-2"></i> View Profile
+-          </a>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a class="flex items-center" routerLink="/client/update-profile">
+-            <i class="fas fa-lock w-4 h-4 mr-2"></i> Update Profile
+-          </a>
+-        </div>
+-        <div
+-          class="p-5 border-t border-slate-200/60 dark:border-darkmode-400 flex"
+-        >
+-          <button type="button" class="btn btn-primary py-1 px-2">
+-            Delete account
+-          </button>
+-          <button
+-            type="button"
+-            class="btn btn-outline-secondary py-1 px-2 ml-auto"
+-            (click)="logout()"
+-          >
+-            <i class="fas fa-sign-out-alt mr-2"></i> logout
+-          </button>
+-        </div>
+-      </div>
++      <app-entete-profil espace="client" pageCourante="change-password" [profil]="oldClient" (deconnexion)="logout()"></app-entete-profil>
+diff --git a/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.ts b/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.ts
+index 0805195..a1ab121 100644
+--- a/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/profile/change-password/change-password.component.ts
+@@ -69 +68,0 @@ export class ChangePasswordComponent implements OnInit {
+-            console.log(data);
+@@ -76 +74,0 @@ export class ChangePasswordComponent implements OnInit {
+-            console.log(err);
+@@ -91 +89 @@ export class ChangePasswordComponent implements OnInit {
+-    this.authService.logout();
++    this.authService.logout().subscribe();
+@@ -95 +92,0 @@ export class ChangePasswordComponent implements OnInit {
+-    console.log(this.passwordHidden[inputId]);
+diff --git a/web-client-07-06-2024/src/app/features/client/profile/profile.component.html b/web-client-07-06-2024/src/app/features/client/profile/profile.component.html
+index 3f4474b..0b1cdf1 100644
+--- a/web-client-07-06-2024/src/app/features/client/profile/profile.component.html
++++ b/web-client-07-06-2024/src/app/features/client/profile/profile.component.html
+@@ -16,0 +17 @@
++            *ngIf="client"
+@@ -26 +27 @@
+-            {{client.firstName }} {{client.lastName}}
++            {{client?.firstName }} {{client?.lastName}}
+@@ -28 +29 @@
+-          <div class="text-slate-500">{{client.userRole.toUpperCase()}}</div>
++          <div class="text-slate-500">{{client?.userRole?.toUpperCase()}}</div>
+@@ -41 +42 @@
+-            <i class="fas fa-envelope w-4 h-4 mr-2"></i> {{client.email}}
++            <i class="fas fa-envelope w-4 h-4 mr-2"></i> {{client?.email}}
+@@ -44 +45 @@
+-            <i class="fas fa-phone w-4 h-4 mr-2"></i> {{client.phoneNumber}}
++            <i class="fas fa-phone w-4 h-4 mr-2"></i> {{client?.phoneNumber}}
+@@ -47 +48 @@
+-            <i class="fas fa-calendar-alt w-4 h-4 mr-2"></i>  {{client.birthDate | date}}
++            <i class="fas fa-calendar-alt w-4 h-4 mr-2"></i>  {{client?.birthDate | date}}
+diff --git a/web-client-07-06-2024/src/app/features/client/profile/profile.component.ts b/web-client-07-06-2024/src/app/features/client/profile/profile.component.ts
+index f7f36e0..d59fb12 100644
+--- a/web-client-07-06-2024/src/app/features/client/profile/profile.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/profile/profile.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -19,2 +17,0 @@ this.getClient()
+-const isLoggedIn = this.authService.LoggedIn();
+-console.log('Is user logged in?', isLoggedIn);
+@@ -28 +24,0 @@ console.log('Is user logged in?', isLoggedIn);
+-        console.log(data);
+@@ -32 +27,0 @@ console.log('Is user logged in?', isLoggedIn);
+-      error:(err:HttpErrorResponse)=>{console.log(err);}
+diff --git a/web-client-07-06-2024/src/app/features/client/profile/profile.module.ts b/web-client-07-06-2024/src/app/features/client/profile/profile.module.ts
+index 3fd1351..6c3416e 100644
+--- a/web-client-07-06-2024/src/app/features/client/profile/profile.module.ts
++++ b/web-client-07-06-2024/src/app/features/client/profile/profile.module.ts
+@@ -7,0 +8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
++import { EnteteProfilComponent } from 'src/app/shared/components/entete-profil/entete-profil.component';
+@@ -20 +21,2 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+-    ReactiveFormsModule
++    ReactiveFormsModule,
++    EnteteProfilComponent
+diff --git a/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.html b/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.html
+index 15a5238..9ef89f3 100644
+--- a/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.html
++++ b/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.html
+@@ -10,44 +10 @@
+-      <div class="intro-y box mt-5">
+-        <div class="relative flex items-center p-5">
+-          <div class="w-12 h-12 image-fit">
+-            <img
+-              alt="user image"
+-              class="rounded-full"
+-              [src]="'data:image/png;base64,' + oldClient.image"
+-            />
+-          </div>
+-          <div class="ml-4 mr-auto">
+-            <div class="font-medium text-base">
+-              {{ oldClient.firstName }} {{ oldClient.lastName }}
+-            </div>
+-            <div class="text-slate-500">{{ oldClient.role }}</div>
+-          </div>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a
+-            class="flex items-center text-primary font-medium"
+-            routerLink="/client/profile"
+-          >
+-            <i class="fas fa-user w-4 h-4 mr-2"></i> View Profile
+-          </a>
+-        </div>
+-        <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+-          <a class="flex items-center" routerLink="/client/change-password">
+-            <i class="fas fa-lock w-4 h-4 mr-2"></i> Change password
+-          </a>
+-        </div>
+-        <div
+-          class="p-5 border-t border-slate-200/60 dark:border-darkmode-400 flex"
+-        >
+-          <button type="button" class="btn btn-primary py-1 px-2">
+-            Delete account
+-          </button>
+-          <button
+-            type="button"
+-            class="btn btn-outline-secondary py-1 px-2 ml-auto"
+-            (click)="logout()"
+-          >
+-            <i class="fas fa-sign-out-alt mr-2"></i> logout
+-          </button>
+-        </div>
+-      </div>
++      <app-entete-profil espace="client" pageCourante="update-profile" [profil]="oldClient" (deconnexion)="logout()"></app-entete-profil>
+@@ -65,0 +23 @@
++                *ngIf="profileForm"
+@@ -324,0 +283 @@
++                    *ngIf="oldClient"
+diff --git a/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.ts b/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.ts
+index 8e47383..8111213 100644
+--- a/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.ts
++++ b/web-client-07-06-2024/src/app/features/client/profile/update-profile/update-profile.component.ts
+@@ -152 +152 @@ export class UpdateProfileComponent {
+-    this.authService.logout();
++    this.authService.logout().subscribe();
+diff --git a/web-client-07-06-2024/src/app/features/company-creation/company-creation.component.ts b/web-client-07-06-2024/src/app/features/company-creation/company-creation.component.ts
+index 65c6a23..ed73fa2 100644
+--- a/web-client-07-06-2024/src/app/features/company-creation/company-creation.component.ts
++++ b/web-client-07-06-2024/src/app/features/company-creation/company-creation.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -27 +25,0 @@ export class CompanyCreationComponent implements OnInit {
+-        console.log(data);
+@@ -30,3 +27,0 @@ export class CompanyCreationComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/faq/faq.component.ts b/web-client-07-06-2024/src/app/features/faq/faq.component.ts
+index 4cf13d0..133f9bf 100644
+--- a/web-client-07-06-2024/src/app/features/faq/faq.component.ts
++++ b/web-client-07-06-2024/src/app/features/faq/faq.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -19 +17,0 @@ export class FaqComponent implements OnInit {
+-        console.log(data);
+@@ -22,3 +19,0 @@ export class FaqComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/home/home.component.css b/web-client-07-06-2024/src/app/features/home/home.component.css
+index 4d579c7..ccdb5e1 100644
+--- a/web-client-07-06-2024/src/app/features/home/home.component.css
++++ b/web-client-07-06-2024/src/app/features/home/home.component.css
+@@ -1 +1,2 @@
+-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap');
++/* « ; » encodés en %3B : sinon Angular coupe l'URL à chaque « ; » et y insère _ngcontent (police bloquée en v0) */
++@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100%3B300%3B400%3B500%3B700%3B900&display=swap');
+@@ -3,4 +3,0 @@
+-@import url('../../../assets/home/assets/css/templatemo-chain-app-dev.css');
+-@import url('../../../assets/home/assets/css/animated.css');
+-@import url('../../../assets/home/assets/css/owl.css');
+-@import url('https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css');
+@@ -150,0 +148,5 @@
++  /* Action 8 : la règle « li:last-child » du thème est passée sous .theme-accueil et perd contre la règle
++     ci-dessus (spécificité plus faible) ; on la redonne ici pour garder la marge de v0 sous le dernier élément. */
++  .pricing-item-pro ul li:last-child {
++    margin-bottom: 0;
++  }
+diff --git a/web-client-07-06-2024/src/app/features/home/home.component.ts b/web-client-07-06-2024/src/app/features/home/home.component.ts
+index 84e87da..0ec8ad5 100644
+--- a/web-client-07-06-2024/src/app/features/home/home.component.ts
++++ b/web-client-07-06-2024/src/app/features/home/home.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -10,0 +10 @@ import { VisitorsService } from 'src/app/core/services/visitors.service';
++  host: { class: 'theme-accueil' }, // thème global limité à ce composant (src/theme-accueil.scss)
+@@ -64 +63,0 @@ export class HomeComponent implements OnInit {
+-        console.log(data);
+@@ -75,3 +73,0 @@ export class HomeComponent implements OnInit {
+-      error: (err: HttpErrorResponse) => {
+-        console.log(err);
+-      },
+diff --git a/web-client-07-06-2024/src/app/features/login/login.component.ts b/web-client-07-06-2024/src/app/features/login/login.component.ts
+index 363eefe..ea5d2f0 100644
+--- a/web-client-07-06-2024/src/app/features/login/login.component.ts
++++ b/web-client-07-06-2024/src/app/features/login/login.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -105 +103,0 @@ export class LoginComponent implements OnInit {
+-    console.log(this.signinForm.value);
+@@ -108 +105,0 @@ export class LoginComponent implements OnInit {
+-        console.log(success)
+diff --git a/web-client-07-06-2024/src/app/features/register/register.component.html b/web-client-07-06-2024/src/app/features/register/register.component.html
+index c31f0f5..f978b6f 100644
+--- a/web-client-07-06-2024/src/app/features/register/register.component.html
++++ b/web-client-07-06-2024/src/app/features/register/register.component.html
+@@ -338,13 +337,0 @@
+-                  <div
+-                    *ngIf="
+-                      signupForm.get('secretCode')?.hasError('invalidCode') &&
+-                      signupForm.get('secretCode')?.touched
+-                    "
+-                    class="text-danger"
+-                  >
+-                    Invalid code. Please try again.
+-                  </div>
+-                  <div *ngIf="verifyingCode" class="text-primary">
+-                    <i class="fas fa-spinner fa-spin"></i> Verifying code...
+-                  </div>
+-                   
+@@ -363,4 +350,2 @@
+-                        [disabled]="
+-                        !signupForm.get('secretCode')!.valid || verifyingCode
+-                      "
+-                      (click)="verifyCode()"
++                        [disabled]="!signupForm.get('code')!.value"
++                      (click)="submitCode()"
+@@ -596 +581 @@
+-                        type="submit"
++                        type="button"
+diff --git a/web-client-07-06-2024/src/app/features/register/register.component.ts b/web-client-07-06-2024/src/app/features/register/register.component.ts
+index cf53b64..72481ef 100644
+--- a/web-client-07-06-2024/src/app/features/register/register.component.ts
++++ b/web-client-07-06-2024/src/app/features/register/register.component.ts
+@@ -48 +47,0 @@ export class RegisterComponent implements OnInit {
+-  verifyingCode: boolean = false;
+@@ -159 +157,0 @@ export class RegisterComponent implements OnInit {
+-    console.log(formData);
+@@ -162 +159,0 @@ export class RegisterComponent implements OnInit {
+-        console.log(data)
+@@ -168 +164,0 @@ export class RegisterComponent implements OnInit {
+-        console.log(err)
+@@ -176,0 +173,5 @@ export class RegisterComponent implements OnInit {
++          if (err.error.message === 'Code accountant does not match') {
++            this.currentStep = 10;
++            this.codeVerificationError = true;
++            this.previousButtonDisabled = false;
++          }
+@@ -188 +188,0 @@ export class RegisterComponent implements OnInit {
+-    console.log(this.selectedFile);
+@@ -210 +209,0 @@ export class RegisterComponent implements OnInit {
+-    console.log(files);
+@@ -282,6 +280,0 @@ export class RegisterComponent implements OnInit {
+-    console.log(
+-      !this.isImageType(fileType) &&
+-        fileType !== 'application/pdf' &&
+-        fileType !== 'application/msword' &&
+-        fileType !== 'application/zip'
+-    );
+@@ -312 +305,2 @@ export class RegisterComponent implements OnInit {
+-      this.currentStep === 3 
++      this.currentStep === 3 ||
++      this.currentStep === 10
+@@ -323 +316,0 @@ export class RegisterComponent implements OnInit {
+-    console.log('skip clicked');
+@@ -335,2 +328,2 @@ export class RegisterComponent implements OnInit {
+-      .catch((error) => {
+-        console.error('Error loading default file:', error);
++      .catch(() => {
++        this.toastService.showToast('error', 'Unable to load the default image. Please try again later.');
+@@ -340,2 +333,2 @@ export class RegisterComponent implements OnInit {
+-  verifyCode() {
+-    this.verifyingCode = true;
++  // Le code est vérifié par l'API à l'envoi du formulaire : le navigateur ne connaît pas la valeur attendue.
++  submitCode() {
+@@ -343,13 +336 @@ export class RegisterComponent implements OnInit {
+-
+-    setTimeout(() => {
+-      const enteredCode = this.signupForm.get('code')?.value;
+-      const expectedCode = 'abcd';
+-
+-      if (enteredCode === expectedCode) {
+-        this.goToStep(1);
+-      } else {
+-        this.codeVerificationError = true;
+-        this.previousButtonDisabled = false;
+-      }
+-      this.verifyingCode = false;
+-    }, 2000);
++    this.goToStep(1);
+@@ -428,2 +408,0 @@ export class RegisterComponent implements OnInit {
+-    } else {
+-      console.error("Animation container element not found.");
+diff --git a/web-client-07-06-2024/src/app/features/reset-password/reset-password.component.ts b/web-client-07-06-2024/src/app/features/reset-password/reset-password.component.ts
+index 8533b92..9de5844 100644
+--- a/web-client-07-06-2024/src/app/features/reset-password/reset-password.component.ts
++++ b/web-client-07-06-2024/src/app/features/reset-password/reset-password.component.ts
+@@ -65 +64,0 @@ export class ResetPasswordComponent {
+-        console.log(err)
+diff --git a/web-client-07-06-2024/src/app/layouts/admin/admin.component.html b/web-client-07-06-2024/src/app/layouts/admin/admin.component.html
+index 393c1ad..49a5051 100644
+--- a/web-client-07-06-2024/src/app/layouts/admin/admin.component.html
++++ b/web-client-07-06-2024/src/app/layouts/admin/admin.component.html
+@@ -56,0 +57 @@
++                *ngIf="AdminProfile"
+@@ -69 +70 @@
+-                {{ AdminProfile.name }}
++                {{ AdminProfile?.name || 'Admin' }}
+@@ -75 +76 @@
+-                {{ AdminProfile.email }}
++                {{ AdminProfile?.email }}
+diff --git a/web-client-07-06-2024/src/app/layouts/admin/admin.component.ts b/web-client-07-06-2024/src/app/layouts/admin/admin.component.ts
+index ca3d95f..185879b 100644
+--- a/web-client-07-06-2024/src/app/layouts/admin/admin.component.ts
++++ b/web-client-07-06-2024/src/app/layouts/admin/admin.component.ts
+@@ -101 +100,0 @@ export class AdminComponent {
+-            console.log(data)
+@@ -106,2 +105,3 @@ export class AdminComponent {
+-          error: (err) => {
+-            console.error('Error getting admin data', err);
++          error: () => {
++            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
++            // global afficherait son toast en plus de celui de la page.
+diff --git a/web-client-07-06-2024/src/app/layouts/auth-admin/auth-admin.component.ts b/web-client-07-06-2024/src/app/layouts/auth-admin/auth-admin.component.ts
+index daed333..737cde4 100644
+--- a/web-client-07-06-2024/src/app/layouts/auth-admin/auth-admin.component.ts
++++ b/web-client-07-06-2024/src/app/layouts/auth-admin/auth-admin.component.ts
+@@ -1 +0,0 @@
+-import { HttpErrorResponse } from '@angular/common/http';
+@@ -45 +43,0 @@ export class AuthAdminComponent {
+-    console.log(this.signinForm.value);
+@@ -48 +45,0 @@ export class AuthAdminComponent {
+-        console.log(success)
+diff --git a/web-client-07-06-2024/src/app/shared/components/entete-profil/entete-profil.component.html b/web-client-07-06-2024/src/app/shared/components/entete-profil/entete-profil.component.html
+new file mode 100644
+index 0000000..69d0ff4
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/shared/components/entete-profil/entete-profil.component.html
+@@ -0,0 +1,45 @@
++<div class="intro-y box mt-5">
++  <div class="relative flex items-center p-5">
++    <div class="w-12 h-12 image-fit">
++      <img
++        *ngIf="profil"
++        alt="user image"
++        class="rounded-full"
++        [src]="'data:image/png;base64,' + profil.image"
++      />
++    </div>
++    <div class="ml-4 mr-auto">
++      <div class="font-medium text-base">
++        {{ profil?.firstName }} {{ profil?.lastName }}
++      </div>
++      <div class="text-slate-500">{{ profil?.role }}</div>
++    </div>
++  </div>
++  <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
++    <a
++      class="flex items-center text-primary font-medium"
++      [routerLink]="'/' + espace + '/profile'"
++    >
++      <i class="fas fa-user w-4 h-4 mr-2"></i> View Profile
++    </a>
++  </div>
++  <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
++    <a class="flex items-center" [routerLink]="'/' + espace + '/' + autreLien.page">
++      <i class="fas fa-lock w-4 h-4 mr-2"></i> {{ autreLien.texte }}
++    </a>
++  </div>
++  <div
++    class="p-5 border-t border-slate-200/60 dark:border-darkmode-400 flex"
++  >
++    <button type="button" class="btn btn-primary py-1 px-2">
++      Delete account
++    </button>
++    <button
++      type="button"
++      class="btn btn-outline-secondary py-1 px-2 ml-auto"
++      (click)="deconnexion.emit()"
++    >
++      <i class="fas fa-sign-out-alt mr-2"></i> logout
++    </button>
++  </div>
++</div>
+diff --git a/web-client-07-06-2024/src/app/shared/components/entete-profil/entete-profil.component.ts b/web-client-07-06-2024/src/app/shared/components/entete-profil/entete-profil.component.ts
+new file mode 100644
+index 0000000..8791524
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/shared/components/entete-profil/entete-profil.component.ts
+@@ -0,0 +1,36 @@
++import { NgIf } from '@angular/common';
++import { Component, EventEmitter, Input, Output } from '@angular/core';
++import { RouterLink } from '@angular/router';
++
++/** Champs du profil affichés dans l'en-tête (réponse de api/clients/<email> ou api/accountants/<email>). */
++export interface ProfilEntete {
++  firstName?: string;
++  lastName?: string;
++  role?: string;
++  image?: string;
++}
++
++// En-tête des pages update-profile et change-password, côté client et côté comptable : il était recopié dans
++// les 4 gabarits (duplication du nouveau code à 10,26 % sur la PR 68, action 5). Composant autonome, importé par
++// les deux modules de profil. Le profil peut être absent tant que la requête n'a pas répondu.
++// Sources : https://v15.angular.io/guide/standalone-components et https://v15.angular.io/guide/inputs-outputs
++@Component({
++  selector: 'app-entete-profil',
++  standalone: true,
++  imports: [NgIf, RouterLink],
++  templateUrl: './entete-profil.component.html',
++  styles: [':host { display: block; }'],
++})
++export class EnteteProfilComponent {
++  @Input() profil?: ProfilEntete;
++  @Input() espace: 'client' | 'accountant' = 'client';
++  @Input() pageCourante: 'update-profile' | 'change-password' = 'update-profile';
++  @Output() deconnexion = new EventEmitter<void>();
++
++  /** Second lien : vers l'autre page du profil (mêmes textes qu'avant). */
++  get autreLien(): { page: string; texte: string } {
++    return this.pageCourante === 'update-profile'
++      ? { page: 'change-password', texte: 'Change password' }
++      : { page: 'update-profile', texte: 'Update Profile' };
++  }
++}
+diff --git a/web-client-07-06-2024/src/app/shared/components/etat-chargement/etat-chargement.component.html b/web-client-07-06-2024/src/app/shared/components/etat-chargement/etat-chargement.component.html
+new file mode 100644
+index 0000000..56316ec
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/shared/components/etat-chargement/etat-chargement.component.html
+@@ -0,0 +1,3 @@
++<div *ngIf="etat === 'chargement'" role="status" class="box p-5 mt-5 text-slate-500">Loading...</div>
++<div *ngIf="etat === 'vide'" role="status" class="box p-5 mt-5 text-slate-500">{{ messageVide }}</div>
++<div *ngIf="etat === 'erreur'" role="alert" class="box p-5 mt-5 text-danger">{{ messageErreur }}</div>
+diff --git a/web-client-07-06-2024/src/app/shared/components/etat-chargement/etat-chargement.component.ts b/web-client-07-06-2024/src/app/shared/components/etat-chargement/etat-chargement.component.ts
+new file mode 100644
+index 0000000..7362036
+--- /dev/null
++++ b/web-client-07-06-2024/src/app/shared/components/etat-chargement/etat-chargement.component.ts
+@@ -0,0 +1,31 @@
++import { NgIf } from '@angular/common';
++import { Component, Input } from '@angular/core';
++import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
++
++/** État d'une requête de chargement. */
++export type EtatRequete = 'chargement' | 'erreur' | 'pret';
++/** État affiché par une page : celui de la requête, ou « vide » quand la liste chargée est vide. */
++export type EtatChargement = EtatRequete | 'vide';
++
++/** L'état « vide » dépend de la liste actuelle : retirer le dernier élément affiche le message de liste vide. */
++export function etatListe(requete: EtatRequete, liste: readonly unknown[]): EtatChargement {
++  return requete === 'pret' && liste.length === 0 ? 'vide' : requete;
++}
++
++// Chargement, liste vide et erreur des pages du blog (action 5, cas 1 et 2 de docs/mesures/v0/defauts/blog.md :
++// page blanche). Un seul composant pour ne pas recopier ces messages dans chaque page. role="status" et
++// role="alert" font lire le message par les lecteurs d'écran.
++// Sources : https://v15.angular.io/guide/standalone-components
++// et https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Roles/status_role
++@Component({
++  selector: 'app-etat-chargement',
++  standalone: true,
++  imports: [NgIf],
++  templateUrl: './etat-chargement.component.html',
++  styles: [':host { display: block; }'],
++})
++export class EtatChargementComponent {
++  @Input() etat: EtatChargement = 'chargement';
++  @Input() messageVide = '';
++  readonly messageErreur = MESSAGE_CHARGEMENT_IMPOSSIBLE;
++}
+diff --git a/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css b/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css
+index fdbf16e..26f8888 100644
+--- a/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css
++++ b/web-client-07-06-2024/src/app/shared/components/footer/footer.component.css
+@@ -1 +1,2 @@
+-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap');
++/* « ; » encodés en %3B : sinon Angular coupe l'URL à chaque « ; » et y insère _ngcontent (police bloquée en v0) */
++@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@100%3B300%3B400%3B500%3B700%3B900&display=swap');
+@@ -3,4 +3,0 @@
+-@import url('../../../../assets/home/assets/css/templatemo-chain-app-dev.css');
+-@import url('../../../../assets/home/assets/css/animated.css');
+-@import url('../../../../assets/home/assets/css/owl.css');
+-@import url('https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css');
+diff --git a/web-client-07-06-2024/src/app/shared/components/footer/footer.component.ts b/web-client-07-06-2024/src/app/shared/components/footer/footer.component.ts
+index 13039dd..359c8b6 100644
+--- a/web-client-07-06-2024/src/app/shared/components/footer/footer.component.ts
++++ b/web-client-07-06-2024/src/app/shared/components/footer/footer.component.ts
+@@ -7,0 +8 @@ import { DarkModeService } from 'src/app/core/services/dark-mode.service';
++  host: { class: 'theme-accueil' }, // thème global limité à ce composant (src/theme-accueil.scss)
+diff --git a/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.html b/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.html
+index cb5f68b..e302d29 100644
+--- a/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.html
++++ b/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.html
+@@ -195,0 +196 @@
++                *ngIf="userProfile"
+@@ -202 +203 @@
+-              >{{ userProfile.firstName }}</span>
++              >{{ userProfile?.firstName || 'My account' }}</span>
+diff --git a/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.ts b/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.ts
+index 57322ad..7f701e3 100644
+--- a/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.ts
++++ b/web-client-07-06-2024/src/app/shared/components/navbar/navbar.component.ts
+@@ -89,2 +89,3 @@ export class NavbarComponent implements OnInit {
+-          error: (err) => {
+-            console.error('Error getting client data', err);
++          error: () => {
++            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
++            // global afficherait son toast en plus de celui de la page.
+@@ -101,2 +102,3 @@ export class NavbarComponent implements OnInit {
+-          error: (err) => {
+-            console.error('Error getting accountant data', err);
++          error: () => {
++            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
++            // global afficherait son toast en plus de celui de la page.
+@@ -113,2 +115,3 @@ export class NavbarComponent implements OnInit {
+-          error: (err) => {
+-            console.error('Error getting admin data', err);
++          error: () => {
++            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
++            // global afficherait son toast en plus de celui de la page.
+diff --git a/web-client-07-06-2024/src/main.ts b/web-client-07-06-2024/src/main.ts
+index c58dc05..e3f3929 100644
+--- a/web-client-07-06-2024/src/main.ts
++++ b/web-client-07-06-2024/src/main.ts
+@@ -6,2 +6 @@ import { AppModule } from './app/app.module';
+-platformBrowserDynamic().bootstrapModule(AppModule)
+-  .catch(err => console.error(err));
++platformBrowserDynamic().bootstrapModule(AppModule);
+diff --git a/web-client-07-06-2024/src/theme-accueil.scss b/web-client-07-06-2024/src/theme-accueil.scss
+new file mode 100644
+index 0000000..1ef3bf5
+--- /dev/null
++++ b/web-client-07-06-2024/src/theme-accueil.scss
+@@ -0,0 +1,22 @@
++// Thème de l'accueil et du pied de page (gabarit TemplateMo « Chain App Dev »), chargé une seule fois en style
++// global (action 8). Avant, chaque composant l'importait dans son CSS : Angular le recopiait dans chaque style
++// de composant, d'où les budgets dépassés (home 49,20 kB, footer 47,15 kB pour 4 kB) et l'échec du build de production.
++//
++// Les règles sont limitées aux descendants de .theme-accueil, classe posée sur l'hôte de HomeComponent et de
++// FooterComponent : comme avant, le thème ne touche pas les autres pages.
++// meta.load-css charge un fichier CSS sous un sélecteur :
++// https://sass-lang.com/documentation/modules/meta/#load-css
++@use 'sass:meta';
++
++.theme-accueil {
++  @include meta.load-css('assets/home/assets/css/templatemo-chain-app-dev');
++  @include meta.load-css('assets/home/assets/css/animated');
++  @include meta.load-css('assets/home/assets/css/owl');
++}
++
++// Le carrousel (composant enfant de l'accueil) n'était pas atteint par le thème quand celui-ci était encapsulé
++// dans le style de HomeComponent. Seule la règle « img { overflow: hidden } » du thème lui change une valeur
++// calculée : on rend aux images du carrousel la valeur du navigateur, comme avant.
++.theme-accueil app-carousel img {
++  overflow: revert;
++}

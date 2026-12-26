@@ -86,7 +86,7 @@ export class ChangePasswordComponent implements OnInit {
     }
   }
   logout() {
-    this.authService.logout();
+    this.authService.logout().subscribe();
   }
 
   togglePasswordVisibility(inputId: string) {

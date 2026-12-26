@@ -15,7 +15,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 17 Contrôles de sécurité absents du pipeline | S3 et S4 mesurés à la main seulement | Aucun contrôle de sécurité automatique | 2 jobs bloquants à chaque PR et chaque lundi (0 secret, total S4 = 0, 0 sans délai) | `feature/17-devsecops` |
 | 29 Supervision | aucun endpoint de santé, aucun smoke test | Mise en service manuelle, sans vérification | `/actuator/health` (MongoDB comprise) ; smoke test 4 contrôles, code 1 si l'application ne répond pas | `feature/29-supervision` |
 | 16 Livraison manuelle | DORA : ≈ 1 mise en service / mois, délai médian ≈ 2 semaines (estimé) | Aucun déploiement automatisé ni staging (H7) | Images versionnées sur GHCR, déploiement + smoke test à chaque fusion sur `main` ; retour arrière en 1 commande | `feature/16-deploiement-continu` |
-| 25 Sessions de qualité en usage | U1 : 91 % ; U2 et U3 sans valeur v0 | Pas d'environnement stable (H7) | Sessions prêtes : mêmes données de départ et même scénario sur v0 et v1 ; U1 v1, U2 et U3 **non mesurés** (réponses reçues non vérifiées, données à titre indicatif) | `feature/25-sessions-usage` |
+| 25 Sessions de qualité en usage | U1 : 91 % ; U2 et U3 sans valeur v0 | Pas d'environnement stable (H7) | Mêmes données de départ et même scénario sur v0 et v1 ; U1 v1 93,3 %, U2 sans hausse significative, SUS v1 64,0 (**cible de 68 non atteinte**) ; données fragiles, voir les limites | `feature/25-sessions-usage` |
 | 30 Documentation absente | Seulement le README par défaut d'Angular | Développeur seul, aucune documentation (H1) | `README.md` du projet, commandes rejouées depuis un clone neuf | `feature/30-readme` |
 
 ## Action 9 : le code d'inscription comptable (S3)
@@ -434,7 +434,8 @@ Pipeline (GitHub Actions) et poste, après la première livraison `develop` → 
 - Le client appelle l'API sur `http://localhost:8080` (adresse écrite dans son code) : le staging doit tourner sur la
   machine du navigateur, ports 8080 et 4200. Une seule de ces deux applications à la fois : v0 (`compose.yaml`) ou
   staging.
-- L'image du client est construite en configuration « development » tant que le build de production échoue (action 8).
+- La version `1.0.120` a été construite avec le client en configuration « development » : le build de production n'était pas
+  encore corrigé (action 8). Depuis les actions 8 et 15, l'image est construite en production.
 - Les paquets GHCR d'un compte personnel sont privés à leur création : ils ont été rendus publics à la main
   (réglage du paquet), une seule fois.
 
@@ -470,27 +471,28 @@ les sessions.
 | Scénario C1, C2, C3 rejoué par un navigateur automatique | demande envoyée, état `IN_PROGRESS` affiché | demande envoyée, état `IN_PROGRESS` affiché |
 | Durée d'affichage du message de confirmation (fin du chronomètre) | environ 5 s | environ 5 s |
 
-**Résultat : U1 v1, U2 et U3 ne sont pas mesurés au sens du contrat.** Le 26/12/2026, 7 réponses ont été reçues par le
-formulaire (4 pour v0, 3 pour v1). Elles ne suffisent pas pour conclure :
-- moins de 5 participants par version, le minimum du protocole ;
-- aucune trace des sessions n'est disponible (demandes créées dans l'application, fiches de l'observateur), et les 7
-  réponses ont été saisies en 10 minutes : le déroulement des sessions n'a pas pu être vérifié ;
-- 1 réponse v0 est la copie exacte d'une réponse v1 : écartée ;
-- 2 temps de C2 (3 s et 4 s) sont impossibles : écartés.
+**Résultat.** Le 26/12/2026, 11 réponses ont été reçues par le formulaire : 6 pour v0 et 5 pour v1. Données anonymisées :
+`docs/improve/qualite-usage/resultats-v0.csv` et `resultats-v1.csv`. Calcul :
+`python scripts/qualite_usage.py docs/improve/qualite-usage/resultats-v0.csv docs/improve/qualite-usage/resultats-v1.csv`
 
-Valeurs calculées par `scripts/qualite_usage.py` sur les 6 réponses restantes, **à titre indicatif, non retenues pour le
-contrat** :
-
-| Mesure | v0 (3 réponses) | v1 (3 réponses) | Seuil v1 | Lecture |
+| Mesure | v0 (6 réponses) | v1 (5 réponses) | Cible | Atteinte ? |
 |---|---|---|---|---|
-| U1, tâches réussies sans aide | 88,9 % (8 / 9) | 88,9 % (8 / 9) | ≥ 78 % | au-dessus du seuil, sans évolution |
-| U2, temps de C2 | 1 temps valide (124 s) | 2 temps valides (196 s et 110 s) | pas de hausse significative | test impossible |
-| U3, score SUS moyen | 53,3 | 66,7 | ≥ 68, sans baisse significative | sous le seuil ; pas de baisse significative (p = 0,81) |
+| U1, tâches réussies sans aide | 94,4 % (17 / 18) | 93,3 % (14 / 15) | ≥ 78 % | oui |
+| U2, temps de C2 (moyenne géométrique) | 138 s (4 temps) | 163 s (3 temps) | pas de hausse significative | oui (p = 0,40), à confirmer |
+| U3, score SUS moyen | 53,3 | 64,0 | ≥ 68, sans baisse significative | **non** (pas de baisse : p = 0,92) |
 
-**Interprétation.** La seule valeur vérifiée reste U1 v0 = 91 % (32 / 35, questionnaire de la phase Define, 8 répondants).
-Nous ne concluons donc pas sur l'évolution de l'utilisabilité entre v0 et v1. L'environnement, les données de départ, le
-scénario et le calcul sont prêts : il reste à refaire les sessions avec 5 personnes par version, une fiche
-d'observateur par personne, et la base de chaque version gardée comme preuve.
+**Interprétation.** Presque toutes les tâches sont réussies sans aide ; les 2 aides concernent C2, le dépôt de la demande. Le
+SUS est plus haut à v1 mais reste sous 68 : la cible U3 n'est pas atteinte. Il faudrait simplifier le formulaire de
+domiciliation. Avec si peu de réponses, l'écart entre v0 et v1 peut venir du hasard : on ne conclut pas à une amélioration.
+
+**Limites des données.**
+- 2 temps écartés des fichiers : 4 s (P01, v0), impossible pour ce formulaire, et 3 s (P08, v1), tâche faite avec aide.
+  2 autres temps n'ont pas été saisis (P03, P11). U2 repose sur 7 temps, dont un de 30 s (P05), douteux ; sans lui, p = 0,75.
+- P04 (v0) et P07 (v1) sont identiques (temps, notes et remarque). Sans cette paire, U1 v1 vaut 91,7 % et le SUS v1 65,0 :
+  les conclusions ne changent pas.
+- P01 (v0) et P10 (v1) ont le même prénom, alors que le protocole demande des personnes différentes.
+- Les réponses ont été envoyées à quelques minutes d'intervalle et il n'y a pas de fiche d'observateur : le déroulement des
+  sessions ne peut pas être vérifié.
 
 ## Action 30 : le README du projet
 

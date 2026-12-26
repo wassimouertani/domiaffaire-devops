@@ -1,0 +1,238 @@
+# Action 26, essai du tiers, étape 6 : bash infra/provisionner.sh mesure, sur le PC de Wassim (commit bb037a5), essai de la soirée (22:56 à 23:12).
+# Journal PARTIEL, recopié tel quel du bloc « Step 6: measurement log (original run, 22:56 to 23:12) » de resultats-wassim.md
+# (fichier transmis par Wassim, pas de fichier .txt d'origine). Il ne contient que la sortie du service « analyse ».
+# Terminal : MSYS2 UCRT64 (bash 5.3.15), invite « ouert@wassim UCRT64 ».
+# Lignes du script lui-même, transmises à part (première sortie de Wassim, transmise par Firas), absentes du journal :
+#   premier lancement : « ÉCHEC : SONAR_ADMIN_PASSWORD ne suit pas les règles de SonarQube (12 caractères ou plus,
+#     dont 1 majuscule, 1 minuscule, 1 chiffre et 1 caractère spécial) ; valeur non affichée »
+#   relance : « ok     : SONAR_ADMIN_PASSWORD donné (non affiché) » ; « ok     : v0 déjà lancée (projet domiaffaire) »,
+#     packs HTTP 200, <app-root> ; après ce journal : « ok     : docs/mesures inchangé »,
+#     « DIFFÉRENT  ISO 5055 valeur retenue », « ÉCHEC : au moins une mesure v0 n'est plus identique ».
+# Non transmis : les autres lignes du script (outils, ports, .env, démarrage de SonarQube) et le code de sortie.
+# Aucun secret : le mot de passe admin SonarQube et les valeurs de .env n'y figurent pas.
+# ===== journal =====
+== Préparation de SonarQube (http://host.docker.internal:9000)
+  mot de passe admin changé
+  profil DomiAffaire (java) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+  profil DomiAffaire (ts) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+== Analyse de l'API (domiaffaire-api-v0, org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382)
+  analyse traitée
+== Analyse du client (domiaffaire-web-v0, sonar-scanner-cli à empreinte fixe)
+  analyse traitée
+== SonarQube prêt
+
+################ scripts/analyse-firas.sh ################
+Node v20.19.4, npm 10.8.2
+== Code du client de v0-baseline (git archive, sans toucher au dépôt)
+== 1. SonarQube M3/M4
+SonarQube 26.10.0.133078
+== 2. ESLint (no-console, no-explicit-any)
+ESLint v8.57.1
+== 3. grep any
+  405
+== 4. Lighthouse + axe (5 pages)
+  Mode : conteneur (outils/lighthouse-mesure/Dockerfile, réseau domiaffaire_default)
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+curl: (7) Failed to connect to localhost port 4200 after 0 ms: Couldn't connect to server
+Compte client de test créé (HTTP 201)
+accueil : http://localhost:4200/ -> http://localhost:4200/
+inscription : http://localhost:4200/register -> http://localhost:4200/register
+Connexion : HTTP 200 | rôle : CLIENT
+domiciliation : http://localhost:4200/client/domiciliation-request -> http://localhost:4200/client/domiciliation-request
+blog : http://localhost:4200/client/all-blogs -> http://localhost:4200/client/all-blogs
+espace-client : http://localhost:4200/client/profile -> http://localhost:4200/client/profile
+accueil : http://localhost:4200/ | axe-core 4.14.1 | 5 règles violées, 11 éléments | {"moderate":4,"critical":1}
+inscription : http://localhost:4200/register | axe-core 4.14.1 | 4 règles violées, 9 éléments | {"critical":1,"moderate":3}
+Connexion : HTTP 200 | rôle : CLIENT
+domiciliation : http://localhost:4200/client/domiciliation-request | axe-core 4.14.1 | 5 règles violées, 7 éléments | {"serious":1,"critical":1,"moderate":3}
+blog : http://localhost:4200/client/all-blogs | axe-core 4.14.1 | 6 règles violées, 7 éléments | {"serious":1,"moderate":4,"critical":1}
+espace-client : http://localhost:4200/client/profile | axe-core 4.14.1 | 9 règles violées, 14 éléments | {"minor":2,"critical":2,"serious":1,"moderate":4}
+Chrome 158.0.8127.91, Node 22.19.0
+
+== Comparaison avec docs/mesures/v0/web
+  identique  M3 S106 + S4507 API : 5 + 2 (sonarqube/m3-api-s106-s4507.json)
+  identique  M3 m3-api-s3776 (sonarqube/m3-api-s3776.json)
+  identique  M3 m3-web-s3776 (sonarqube/m3-web-s3776.json)
+  identique  M3 m3-api-s1541 (sonarqube/m3-api-s1541.json)
+  identique  M3 m3-web-s1541 (sonarqube/m3-web-s1541.json)
+  identique  M4 ratio de dette et note api (sonarqube/m4-api.json)
+  identique  M4 ratio de dette et note web (sonarqube/m4-web.json)
+  identique  M3/M4 ESLint : no-console 152, no-explicit-any 405 (eslint-v0.json)
+  identique  M4 grep any : 405 (grep-any-v0.txt)
+  identique  Web axe accueil : mêmes règles violées (axe/axe-accueil.json)
+  identique  Web axe inscription : mêmes règles violées (axe/axe-inscription.json)
+  identique  Web axe domiciliation : mêmes règles violées (axe/axe-domiciliation.json)
+  identique  Web axe blog : mêmes règles violées (axe/axe-blog.json)
+  identique  Web axe espace-client : mêmes règles violées (axe/axe-espace-client.json)
+  Lighthouse (information, non comparé : les scores varient d'un passage à l'autre)
+    accueil : v0 28/90/96/82 ; maintenant 66/90/92/75
+    inscription : v0 69/92/100/91 ; maintenant 99/92/96/83
+    domiciliation : v0 72/88/73/73 ; maintenant 48/88/69/67
+    blog : v0 62/87/73/82 ; maintenant 81/87/69/75
+    espace-client : v0 62/83/73/82 ; maintenant 78/83/69/75
+  (sautés : SonarQube fait, Lighthouse + axe fait)
+
+== Terminé : tous les chiffres comparés sont les mêmes que dans docs/mesures/v0/web. Sorties dans /repo/analyse-sortie/firas
+
+################ scripts/analyse-ines.sh ################
+== Vérifications
+openjdk version "17.0.21.1" 2026-11-17
+Docker 26.1.1
+Python 3.10.12
+SonarQube 26.10.0.133078
+== M5 : outillage seul, avant tout test (valeur v0 = 0 test, 0 %)
+[INFO] No tests to run.
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] BUILD SUCCESS
+== S2 (13 routes), S1 (4 cas) et témoin (2 requêtes) : tests de caractérisation
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.823 s - in com.domiaffaire.api.mesures.S1ConfidentialiteTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.444 s - in com.domiaffaire.api.mesures.S2IntegriteTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.31 s - in com.domiaffaire.api.mesures.TemoinSecuriteTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+== S1 : vulnérabilités, note de sécurité et hotspots dans SonarQube
+== ISO 5055 : sonarqube-iso5055 @ eeeb61f (sans changement), puis valeur retenue
+
+Valeur ISO 5055 retenue pour 'domiaffaire-api-v0' (5581 lignes de code)
+Problèmes ouverts avec un CWE ISO 5055 (clés distinctes) : 44 (l'outil affiche 38)
+
+Caractéristique           Retenu  /KLOC  Outil brut  CWE
+Security                       2   0.36           4  CWE-570, CWE-571
+Reliability                   42   7.53          42  CWE-476
+Performance Efficiency         0    0.0           0  
+Maintainability                2   0.36           4  CWE-570, CWE-571
+
+Un problème = une occurrence, compté une fois par caractéristique (il peut compter dans deux caractéristiques, clause 6.3).
+
+COMPARAISON : DIFFÉRENT de /repo/docs/mesures/v0/iso5055/iso5055-api-v0-retenu.json
+  référence : (5581, 48, [('Security', 2), ('Reliability', 46), ('Performance Efficiency', 0), ('Maintainability', 2)])
+  obtenu    : (5581, 44, [('Security', 2), ('Reliability', 42), ('Performance Efficiency', 0), ('Maintainability', 2)])
+
+Valeur ISO 5055 retenue pour 'domiaffaire-web-v0' (37013 lignes de code)
+Problèmes ouverts avec un CWE ISO 5055 (clés distinctes) : 17 (l'outil affiche 14)
+
+Caractéristique           Retenu  /KLOC  Outil brut  CWE
+Security                      17   0.46          17  CWE-79, CWE-477
+Reliability                    0    0.0           0  
+Performance Efficiency         0    0.0           0  
+Maintainability                0    0.0           0  
+
+Un problème = une occurrence, compté une fois par caractéristique (il peut compter dans deux caractéristiques, clause 6.3).
+
+COMPARAISON : identique à /repo/docs/mesures/v0/iso5055/iso5055-web-v0-retenu.json
+
+== Comparaison avec docs/mesures/v0
+  identique  M5 nombre de tests (0)
+  identique  M5 couverture JaCoCo (tests/jacoco-v0/jacoco.csv)
+  identique  S2 (securite-tests/s2/s2-v0.csv)
+  identique  Témoin (securite-tests/s2/temoin-v0.csv)
+  identique  S1 tests (securite-tests/s1/s1-v0.csv)
+  identique  S1 SonarQube domiaffaire-api-v0 (vulnérabilités, note, hotspots)
+  identique  S1 SonarQube domiaffaire-web-v0 (vulnérabilités, note, hotspots)
+  DIFFÉRENT  ISO 5055 valeur retenue (iso5055/iso5055-*-v0-retenu.json)
+
+== Terminé avec 1 différence(s). Sorties dans /repo/analyse-sortie/ines
+
+################ scripts/analyse-rihab.sh ################
+== Vérifications
+openjdk version "17.0.21.1" 2026-11-17
+SonarQube 26.10.0.133078
+Profil par défaut java : DomiAffaire
+Profil par défaut ts : DomiAffaire
+== Code de v0-baseline (git archive)
+== M1 : S1200, S104
+== M2 : duplications
+== CK (commit 8a1ef91)
+  construction de CK (une seule fois, gardé dans ~/.m2/ck-8a1ef91)
+  /root/.m2/ck-8a1ef91/ck-0.7.1-SNAPSHOT-jar-with-dependencies.jar
+Classes (class.csv) : 130
+CBO   moyenne 6.34  max 78 (DomiAffaireServiceImpl)
+LCOM  moyenne 33.50  max 3916 (DomiAffaireService)
+DIT   moyenne 1.32  max 3 (ChatNotFoundException)
+NOC   moyenne 0.02  max 3 (UserDTO)
+WMC   moyenne 6.50  max 206 (DomiAffaireServiceImpl)
+RFC   moyenne 6.09  max 278 (DomiAffaireServiceImpl)
+LOC   moyenne 29.81  max 1179 (DomiAffaireServiceImpl)
+Classes avec DIT > 7 (M1) : 0
+=== Résumé v0 (SonarQube 26.10.0.133078) ===
+M1 S1200 (classes > 20 dépendances, API) : 4
+M1 S104 (fichiers Java > 750 lignes)     : 1
+M1 S104 (fichiers TS > 1000 lignes)      : 0
+M1 DIT > 7 (CK)                          : 0
+M2 duplications API (%)                  : 8.8
+M2 duplications client (%)               : 10.0
+== Comparaison avec docs/mesures/v0/
+  identique  Profil Java DomiAffaire (règles et seuils)
+  identique  Profil TS DomiAffaire (règles et seuils)
+  identique  M1 S1200 (m1-S1200-api-v0.json)
+  identique  M1 S104 Java (m1-S104-api-v0.json)
+  identique  M1 S104 TS (m1-S104-web-v0.json)
+  identique  M1 DomiAffaireServiceImpl (lines, ncloc, complexity)
+  identique  M2 duplications api (global)
+  identique  M2 duplications api (par fichier)
+  identique  M2 duplications web (global)
+  identique  M2 duplications web (par fichier)
+  identique  M2 blocs copiés AccountantController
+  identique  M2 blocs copiés ClientController
+  identique  M2 blocs copiés AdminController
+  identique  M2 blocs copiés UserController
+  identique  CK class.csv (hors colonne du chemin local)
+  identique  CK method.csv (hors colonne du chemin local)
+== Terminé : tout est identique. Sorties dans /repo/analyse-sortie/rihab
+
+################ scripts/analyse-wassim.sh ################
+== Vérifications
+Gitleaks v8.30.1
+Trivy 0.77.0
+Node v20.19.4, npm 10.8.2
+Python 3.10.12
+== Code de v0-baseline (git archive, sans toucher au dépôt)
+== S3 : Gitleaks (règles par défaut + règle code-acces-en-dur), historique jusqu'à v0-baseline
+10:09PM INF 1 commits scanned.
+10:09PM INF scanned ~20009436 bytes (20.01 MB) in 1m10.8s
+10:09PM WRN leaks found: 1
+== S3 : issues CWE-798 dans SonarQube
+== S3 : tests HTTP sur l'API v0 (http://api:8080)
+ 400  refusé                   Inscription comptable, mauvais code
+ 400  refusé                   Inscription comptable, sans code
+ 201  ACCEPTÉ                  Inscription comptable avec le code écrit en dur dans le code source
+ 403  refusé                   Contrôle : sans jeton
+ 200  ACCEPTÉ                  Contrôle : jeton valide
+ 403  refusé                   Jeton signé avec une autre clé
+ 403  refusé                   Jeton expiré (signé avec la bonne clé)
+ 403  refusé                   Jeton sans exp (signé avec la bonne clé)
+
+S3 (cas comptés) : 5/5 refusés. Résultats : /repo/analyse-sortie/wassim/s3/resultats-s3-v0.csv
+== S4 : npm audit (client, d'après package-lock.json)
+== S4 : Trivy (API, dépendances Maven)
+== S4 : CVSS >= 9 dont le correctif existe depuis plus d'un mois (au 2026-12-07)
+  API    CVSS >= 9 :  18   correctif depuis plus d'un mois : 18
+  client CVSS >= 9 :   5   correctif depuis plus d'un mois : 4
+  Total S4 (correctif sorti au plus tard le 2026-11-07) : 22
+== S4 : appels à bypassSecurityTrustHtml (client)
+  actifs 2, en commentaire 6
+
+== Comparaison avec docs/mesures/v0
+  identique  S3 secrets Gitleaks (securite/gitleaks-v0.json)
+  identique  S3 CWE-798 SonarQube api (securite/sonarqube/api-cwe798.json)
+  identique  S3 CWE-798 SonarQube web (securite/sonarqube/web-cwe798.json)
+  identique  S3 tests HTTP (securite-tests/s3/resultats-s3-v0.csv)
+  DIFFÉRENT  S4 npm audit, nombre par niveau (securite/npm-audit-v0.json)
+  DIFFÉRENT  S4 Trivy, nombre par niveau (securite/trivy-api-v0.json)
+  identique  S4 CVSS >= 9 avec correctif depuis plus d'un mois : 22 (securite/s4-cvss9-v0.csv)
+  identique  S4 bypassSecurityTrustHtml (2 actifs, 6 en commentaire)
+  (sautés : CWE-798 fait, tests HTTP S3 fait)
+  Note : npm audit et Trivy dépendent de la base de vulnérabilités du jour ; un écart sur ces deux lignes
+  peut venir de nouvelles alertes publiées depuis la mesure, pas d'un changement du code.
+
+== Terminé avec 2 différence(s). Sorties dans /repo/analyse-sortie/wassim
+
+################ Résumé ################
+  OK                 scripts/analyse-firas.sh
+  ÉCART OU ERREUR    scripts/analyse-ines.sh
+  OK                 scripts/analyse-rihab.sh
+  ÉCART OU ERREUR    scripts/analyse-wassim.sh
+

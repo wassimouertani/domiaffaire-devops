@@ -17,7 +17,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -33,29 +33,29 @@
         "@babel/core",
         "@babel/runtime",
         "@ngtools/webpack",
-        "babel-plugin-istanbul",
         "browserslist",
         "cacache",
         "copy-webpack-plugin",
         "critters",
         "esbuild",
-        "glob",
         "inquirer",
+        "parse5-html-rewriting-stream",
         "piscina",
         "postcss",
+        "semver",
         "terser",
         "webpack",
         "webpack-dev-middleware",
         "webpack-dev-server"
       ],
       "effects": [],
-      "range": "<=22.3.1",
+      "range": "<=22.3.2",
       "nodes": [
         "node_modules/@angular-devkit/build-angular"
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -76,7 +76,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -100,7 +100,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -134,7 +134,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/animations",
-        "version": "20.1.8",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -148,16 +148,17 @@
         "@angular-devkit/schematics",
         "@schematics/angular",
         "inquirer",
-        "pacote"
+        "pacote",
+        "semver"
       ],
       "effects": [],
-      "range": "<=1.4.0-rc.2 || 7.0.0-beta.0 - 20.3.28 || 21.0.0-next.0 - 21.2.15 || 22.0.0-next.0 - 22.0.1 || 22.1.0-next.0 - 22.1.0-rc.0",
+      "range": "<=1.4.0-rc.2 || 7.0.0-beta.0 - 22.3.0-rc.0",
       "nodes": [
         "node_modules/@angular/cli"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -317,7 +318,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/common",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -433,7 +434,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/compiler",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -455,7 +456,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/compiler-cli",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -589,7 +590,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/core",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -609,7 +610,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/forms",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -631,7 +632,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/platform-browser",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -652,7 +653,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/platform-browser-dynamic",
-        "version": "20.0.7",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -706,7 +707,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/router",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -744,7 +745,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/compiler-cli",
-        "version": "21.2.27",
+        "version": "21.2.28",
         "isSemVerMajor": true
       }
     },
@@ -839,7 +840,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -1265,7 +1266,7 @@
         "node_modules/@ckeditor/ckeditor5-engine"
       ],
       "fixAvailable": {
-        "name": "@ckeditor/ckeditor5-build-classic",
+        "name": "@ckeditor/ckeditor5-build-balloon-block",
         "version": "28.0.0",
         "isSemVerMajor": true
       }
@@ -1478,7 +1479,7 @@
         "node_modules/@ckeditor/ckeditor5-typing"
       ],
       "fixAvailable": {
-        "name": "@ckeditor/ckeditor5-build-classic",
+        "name": "@ckeditor/ckeditor5-build-balloon-block",
         "version": "28.0.0",
         "isSemVerMajor": true
       }
@@ -1578,33 +1579,13 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
-    },
-    "@npmcli/move-file": {
-      "name": "@npmcli/move-file",
-      "severity": "moderate",
-      "isDirect": false,
-      "via": [
-        "rimraf"
-      ],
-      "effects": [
-        "cacache"
-      ],
-      "range": ">=1.1.0",
-      "nodes": [
-        "node_modules/@npmcli/move-file"
-      ],
-      "fixAvailable": {
-        "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
     "@npmcli/run-script": {
       "name": "@npmcli/run-script",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": false,
       "via": [
         "node-gyp"
@@ -1618,7 +1599,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -1639,7 +1620,7 @@
     },
     "@sigstore/sign": {
       "name": "@sigstore/sign",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": false,
       "via": [
         "make-fetch-happen"
@@ -1647,19 +1628,19 @@
       "effects": [
         "sigstore"
       ],
-      "range": "<=4.1.1",
+      "range": "<=2.3.2",
       "nodes": [
         "node_modules/@sigstore/sign"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
     "@sigstore/tuf": {
       "name": "@sigstore/tuf",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": false,
       "via": [
         "tuf-js"
@@ -1667,13 +1648,13 @@
       "effects": [
         "sigstore"
       ],
-      "range": "<=4.0.2",
+      "range": "<=2.3.4",
       "nodes": [
         "node_modules/@sigstore/tuf"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -1761,7 +1742,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -2282,34 +2263,30 @@
             "vectorString": null
           },
           "range": ">=1.0.0 <1.20.0"
+        },
+        {
+          "source": 1254618,
+          "name": "axios",
+          "dependency": "axios",
+          "title": "Axios: allowAbsoluteUrls bypass can redirect requests from a slash-only baseURL",
+          "url": "https://github.com/advisories/GHSA-26pv-57r2-4g6r",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-918"
+          ],
+          "cvss": {
+            "score": 5.9,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N"
+          },
+          "range": ">=1.0.0 <1.22.0"
         }
       ],
       "effects": [],
-      "range": "1.0.0 - 1.19.0",
+      "range": "1.0.0 - 1.21.1",
       "nodes": [
         "node_modules/axios"
       ],
       "fixAvailable": true
-    },
-    "babel-plugin-istanbul": {
-      "name": "babel-plugin-istanbul",
-      "severity": "moderate",
-      "isDirect": false,
-      "via": [
-        "test-exclude"
-      ],
-      "effects": [
-        "@angular-devkit/build-angular"
-      ],
-      "range": ">=5.1.2",
-      "nodes": [
-        "node_modules/babel-plugin-istanbul"
-      ],
-      "fixAvailable": {
-        "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
     },
     "bn.js": {
       "name": "bn.js",
@@ -2808,7 +2785,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -2817,9 +2794,6 @@
       "severity": "high",
       "isDirect": false,
       "via": [
-        "@npmcli/move-file",
-        "glob",
-        "rimraf",
         "tar"
       ],
       "effects": [
@@ -2827,14 +2801,14 @@
         "make-fetch-happen",
         "pacote"
       ],
-      "range": "<=21.0.1",
+      "range": "14.0.0 - 18.0.4",
       "nodes": [
         "node_modules/cacache",
         "node_modules/make-fetch-happen/node_modules/cacache"
       ],
       "fixAvailable": {
-        "name": "@angular/cli",
-        "version": "21.2.33",
+        "name": "@angular-devkit/build-angular",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -3031,7 +3005,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -3051,7 +3025,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -3118,22 +3092,23 @@
     },
     "css-select": {
       "name": "css-select",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": false,
       "via": [
-        "css-what"
+        "css-what",
+        "domutils"
       ],
       "effects": [
         "critters",
         "svgo"
       ],
-      "range": "2.1.0 - 6.0.0",
+      "range": "<=6.0.0",
       "nodes": [
         "node_modules/css-select"
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -3200,9 +3175,105 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
+    },
+    "domutils": {
+      "name": "domutils",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1254456,
+          "name": "domutils",
+          "dependency": "domutils",
+          "title": "domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets()",
+          "url": "https://github.com/advisories/GHSA-42h4-gpjh-8xhf",
+          "severity": "high",
+          "cwe": [
+            "CWE-407"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=1.3.0 <=4.0.2"
+        },
+        {
+          "source": 1254458,
+          "name": "domutils",
+          "dependency": "domutils",
+          "title": "domutils: Deeply nested documents overflow the call stack during text extraction",
+          "url": "https://github.com/advisories/GHSA-f3vc-4w2g-4762",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": ">=1.1.0 <=4.0.2"
+        },
+        {
+          "source": 1254459,
+          "name": "domutils",
+          "dependency": "domutils",
+          "title": "domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById()",
+          "url": "https://github.com/advisories/GHSA-5pwf-qwq7-cwxj",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-674"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": ">=1.0.0 <=4.0.2"
+        },
+        {
+          "source": 1254460,
+          "name": "domutils",
+          "dependency": "domutils",
+          "title": "domutils: Comparing the positions of deeply nested nodes takes quadratic time",
+          "url": "https://github.com/advisories/GHSA-pvqx-4ghw-x6gp",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-407"
+          ],
+          "cvss": {
+            "score": 5.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+          },
+          "range": ">=1.5.0 <=4.0.2"
+        },
+        {
+          "source": 1254538,
+          "name": "domutils",
+          "dependency": "domutils",
+          "title": "domutils: Nested feed items multiply media objects in getFeed()",
+          "url": "https://github.com/advisories/GHSA-67qx-9g9r-35qr",
+          "severity": "high",
+          "cwe": [
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=2.8.0 <=4.0.2"
+        }
+      ],
+      "effects": [
+        "css-select",
+        "htmlparser2"
+      ],
+      "range": "<=4.0.2",
+      "nodes": [
+        "node_modules/domutils"
+      ],
+      "fixAvailable": false
     },
     "eazy-logger": {
       "name": "eazy-logger",
@@ -3499,7 +3570,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -3553,8 +3624,8 @@
         "node_modules/external-editor"
       ],
       "fixAvailable": {
-        "name": "@angular/cli",
-        "version": "21.2.33",
+        "name": "@angular-devkit/build-angular",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -3668,71 +3739,77 @@
             "vectorString": null
           },
           "range": ">=9.0.0 <13.0.7"
-        },
-        {
-          "source": 1251594,
-          "name": "glob",
-          "dependency": "glob",
-          "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
-          "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
-          "severity": "moderate",
-          "cwe": [
-            "CWE-20",
-            "CWE-693"
-          ],
-          "cvss": {
-            "score": 0,
-            "vectorString": null
-          },
-          "range": "<=14.0.5"
         }
       ],
-      "effects": [
-        "@angular-devkit/build-angular",
-        "cacache",
-        "globby",
-        "laravel-mix",
-        "node-gyp",
-        "rimraf",
-        "test-exclude"
-      ],
-      "range": "<=14.0.5",
+      "effects": [],
+      "range": "9.0.0 - 13.0.6",
       "nodes": [
-        "node_modules/glob",
-        "node_modules/imagemin/node_modules/glob",
         "node_modules/js-beautify/node_modules/glob",
-        "node_modules/laravel-mix/node_modules/glob",
-        "node_modules/node-gyp/node_modules/glob",
         "node_modules/read-package-json/node_modules/glob",
-        "node_modules/rimraf/node_modules/glob",
-        "node_modules/sucrase/node_modules/glob",
-        "node_modules/test-exclude/node_modules/glob"
+        "node_modules/sucrase/node_modules/glob"
       ],
-      "fixAvailable": {
-        "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
-    "globby": {
-      "name": "globby",
-      "severity": "moderate",
+    "html-loader": {
+      "name": "html-loader",
+      "severity": "high",
       "isDirect": false,
       "via": [
-        "glob"
+        "htmlparser2"
       ],
       "effects": [
-        "imagemin"
+        "laravel-mix"
       ],
-      "range": "<=10.0.2",
+      "range": "1.0.0-alpha.0 - 1.3.2",
       "nodes": [
-        "node_modules/imagemin/node_modules/globby"
+        "node_modules/html-loader"
       ],
-      "fixAvailable": {
-        "name": "laravel-mix",
-        "version": "0.12.1",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
+    },
+    "htmlparser2": {
+      "name": "htmlparser2",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "domutils"
+      ],
+      "effects": [
+        "html-loader"
+      ],
+      "range": "3.4.0 - 10.1.0",
+      "nodes": [
+        "node_modules/htmlparser2"
+      ],
+      "fixAvailable": false
+    },
+    "http-cache-semantics": {
+      "name": "http-cache-semantics",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1253783,
+          "name": "http-cache-semantics",
+          "dependency": "http-cache-semantics",
+          "title": "http-cache-semantics: improperly matches Vary wildcard values",
+          "url": "https://github.com/advisories/GHSA-f27v-pv5m-c5g6",
+          "severity": "high",
+          "cwe": [
+            "CWE-436"
+          ],
+          "cvss": {
+            "score": 5.9,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:N/A:N"
+          },
+          "range": "<4.3.0"
+        }
+      ],
+      "effects": [],
+      "range": "<4.3.0",
+      "nodes": [
+        "node_modules/http-cache-semantics"
+      ],
+      "fixAvailable": true
     },
     "http-proxy-middleware": {
       "name": "http-proxy-middleware",
@@ -3828,26 +3905,6 @@
       ],
       "fixAvailable": true
     },
-    "imagemin": {
-      "name": "imagemin",
-      "severity": "moderate",
-      "isDirect": false,
-      "via": [
-        "globby"
-      ],
-      "effects": [
-        "laravel-mix"
-      ],
-      "range": "5.0.0 - 7.0.1",
-      "nodes": [
-        "node_modules/imagemin"
-      ],
-      "fixAvailable": {
-        "name": "laravel-mix",
-        "version": "0.12.1",
-        "isSemVerMajor": true
-      }
-    },
     "inquirer": {
       "name": "inquirer",
       "severity": "low",
@@ -3864,8 +3921,8 @@
         "node_modules/inquirer"
       ],
       "fixAvailable": {
-        "name": "@angular/cli",
-        "version": "21.2.33",
+        "name": "@angular-devkit/build-angular",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -4110,11 +4167,10 @@
     },
     "laravel-mix": {
       "name": "laravel-mix",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": true,
       "via": [
-        "glob",
-        "imagemin",
+        "html-loader",
         "webpack-dev-server",
         "webpack-notifier"
       ],
@@ -4123,11 +4179,7 @@
       "nodes": [
         "node_modules/laravel-mix"
       ],
-      "fixAvailable": {
-        "name": "laravel-mix",
-        "version": "0.12.1",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
     },
     "lodash": {
       "name": "lodash",
@@ -4221,7 +4273,7 @@
     },
     "make-fetch-happen": {
       "name": "make-fetch-happen",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": false,
       "via": [
         "cacache"
@@ -4233,7 +4285,7 @@
         "sigstore",
         "tuf-js"
       ],
-      "range": "<=15.0.6",
+      "range": "7.1.1 - 14.0.0",
       "nodes": [
         "node_modules/@sigstore/sign/node_modules/make-fetch-happen",
         "node_modules/make-fetch-happen",
@@ -4243,7 +4295,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -4615,7 +4667,7 @@
       ],
       "fixAvailable": {
         "name": "ngx-cookie-service",
-        "version": "22.2.2",
+        "version": "22.2.3",
         "isSemVerMajor": true
       }
     },
@@ -4634,7 +4686,7 @@
       ],
       "fixAvailable": {
         "name": "ngx-extended-pdf-viewer",
-        "version": "32.1.4",
+        "version": "32.1.5",
         "isSemVerMajor": true
       }
     },
@@ -4972,22 +5024,6 @@
           "range": "<=1.4.0"
         },
         {
-          "source": 1245927,
-          "name": "node-forge",
-          "dependency": "node-forge",
-          "title": "Forge: X.509 pathLenConstraint not enforced by verifyCertificateChain() for CA certificates without keyUsage",
-          "url": "https://github.com/advisories/GHSA-h46v-rmh6-fq4f",
-          "severity": "moderate",
-          "cwe": [
-            "CWE-295"
-          ],
-          "cvss": {
-            "score": 5.9,
-            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N"
-          },
-          "range": "<=1.4.0"
-        },
-        {
           "source": 1245929,
           "name": "node-forge",
           "dependency": "node-forge",
@@ -5069,22 +5105,6 @@
           "range": ">=0.1.2 <=1.4.2"
         },
         {
-          "source": 1251019,
-          "name": "node-forge",
-          "dependency": "node-forge",
-          "title": "node-forge: RSA PKCS#1 v1.5 signature forgery via extra elements in nested DigestAlgorithm",
-          "url": "https://github.com/advisories/GHSA-2g46-22mc-6gwp",
-          "severity": "high",
-          "cwe": [
-            "CWE-347"
-          ],
-          "cvss": {
-            "score": 7.5,
-            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
-          },
-          "range": "<=1.4.0"
-        },
-        {
           "source": 1251036,
           "name": "node-forge",
           "dependency": "node-forge",
@@ -5117,6 +5137,38 @@
             "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
           },
           "range": "<=1.4.0"
+        },
+        {
+          "source": 1254419,
+          "name": "node-forge",
+          "dependency": "node-forge",
+          "title": "node-forge: RSA PKCS#1 v1.5 signature forgery via extra elements in nested DigestAlgorithm",
+          "url": "https://github.com/advisories/GHSA-2g46-22mc-6gwp",
+          "severity": "high",
+          "cwe": [
+            "CWE-347"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+          },
+          "range": "<=1.4.0"
+        },
+        {
+          "source": 1254583,
+          "name": "node-forge",
+          "dependency": "node-forge",
+          "title": "Forge: X.509 pathLenConstraint not enforced by verifyCertificateChain() for CA certificates without keyUsage",
+          "url": "https://github.com/advisories/GHSA-h46v-rmh6-fq4f",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-295"
+          ],
+          "cvss": {
+            "score": 5.9,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:N"
+          },
+          "range": "<=1.4.0"
         }
       ],
       "effects": [],
@@ -5131,21 +5183,19 @@
       "severity": "high",
       "isDirect": false,
       "via": [
-        "glob",
         "make-fetch-happen",
-        "rimraf",
         "tar"
       ],
       "effects": [
         "@npmcli/run-script"
       ],
-      "range": "<=12.2.0",
+      "range": "<=10.3.1",
       "nodes": [
         "node_modules/node-gyp"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -5163,15 +5213,11 @@
       "nodes": [
         "node_modules/node-notifier"
       ],
-      "fixAvailable": {
-        "name": "laravel-mix",
-        "version": "0.12.1",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
     },
     "npm-registry-fetch": {
       "name": "npm-registry-fetch",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": false,
       "via": [
         "make-fetch-happen"
@@ -5179,13 +5225,13 @@
       "effects": [
         "pacote"
       ],
-      "range": "0.0.1 - 19.1.1",
+      "range": "7.0.0 - 18.0.0",
       "nodes": [
         "node_modules/npm-registry-fetch"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -5251,15 +5297,87 @@
       "effects": [
         "@angular/cli"
       ],
-      "range": "1.0.0 - 21.5.3",
+      "range": "5.0.0 - 21.5.0",
       "nodes": [
         "node_modules/pacote"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
+    },
+    "parse5": {
+      "name": "parse5",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1253787,
+          "name": "parse5",
+          "dependency": "parse5",
+          "title": "parse5: denial of service through incorrect low-surrogate pairing",
+          "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+          "severity": "high",
+          "cwe": [
+            "CWE-248"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=7.0.0 <8.1.1"
+        }
+      ],
+      "effects": [
+        "parse5-html-rewriting-stream",
+        "parse5-sax-parser"
+      ],
+      "range": "7.0.0 - 8.1.0",
+      "nodes": [
+        "node_modules/parse5-html-rewriting-stream/node_modules/parse5",
+        "node_modules/parse5-sax-parser/node_modules/parse5"
+      ],
+      "fixAvailable": {
+        "name": "@angular-devkit/build-angular",
+        "version": "21.2.34",
+        "isSemVerMajor": true
+      }
+    },
+    "parse5-html-rewriting-stream": {
+      "name": "parse5-html-rewriting-stream",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "parse5",
+        "parse5-sax-parser"
+      ],
+      "effects": [
+        "@angular-devkit/build-angular"
+      ],
+      "range": "7.0.0 - 7.1.0",
+      "nodes": [
+        "node_modules/parse5-html-rewriting-stream"
+      ],
+      "fixAvailable": {
+        "name": "@angular-devkit/build-angular",
+        "version": "21.2.34",
+        "isSemVerMajor": true
+      }
+    },
+    "parse5-sax-parser": {
+      "name": "parse5-sax-parser",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "parse5"
+      ],
+      "effects": [],
+      "range": "7.0.0",
+      "nodes": [
+        "node_modules/parse5-sax-parser"
+      ],
+      "fixAvailable": true
     },
     "path-to-regexp": {
       "name": "path-to-regexp",
@@ -5476,7 +5594,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -5562,7 +5680,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -5587,10 +5705,27 @@
             "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
           },
           "range": "<6.1.5"
+        },
+        {
+          "source": 1254467,
+          "name": "postcss-selector-parser",
+          "dependency": "postcss-selector-parser",
+          "title": "postcss-selector-parser: Quadratic complexity in selector parsing allows CPU exhaustion",
+          "url": "https://github.com/advisories/GHSA-67xj-gfww-g738",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-407",
+            "CWE-1333"
+          ],
+          "cvss": {
+            "score": 5.9,
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=4.0.0-rc.0 <6.1.6"
         }
       ],
       "effects": [],
-      "range": "<6.1.5",
+      "range": "<=6.1.5",
       "nodes": [
         "node_modules/postcss-selector-parser"
       ],
@@ -5695,26 +5830,86 @@
       ],
       "fixAvailable": true
     },
-    "rimraf": {
-      "name": "rimraf",
+    "semver": {
+      "name": "semver",
       "severity": "moderate",
       "isDirect": false,
       "via": [
-        "glob"
+        {
+          "source": 1253088,
+          "name": "semver",
+          "dependency": "semver",
+          "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+          "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400",
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 6.2,
+            "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=7.0.0 <7.8.6"
+        },
+        {
+          "source": 1253089,
+          "name": "semver",
+          "dependency": "semver",
+          "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+          "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400",
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 6.2,
+            "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=6.0.0 <6.3.2"
+        },
+        {
+          "source": 1253090,
+          "name": "semver",
+          "dependency": "semver",
+          "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+          "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400",
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 6.2,
+            "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<5.7.3"
+        }
       ],
       "effects": [
-        "@npmcli/move-file",
-        "cacache",
-        "node-gyp",
-        "webpack-dev-server"
+        "@angular-devkit/build-angular",
+        "@angular/cli"
       ],
-      "range": "2.3.0 - 3.0.2 || 4.2.0 - 6.1.3",
+      "range": "<=5.7.2 || 6.0.0 - 6.3.1 || 7.0.0 - 7.8.5",
       "nodes": [
-        "node_modules/rimraf"
+        "node_modules/@angular/compiler-cli/node_modules/@babel/core/node_modules/semver",
+        "node_modules/@babel/core/node_modules/semver",
+        "node_modules/@babel/helper-compilation-targets/node_modules/semver",
+        "node_modules/@babel/helper-create-class-features-plugin/node_modules/semver",
+        "node_modules/@babel/helper-create-regexp-features-plugin/node_modules/semver",
+        "node_modules/@babel/helper-define-polyfill-provider/node_modules/semver",
+        "node_modules/@babel/plugin-transform-runtime/node_modules/semver",
+        "node_modules/@babel/preset-env/node_modules/semver",
+        "node_modules/babel-plugin-polyfill-corejs2/node_modules/semver",
+        "node_modules/istanbul-lib-instrument/node_modules/semver",
+        "node_modules/less/node_modules/semver",
+        "node_modules/make-dir/node_modules/semver",
+        "node_modules/semver"
       ],
       "fixAvailable": {
-        "name": "@angular/cli",
-        "version": "21.2.33",
+        "name": "@angular-devkit/build-angular",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -5817,7 +6012,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -5929,13 +6124,13 @@
       "effects": [
         "pacote"
       ],
-      "range": "<=4.1.1",
+      "range": "<=4.1.0",
       "nodes": [
         "node_modules/sigstore"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -6027,11 +6222,7 @@
       "nodes": [
         "node_modules/sockjs"
       ],
-      "fixAvailable": {
-        "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
     },
     "socks": {
       "name": "socks",
@@ -6526,22 +6717,6 @@
           "range": "<8.0.0"
         },
         {
-          "source": 1251643,
-          "name": "tar",
-          "dependency": "tar",
-          "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
-          "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
-          "severity": "high",
-          "cwe": [
-            "CWE-770"
-          ],
-          "cvss": {
-            "score": 0,
-            "vectorString": null
-          },
-          "range": "<8.0.0"
-        },
-        {
           "source": 1251785,
           "name": "tar",
           "dependency": "tar",
@@ -6574,6 +6749,22 @@
             "vectorString": null
           },
           "range": "<8.0.0"
+        },
+        {
+          "source": 1253684,
+          "name": "tar",
+          "dependency": "tar",
+          "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+          "url": "https://github.com/advisories/GHSA-9239-v992-p74f",
+          "severity": "high",
+          "cwe": [
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<8.0.0"
         }
       ],
       "effects": [
@@ -6587,7 +6778,7 @@
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -6640,7 +6831,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -6657,26 +6848,6 @@
         "node_modules/terser-webpack-plugin"
       ],
       "fixAvailable": true
-    },
-    "test-exclude": {
-      "name": "test-exclude",
-      "severity": "moderate",
-      "isDirect": false,
-      "via": [
-        "glob"
-      ],
-      "effects": [
-        "babel-plugin-istanbul"
-      ],
-      "range": ">=5.2.0",
-      "nodes": [
-        "node_modules/test-exclude"
-      ],
-      "fixAvailable": {
-        "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
     },
     "tinymce": {
       "name": "tinymce",
@@ -6817,14 +6988,14 @@
         "node_modules/tmp"
       ],
       "fixAvailable": {
-        "name": "@angular/cli",
-        "version": "21.2.33",
+        "name": "@angular-devkit/build-angular",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
     "tuf-js": {
       "name": "tuf-js",
-      "severity": "moderate",
+      "severity": "high",
       "isDirect": false,
       "via": [
         "make-fetch-happen"
@@ -6832,13 +7003,13 @@
       "effects": [
         "@sigstore/tuf"
       ],
-      "range": "<=4.1.0",
+      "range": "<=2.2.1",
       "nodes": [
         "node_modules/tuf-js"
       ],
       "fixAvailable": {
         "name": "@angular/cli",
-        "version": "21.2.33",
+        "version": "9.0.7",
         "isSemVerMajor": true
       }
     },
@@ -6873,11 +7044,7 @@
       "nodes": [
         "node_modules/uuid"
       ],
-      "fixAvailable": {
-        "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
     },
     "webpack": {
       "name": "webpack",
@@ -6942,7 +7109,7 @@
       ],
       "fixAvailable": {
         "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
+        "version": "21.2.34",
         "isSemVerMajor": true
       }
     },
@@ -6977,11 +7144,7 @@
         "node_modules/webpack-dev-middleware",
         "node_modules/webpack-dev-server/node_modules/webpack-dev-middleware"
       ],
-      "fixAvailable": {
-        "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
     },
     "webpack-dev-server": {
       "name": "webpack-dev-server",
@@ -7087,7 +7250,6 @@
           },
           "range": "<=5.2.5"
         },
-        "rimraf",
         "sockjs",
         "webpack-dev-middleware"
       ],
@@ -7100,11 +7262,7 @@
       "nodes": [
         "node_modules/webpack-dev-server"
       ],
-      "fixAvailable": {
-        "name": "@angular-devkit/build-angular",
-        "version": "21.2.33",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
     },
     "webpack-notifier": {
       "name": "webpack-notifier",
@@ -7120,11 +7278,7 @@
       "nodes": [
         "node_modules/webpack-notifier"
       ],
-      "fixAvailable": {
-        "name": "laravel-mix",
-        "version": "0.12.1",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": false
     },
     "ws": {
       "name": "ws",
@@ -7306,10 +7460,10 @@
     "vulnerabilities": {
       "info": 0,
       "low": 13,
-      "moderate": 86,
-      "high": 47,
+      "moderate": 73,
+      "high": 62,
       "critical": 7,
-      "total": 153
+      "total": 155
     },
     "dependencies": {
       "prod": 169,

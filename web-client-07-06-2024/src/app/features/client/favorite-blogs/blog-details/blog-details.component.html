@@ -1,4 +1,5 @@
 <div class="content">
+  <app-etat-chargement [class.mt-20]="etat !== 'pret'" [etat]="etat" messageVide="This blog does not exist or is no longer available."></app-etat-chargement>
   <div class="intro-y news xl:w-3/5 p-5 box mt-8" *ngIf="blog">
     <!-- BEGIN: Blog Layout -->
     <h2 class="intro-y font-medium text-xl sm:text-2xl">{{ blog.title }}</h2>

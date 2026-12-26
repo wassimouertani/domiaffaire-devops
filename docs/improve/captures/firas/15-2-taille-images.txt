@@ -1,0 +1,22 @@
+# Commande : bash scripts/taille-images.sh (dossier action15, commit 0cdbdb0), lancée le 2026-12-26 15:52 par Claude
+# Sortie brute de la commande, puis durée (time)
+# ----- début -----
+Construction de domiaffaire-taille/api:avant (code api, docker/api/Dockerfile, --target build)
+Construction de domiaffaire-taille/api:apres-jammy (code api, docker/api/Dockerfile, --build-arg IMAGE_JRE=eclipse-temurin:17-jre-jammy)
+Construction de domiaffaire-taille/api:apres-alpine (code api, docker/api/Dockerfile, --build-arg IMAGE_JRE=eclipse-temurin:17-jre-alpine)
+Construction de domiaffaire-taille/web:avant (code web-client-07-06-2024, docker/web/Dockerfile, --target build)
+Construction de domiaffaire-taille/web:apres (code web-client-07-06-2024, docker/web/Dockerfile)
+Mesure du 2026-12-26 16:02, commit 0cdbdb0, Docker 29.4.1.
+
+| Image | Avant : étape de build seule | Après : image finale (multi-étapes) | Réduction | Images de base (build → exécution) |
+|---|---|---|---|---|
+| API, exécution jammy (v0) | 754,8 Mo | 327,5 Mo | −56,6 % | `maven:3.9-eclipse-temurin-17 → eclipse-temurin:17-jre-jammy` |
+| API, exécution alpine (version actuelle, staging) | 754,8 Mo | 241,1 Mo | −68,1 % | `maven:3.9-eclipse-temurin-17 → eclipse-temurin:17-jre-alpine` |
+| Client web (production) | 1437,7 Mo | 131,9 Mo | −90,8 % | `node:20.19.4-alpine → nginx:1.27-alpine` |
+
+Tableau écrit dans analyse-sortie/taille-images/taille-images.md ; journaux des builds dans analyse-sortie/taille-images/
+
+real	10m6.452s
+user	0m1.791s
+sys	0m9.610s
+# ----- fin (code de sortie 0) -----

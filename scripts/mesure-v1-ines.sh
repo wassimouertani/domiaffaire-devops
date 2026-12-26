@@ -9,7 +9,7 @@
 #
 # Il faut : git, Java 17, Docker (Testcontainers démarre mongo:6.0, le scanner du client tourne en conteneur),
 # Node 20 (npm), Python 3, curl, et SonarQube 26.10.0.133078 sur SONAR_HOST_URL :
-#   - serveur neuf (docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d) : préparé ici (profil DomiAffaire, jeton en mémoire) ;
+#   - serveur neuf (docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d sonarqube) : préparé ici (profil DomiAffaire, jeton en mémoire) ;
 #   - serveur déjà préparé : donner SONAR_TOKEN.
 # Mêmes réglages que v0 : même profil DomiAffaire, même plugin Maven et même image du scanner (versions lues dans
 # scripts/preparer-sonarqube.sh), code pris par git archive (pas de .git, donc pas de blame), pas de rapport de
@@ -148,6 +148,8 @@ for p in "$API_KEY" "$WEB_KEY"; do
     > "$SORTIE/s1/sonar-measures-$p.json"
   sonar "issues/search?componentKeys=$p&types=VULNERABILITY&issueStatuses=OPEN,CONFIRMED&ps=500" > "$SORTIE/s1/sonar-vulns-$p.json"
   sonar "hotspots/search?project=$p&ps=500" > "$SORTIE/s1/sonar-hotspots-$p.json"
+  # S3 (Wassim) : même requête CWE-798 qu'à v0 (scripts/analyse-wassim.sh), lue par scripts/mesure-v1-wassim.sh
+  sonar "issues/search?componentKeys=$p&cwe=798&ps=500" > "$SORTIE/s1/sonar-cwe798-$p.json"
 done
 
 echo "== ISO 5055 : sonarqube-iso5055 @ $ISO_COMMIT, valeur retenue, écart avec v0"

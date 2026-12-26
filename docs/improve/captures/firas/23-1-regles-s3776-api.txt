@@ -1,0 +1,28 @@
+# Extrait brut du journal GitHub Actions (lignes non modifiées)
+# Commande : gh run view 51862886913 --log --job 160342852413
+# URL du run : https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51862886913/job/160342852413
+# Run de la PR #62 (feature/4-journalisation-api, commit a0a159e), lancé le 2026-12-25T23:15:54Z, conclusion : success ; job « Analyse : SonarQube API + ISO 5055 », partie 6 (tableau des règles de l'API)
+# Date de l'extraction : 2026-12-26 (commande lancée par Claude dans la session de Firas)
+# Lignes 799 à 816 de la sortie de la commande, copiées telles quelles avec sed -n (colonnes séparées
+# par une tabulation : job, étape, horodatage UTC et texte ; caractères de contrôle d'origine conservés).
+# Dans ce run, gh ne retrouve pas le nom des étapes : la 2e colonne vaut « UNKNOWN STEP » dans la sortie d'origine.
+# ----- début de l'extrait -----
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.3052463Z == 6. Seuils du contrat portés par des règles et héritage (actions 18 et 27)
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4480896Z Règle              Ouverts  Max  Seuil du contrat
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4481460Z java:S1200               0    0  M1 Modularité : 0 classe couplée à plus de 20 classes
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4481960Z java:S104                0    0  M1 Modularité : 0 fichier de plus de 750 lignes
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4482660Z java:S1541               0    0  M3 Analysabilité : 0 méthode de complexité cyclomatique au-dessus de 20, déjà atteint en v0 : pas de régression
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4483306Z java:S106                0    0  M3 Analysabilité : 0 System.out / System.err dans l'API (5 en v0), journalisation par Slf4j
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4483842Z java:S4507               0    0  M3 Analysabilité : 0 printStackTrace dans l'API (2 en v0 ; la règle S1148 du contrat n'existe plus dans SonarQube 26.10, S4507 la remplace)
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4484467Z java:S3776               0    0  M3 Analysabilité : 0 méthode de complexité cognitive au-dessus de 15 dans l'API (1 en v0 : DeadlineServiceImpl.checkDeadlines, 18)
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4484765Z 
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.4484881Z Règles du contrat : tous les seuils sont respectés
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5157232Z Héritage (DIT) : 136 classes, max 4 (WrongPasswordException), seuil 7
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5157669Z   4  WrongPasswordException
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5157928Z   4  WrongCodeAccountantException
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5158194Z   4  UserNotFoundException
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5158425Z   4  RoomNotFoundException
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5158673Z   4  ResponseAdminNotFoundException
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5159467Z 0 classe au-dessus de 7 niveaux d'héritage
+Analyse : SonarQube API + ISO 5055 (Quality Gate bloquant)	UNKNOWN STEP	2026-12-25T23:21:18.5363974Z Quality Gate vert, 0 nouvelle occurrence ISO 5055 et seuils du contrat respectés
+# ----- fin de l'extrait -----

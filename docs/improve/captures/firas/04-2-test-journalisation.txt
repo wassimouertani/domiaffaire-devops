@@ -1,0 +1,130 @@
+# Extrait brut du journal GitHub Actions (lignes non modifiées)
+# Commande : gh run view 51862886913 --log --job 160341959083
+# URL du run : https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51862886913/job/160341959083
+# Run de la PR #62 (feature/4-journalisation-api, commit a0a159e), lancé le 2026-12-25T23:15:54Z, conclusion : success ; job « Tests : unitaires (Surefire) », bloc ApplicationExceptionHandlerTest en entier (de « Running » à « Tests run »)
+# Date de l'extraction : 2026-12-26 (commande lancée par Claude dans la session de Firas)
+# Lignes 746 à 865 de la sortie de la commande, copiées telles quelles avec sed -n (colonnes séparées
+# par une tabulation : job, étape, horodatage UTC et texte ; caractères de contrôle d'origine conservés).
+# Dans ce run, gh ne retrouve pas le nom des étapes : la 2e colonne vaut « UNKNOWN STEP » dans la sortie d'origine.
+# ----- début de l'extrait -----
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8231705Z [INFO] Running com.domiaffaire.api.advice.ApplicationExceptionHandlerTest
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8233162Z 23:17:09.800 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8234678Z 23:17:09.800 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8236381Z 23:17:09.800 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8789686Z 23:17:09.812 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8810471Z 23:17:09.812 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8840609Z 23:17:09.812 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8914773Z 23:17:09.888 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8918516Z 23:17:09.888 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.8920453Z 23:17:09.889 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9044333Z 23:17:09.901 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9048393Z 23:17:09.902 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9050412Z 23:17:09.902 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9205002Z 23:17:09.915 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9209493Z 23:17:09.915 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9211534Z 23:17:09.916 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9504373Z 23:17:09.929 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9508212Z 23:17:09.929 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9510302Z 23:17:09.930 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9694236Z 23:17:09.963 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9712033Z 23:17:09.964 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9715088Z 23:17:09.964 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9721874Z 23:17:09.964 [main] ERROR com.domiaffaire.api.advice.ApplicationExceptionHandler -- Lecture d'un fichier envoyé impossible
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9729810Z java.io.IOException: disque plein
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9730886Z 	at com.domiaffaire.api.advice.ApplicationExceptionHandlerTest.fichierIllisibleRenvoie500EtJournaliseLaCause(ApplicationExceptionHandlerTest.java:132)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9732131Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9732854Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9733846Z 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9734496Z 	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9735065Z 	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9735775Z 	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9736506Z 	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9737195Z 	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9738072Z 	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9739254Z 	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9740050Z 	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9740867Z 	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9741866Z 	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9742965Z 	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9743994Z 	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9744924Z 	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9745801Z 	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9746672Z 	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9747537Z 	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9748421Z 	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9749572Z 	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9750509Z 	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9751405Z 	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9752265Z 	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9753136Z 	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9753958Z 	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9754794Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9755619Z 	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9756451Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9757167Z 	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9758028Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9759218Z 	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9760245Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9761019Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9761594Z 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9762436Z 	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9763487Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9764318Z 	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9765129Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9765842Z 	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9766535Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9767354Z 	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9768154Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9769149Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9769725Z 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9770572Z 	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9771630Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9772458Z 	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9773319Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9774043Z 	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9774845Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9775702Z 	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9776522Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9777335Z 	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9778427Z 	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9779627Z 	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9780527Z 	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9781416Z 	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9782357Z 	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9783261Z 	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9784291Z 	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9785167Z 	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9786257Z 	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9787174Z 	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9787908Z 	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9788549Z 	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9789318Z 	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9790057Z 	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9791052Z 	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9792014Z 	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9792746Z 	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9793387Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9794090Z 	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9794865Z 	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9795497Z 	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9796101Z 	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9796943Z 	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9798437Z 	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9799485Z 	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9800327Z 	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9801170Z 	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9801907Z 	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9802542Z 	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9803117Z 	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9803674Z 	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9902430Z 23:17:09.987 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9905784Z 23:17:09.988 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9907543Z 23:17:09.988 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:09.9991777Z 23:17:09.997 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:10.0002408Z 23:17:09.997 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:10.0004189Z 23:17:09.998 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:10.0113118Z 23:17:10.007 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:10.0123530Z 23:17:10.007 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:10.0125600Z 23:17:10.007 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:10.0245940Z [INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.221 s -- in com.domiaffaire.api.advice.ApplicationExceptionHandlerTest
+# ----- fin de l'extrait -----

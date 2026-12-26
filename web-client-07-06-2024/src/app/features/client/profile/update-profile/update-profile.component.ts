@@ -149,7 +149,7 @@ export class UpdateProfileComponent {
   }
 
   logout() {
-    this.authService.logout();
+    this.authService.logout().subscribe();
   }
   parseDateString(dateString: any): any {
     const date = new Date(dateString);

@@ -1,0 +1,8 @@
+partie: web
+commit: 26b4405dbf4372d689c5577ee399433afb091511
+ref: 26b4405dbf4372d689c5577ee399433afb091511
+officielle: avant-tag
+date: 2026-12-26T20:47:53Z
+Node v22.22.0, npm 10.9.4
+Code servi : ce dossier, identique à 26b4405dbf4372d689c5577ee399433afb091511 pour api/src et web-client-07-06-2024 (src, angular.json, package.json)
+Chrome : C:/Users/Lenovo/AppData/Local/Google/Chrome/Application/chrome.exe ; client http://localhost:4200 ; API http://localhost:8080/
