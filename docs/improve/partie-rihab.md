@@ -41,8 +41,10 @@ maintenabilité ISO 5055.
 
 ## Actions 7 et 6 : découpage de `DomiAffaireServiceImpl` et duplication
 
-**Défaut.** `DomiAffaireServiceImpl` (1 585 lignes) portait presque toute la logique métier : couplée à 78 classes,
-elle était la cause des 4 classes S1200 et du fichier S104 de M1.
+**Défaut.** `DomiAffaireServiceImpl` (1 585 lignes) portait presque toute la logique métier : elle dépendait de 65
+classes (S1200 ; CBO 78 selon CK) et était le seul fichier S104. Avec `Mapper` (31), `AdminController` (30) et
+`ReservationServiceImpl` (26), elle faisait partie des 4 classes S1200 de M1. Le découpage traite les quatre :
+services par domaine, mappers séparés, contrôleurs découpés, `ReservationServiceImpl` réduit.
 
 **Qualité (Modularité, Analysabilité).**
 - Le service est remplacé par 14 services d'un seul domaine chacun : `CompteService`, `DocumentService`,
