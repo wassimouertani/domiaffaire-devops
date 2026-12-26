@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { AdminService } from 'src/app/core/services/admin.service';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
@@ -24,14 +23,10 @@ export class RejectedComponent implements OnInit{
   getAllDomiRequests() {
     this.adminService.getRejectedDomiciliationRequests().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.domiciliationRequests = data.map((item: any) => ({
           ...item,
           createdAt: item.createdAt ? this.parseSentDate(item.createdAt) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -53,7 +48,6 @@ export class RejectedComponent implements OnInit{
     const files = event.target.files;
     if (files.length > 0) {
       this.selectedFile=files[0];
-      console.log(this.selectedFile);
     }
   }
 

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { AdminService } from 'src/app/core/services/admin.service';
 
@@ -35,12 +34,7 @@ export class CapitauxChartComponent implements OnInit {
   capitaux() {
     this.adminService.reportingCapiteaux().subscribe({
       next: (data: any) => {
-        console.log('Data from backend:', data);
 
-        console.log(
-          'Range values:',
-          data.map((item: any) => item.range)
-        );
 
         this.barChartLabels = data.map((item: any) => item.range);
         this.barChartData = [
@@ -50,11 +44,6 @@ export class CapitauxChartComponent implements OnInit {
           },
         ];
 
-        console.log('Mapped labels:', this.barChartLabels);
-        console.log('Mapped data:', this.barChartData);
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

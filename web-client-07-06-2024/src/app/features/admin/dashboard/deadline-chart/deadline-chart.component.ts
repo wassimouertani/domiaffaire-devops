@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ChartOptions, ChartType } from 'chart.js';
 import { Label } from 'ng2-charts';
@@ -28,7 +27,6 @@ export class DeadlineChartComponent implements OnInit {
   deadlines() {
     this.adminService.reportingDeadlines().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.lineChartLabels = data.map((item: any) => item.delai);
         this.lineChartData = [
           {
@@ -36,9 +34,6 @@ export class DeadlineChartComponent implements OnInit {
             label: "Nombre d'entreprises",
           },
         ];
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

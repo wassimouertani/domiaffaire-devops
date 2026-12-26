@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ChartOptions, ChartType } from 'chart.js';
 import { Color, Label } from 'ng2-charts';
@@ -37,12 +36,8 @@ export class PacksChartComponent implements OnInit {
   packs() {
     this.adminService.reportingPackCount().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.pieChartLabels = data.map((pack: any) => pack.pack);
         this.pieChartData = data.map((pack: any) => pack.count);
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

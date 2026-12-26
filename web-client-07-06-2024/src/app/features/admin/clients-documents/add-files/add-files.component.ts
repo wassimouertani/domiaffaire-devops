@@ -81,7 +81,6 @@ export class AddFilesComponent implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.toastService.showToast('error', 'An error occurred.');
-        console.log(err);
       },
     });
   }
@@ -91,6 +90,5 @@ export class AddFilesComponent implements OnInit {
     if (files.length > 0) {
       this.selectedFile = files[0];
     }
-    console.log(this.selectedFile);
   }
 }

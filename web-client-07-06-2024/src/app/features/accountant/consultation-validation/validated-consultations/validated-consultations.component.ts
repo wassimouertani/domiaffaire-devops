@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { AccountantServiceService } from 'src/app/core/services/accountant-service.service';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
@@ -27,16 +26,12 @@ export class ValidatedConsultationsComponent implements OnInit {
   getInProgressConsultationRequests() {
     this.accountantService.getAcceptedOrRejectedConsultation().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.validatedConsultations = data.map((item: any) => ({
           ...item,
           sentAt: this.parseSentDate(item.sentAt),
           proposedDate: item.proposedDate ? this.parseProposedDate(item.proposedDate) : null,
           finalConsultationDate:item.finalConsultationDate ? this.parseSentDate(item.finalConsultationDate) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

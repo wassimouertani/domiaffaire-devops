@@ -49,14 +49,10 @@ export class CategoriesComponent implements OnInit {
   getAllCategories() {
     this.adminService.getCategories().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.categories = data.map((category: any) => {
           category.randomImages = this.getRandomImages();
           return category;
         });
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

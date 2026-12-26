@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, HostListener, OnInit } from '@angular/core';
 import { AdminService } from 'src/app/core/services/admin.service';
 
@@ -17,14 +16,10 @@ export class ClientsDocumentsComponent implements OnInit {
   getDomiciliationDocuments() {
     this.adminService.domiciliationDocuments().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.domiciliationDocs = data;
         this.domiciliationDocs.forEach((doc: any) => {
           this.isDropdownOpen[doc.id] = false;
         });
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

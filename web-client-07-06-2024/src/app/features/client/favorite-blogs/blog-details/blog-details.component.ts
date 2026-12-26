@@ -23,7 +23,6 @@ export class BlogDetailsComponent implements OnInit {
         // Call the service method to fetch the blog details
         this.clientService.getBlogByID(blogId).subscribe((data: any) => {
           this.blog = data;
-          console.log('Fetched Blog Details:', this.blog);
         });
       }
     });

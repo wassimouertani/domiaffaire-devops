@@ -47,7 +47,6 @@ export class MyDomiciliationRequestsComponent {
           ...item,
           createdAt: item.createdAt ? this.parseSentDate(item.createdAt) : null,
         }));
-        console.log(this.domiciliations);
       },
       error: (err: HttpErrorResponse) => {
         this.handleError(err);
@@ -92,7 +91,6 @@ export class MyDomiciliationRequestsComponent {
 
   openDetailsModal(item: any) {
     this.selectedDomiciliation = item;
-    console.log(item);
     this.isDetailsModalOpen = !this.isDetailsModalOpen;
   }
   closeDetailsModal() {
@@ -160,7 +158,6 @@ export class MyDomiciliationRequestsComponent {
       .rejectDomiciliationRequest(this.requestId, this.protestForm.value)
       .subscribe({
         next: (data: any) => {
-          console.log(data);
           this.getClientDomiciliationRequests()
           this.toastService.showToast("success",data.message)
           this.closeProtestModal()

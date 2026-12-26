@@ -24,9 +24,6 @@ export class FavoriteBlogsComponent implements OnInit {
       next: (data: any) => {
         this.savedBlogs = data;
       },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
-      },
     });
   }
 

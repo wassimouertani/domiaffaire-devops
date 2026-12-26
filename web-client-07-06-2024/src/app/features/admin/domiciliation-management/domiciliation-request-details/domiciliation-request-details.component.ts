@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminService } from 'src/app/core/services/admin.service';
@@ -19,7 +18,6 @@ export class DomiciliationRequestDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.id = this.activatedRoute.snapshot.params['id'];
     this.activatedRoute.params.subscribe((params) => {
-      console.log(params['id']);
       this.adminService.getDomiciliationRequestDetails(params['id']).subscribe({
         next:(data:any)=>{
           const createdAt=this.parseSentDate(data.createdAt)
@@ -30,9 +28,7 @@ export class DomiciliationRequestDetailsComponent implements OnInit {
             cin:maskedCIN,
             createdAt:createdAt
           };
-console.log(this.domiciliationRequestDetails)
         },
-        error:(err:HttpErrorResponse)=>{console.log(err);},
       });
     });
   }

@@ -32,16 +32,12 @@ export class InProgressConsultationsComponent implements OnInit {
   getInProgressConsultationRequests() {
     this.accountantService.getInProgressConsultation().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.inProgressConsultations = data.map((item: any) => ({
           ...item,
           sentAt: this.parseSentDate(item.sentAt),
           proposedDate: item.proposedDate ? this.parseProposedDate(item.proposedDate) : null,
           finalConsultationDate:item.finalConsultationDate ? this.parseSentDate(item.finalConsultationDate) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -87,12 +83,10 @@ export class InProgressConsultationsComponent implements OnInit {
 
     this.accountantService.acceptConsultationRequest(this.requestID).subscribe({
       next: (data: any) => {
-        console.log(data);
         this.toastService.showToast("success","Consultation Request Validated.");
         this.getInProgressConsultationRequests();
       },
       error: (err: HttpErrorResponse) => {
-        console.log(err)
         if (err.error != null) {
           let errorMessage = 'An error occurred: ';
           for (const key in err.error) {
@@ -109,13 +103,11 @@ export class InProgressConsultationsComponent implements OnInit {
 
     this.accountantService.rejectConsultationRequest(this.requestID).subscribe({
       next: (data: any) => {
-        console.log(data);
         this.toastService.showToast("success",data.message);
         this.closeRejectModal();
         this.getInProgressConsultationRequests();
       },
       error: (err: HttpErrorResponse) => {
-        console.log(err)
         if (err.error != null) {
           let errorMessage = 'An error occurred: ';
           for (const key in err.error) {

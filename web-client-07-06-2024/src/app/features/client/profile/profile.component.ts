@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { AuthServiceService } from 'src/app/core/services/auth.service';
 import { ClientService } from 'src/app/core/services/client.service';
@@ -16,8 +15,6 @@ export class ProfileComponent implements OnInit{
   ) {}
   ngOnInit(): void {
 this.getClient()  
-const isLoggedIn = this.authService.LoggedIn();
-console.log('Is user logged in?', isLoggedIn);
 
 }
 
@@ -25,11 +22,9 @@ console.log('Is user logged in?', isLoggedIn);
     let email=this.authService.getEmail();
     this.clientService.getClientData(email).subscribe({
       next:(data:any)=>{
-        console.log(data);
         this.client=data;
         
       },
-      error:(err:HttpErrorResponse)=>{console.log(err);}
     });
   }
 }

@@ -31,11 +31,7 @@ export class CompanyCreationDocumentsComponent implements OnInit {
   getAllFiles() {
     this.adminService.getAllFiles().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.files = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -56,14 +52,13 @@ export class CompanyCreationDocumentsComponent implements OnInit {
   async openUpdateModal() {
     try {
       await this.getOneFile(this.fileToUpdateId);
-      console.log(this.fileToUpdate);
       if (this.fileToUpdate) {
         this.oldFileName = this.fileToUpdate.name;
         this.selectedFile = this.fileToUpdate;
       }
       this.isUpdateModalOpen = !this.isUpdateModalOpen;
-    } catch (error) {
-      console.error('Error fetching file:', error);
+    } catch {
+      this.toastService.showToast('error', 'Unable to load the file. Please try again later.');
     }
   }
 
@@ -71,12 +66,10 @@ export class CompanyCreationDocumentsComponent implements OnInit {
     return new Promise((resolve, reject) => {
       this.adminService.getFileById(id).subscribe({
         next: (data: any) => {
-          console.log(data);
           this.fileToUpdate = data;
           resolve();
         },
         error: (err: HttpErrorResponse) => {
-          console.log(err);
           reject(err);
         },
       });
@@ -96,7 +89,6 @@ export class CompanyCreationDocumentsComponent implements OnInit {
 
     const formData = new FormData();
     formData.append('file', this.selectedFile);
-    console.log(this.selectedFile);
     this.adminService.uploadFile(formData).subscribe({
       next: (response: any) => {
         // console.log('File uploaded successfully:', response);
@@ -125,7 +117,6 @@ export class CompanyCreationDocumentsComponent implements OnInit {
     if (files.length > 0) {
       this.selectedFile = files[0];
     }
-    console.log(this.selectedFile);
   }
   isDarkModeEnabled() {
     return this.darkModeService.isDarkModeEnabled();
@@ -160,7 +151,6 @@ export class CompanyCreationDocumentsComponent implements OnInit {
 
     const formData = new FormData();
     formData.append('file', this.selectedFile);
-    console.log(this.selectedFile);
     this.adminService.updateFile(formData, this.fileToUpdateId).subscribe({
       next: (response: any) => {
         this.toastService.showToast('success', 'File updated successfully.');
@@ -190,14 +180,12 @@ export class CompanyCreationDocumentsComponent implements OnInit {
   deleteFile() {
     this.adminService.deleteFile(this.fileToDeleteId).subscribe({
       next: (data: any) => {
-        console.log(data);
         this.toastService.showToast('success', data.message);
   
         // Remove the deleted file from the files array
         this.files = this.files.filter((file: { id: any; }) => file.id !== this.fileToDeleteId);
       },
       error: (err: HttpErrorResponse) => {
-        console.log(err);
         if (err.error != null) {
           let errorMessage = 'An error occurred: ';
           for (const key in err.error) {
