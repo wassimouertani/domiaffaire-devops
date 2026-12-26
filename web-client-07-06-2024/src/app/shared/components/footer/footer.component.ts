@@ -5,6 +5,7 @@ import { DarkModeService } from 'src/app/core/services/dark-mode.service';
   selector: 'app-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.css'],
+  host: { class: 'theme-accueil' }, // thème global limité à ce composant (src/theme-accueil.scss)
 })
 export class FooterComponent implements OnInit {
   content: string = '';
