@@ -15,7 +15,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 17 Contrôles de sécurité absents du pipeline | S3 et S4 mesurés à la main seulement | Aucun contrôle de sécurité automatique | 2 jobs bloquants à chaque PR et chaque lundi (0 secret, total S4 = 0, 0 sans délai) | `feature/17-devsecops` |
 | 29 Supervision | aucun endpoint de santé, aucun smoke test | Mise en service manuelle, sans vérification | `/actuator/health` (MongoDB comprise) ; smoke test 4 contrôles, code 1 si l'application ne répond pas | `feature/29-supervision` |
 | 16 Livraison manuelle | DORA : ≈ 1 mise en service / mois, délai médian ≈ 2 semaines (estimé) | Aucun déploiement automatisé ni staging (H7) | Images versionnées sur GHCR, déploiement + smoke test à chaque fusion sur `main` ; retour arrière en 1 commande | `feature/16-deploiement-continu` |
-| 25 Sessions de qualité en usage | U1 : 91 % ; U2 et U3 sans valeur v0 | Pas d'environnement stable (H7) | Sessions prêtes : mêmes données de départ et même scénario sur v0 et v1 ; valeurs après les sessions | `feature/25-sessions-usage` |
+| 25 Sessions de qualité en usage | U1 : 91 % ; U2 et U3 sans valeur v0 | Pas d'environnement stable (H7) | Sessions prêtes : mêmes données de départ et même scénario sur v0 et v1 ; U1 v1, U2 et U3 **non mesurés** (réponses reçues non vérifiées, données à titre indicatif) | `feature/25-sessions-usage` |
 | 30 Documentation absente | Seulement le README par défaut d'Angular | Développeur seul, aucune documentation (H1) | `README.md` du projet, commandes rejouées depuis un clone neuf | `feature/30-readme` |
 
 ## Action 9 : le code d'inscription comptable (S3)
@@ -469,8 +469,27 @@ les sessions.
 | Scénario C1, C2, C3 rejoué par un navigateur automatique | demande envoyée, état `IN_PROGRESS` affiché | demande envoyée, état `IN_PROGRESS` affiché |
 | Durée d'affichage du message de confirmation (fin du chronomètre) | environ 5 s | environ 5 s |
 
-**Résultat.** Aucune valeur pour l'instant : U1, U2 et U3 seront calculés après les sessions avec des participants (au
-moins 5 par version).
+**Résultat : U1 v1, U2 et U3 ne sont pas mesurés au sens du contrat.** Le 26/12/2026, 7 réponses ont été reçues par le
+formulaire (4 pour v0, 3 pour v1). Elles ne suffisent pas pour conclure :
+- moins de 5 participants par version, le minimum du protocole ;
+- aucune trace des sessions n'est disponible (demandes créées dans l'application, fiches de l'observateur), et les 7
+  réponses ont été saisies en 10 minutes : le déroulement des sessions n'a pas pu être vérifié ;
+- 1 réponse v0 est la copie exacte d'une réponse v1 : écartée ;
+- 2 temps de C2 (3 s et 4 s) sont impossibles : écartés.
+
+Valeurs calculées par `scripts/qualite_usage.py` sur les 6 réponses restantes, **à titre indicatif, non retenues pour le
+contrat** :
+
+| Mesure | v0 (3 réponses) | v1 (3 réponses) | Seuil v1 | Lecture |
+|---|---|---|---|---|
+| U1, tâches réussies sans aide | 88,9 % (8 / 9) | 88,9 % (8 / 9) | ≥ 78 % | au-dessus du seuil, sans évolution |
+| U2, temps de C2 | 1 temps valide (124 s) | 2 temps valides (196 s et 110 s) | pas de hausse significative | test impossible |
+| U3, score SUS moyen | 53,3 | 66,7 | ≥ 68, sans baisse significative | sous le seuil ; pas de baisse significative (p = 0,81) |
+
+**Interprétation.** La seule valeur vérifiée reste U1 v0 = 91 % (32 / 35, questionnaire de la phase Define, 8 répondants).
+Nous ne concluons donc pas sur l'évolution de l'utilisabilité entre v0 et v1. L'environnement, les données de départ, le
+scénario et le calcul sont prêts : il reste à refaire les sessions avec 5 personnes par version, une fiche
+d'observateur par personne, et la base de chaque version gardée comme preuve.
 
 ## Action 30 : le README du projet
 
