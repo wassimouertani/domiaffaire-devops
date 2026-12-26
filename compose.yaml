@@ -21,7 +21,7 @@ services:
 
   api:
     build:
-      context: ./docker/v0/api
+      context: ./docker/api
       additional_contexts:
         code: ${V0_API:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:api}
     environment:
@@ -38,7 +38,7 @@ services:
 
   web:
     build:
-      context: ./docker/v0/web
+      context: ./docker/web
       additional_contexts:
         code: ${V0_WEB:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:web-client-07-06-2024}
     ports:
