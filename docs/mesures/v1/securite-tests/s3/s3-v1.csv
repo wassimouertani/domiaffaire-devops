@@ -1,0 +1,13 @@
+cas;attendu;code_http;resultat;compte_dans_S3
+Inscription comptable, mauvais code;refuse;400;refuse;oui
+Inscription comptable, sans code;refuse;400;refuse;oui
+Contrôle : ancien code écrit en dur à v0;refuse;400;refuse;non (contrôle)
+Contrôle : bon code;accepte;201;accepte;non (contrôle)
+Jeton signé avec une autre clé;refuse;403;refuse;oui
+Jeton expiré (signé avec la bonne clé);refuse;403;refuse;oui
+Jeton sans exp (signé avec la bonne clé);refuse;403;refuse;oui
+Contrôle : sans jeton;refuse;403;refuse;non (contrôle)
+Contrôle : jeton valide (obtenu par la connexion);accepte;200;accepte;non (contrôle)
+Contrôle : jeton fabriqué par le test, bonne clé et date valide;accepte;200;accepte;non (contrôle)
+Contrôle : jeton illisible;refuse;403;refuse;non (contrôle)
+Contrôle : jeton valide d'un compte supprimé;refuse;403;refuse;non (contrôle)

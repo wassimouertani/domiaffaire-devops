@@ -1,0 +1,5 @@
+Mesure v1 de Wassim : 799eaec = 799eaec796ea5b2392802d8e5a9e0548a0241b93, le 2026-12-26
+Gitleaks 8.30.1, Trivy 0.77.0, npm 10.8.2, Node v20.19.4
+Base Trivy : UpdatedAt: 2026-12-26 13:10:01.425429755 +0000 UTC
+java version "17.0.6" 2023-01-17 LTS
+Python 3.12.3
