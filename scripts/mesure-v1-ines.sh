@@ -148,6 +148,8 @@ for p in "$API_KEY" "$WEB_KEY"; do
     > "$SORTIE/s1/sonar-measures-$p.json"
   sonar "issues/search?componentKeys=$p&types=VULNERABILITY&issueStatuses=OPEN,CONFIRMED&ps=500" > "$SORTIE/s1/sonar-vulns-$p.json"
   sonar "hotspots/search?project=$p&ps=500" > "$SORTIE/s1/sonar-hotspots-$p.json"
+  # S3 (Wassim) : même requête CWE-798 qu'à v0 (scripts/analyse-wassim.sh), lue par scripts/mesure-v1-wassim.sh
+  sonar "issues/search?componentKeys=$p&cwe=798&ps=500" > "$SORTIE/s1/sonar-cwe798-$p.json"
 done
 
 echo "== ISO 5055 : sonarqube-iso5055 @ $ISO_COMMIT, valeur retenue, écart avec v0"
