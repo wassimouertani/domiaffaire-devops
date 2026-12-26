@@ -1,0 +1,10 @@
+partie: sonar
+commit: 26b4405dbf4372d689c5577ee399433afb091511
+ref: 26b4405dbf4372d689c5577ee399433afb091511
+officielle: avant-tag
+date: 2026-12-26T21:38:06Z
+Node v18.20.8, npm 10.8.2
+openjdk version "17.0.21.1" 2026-11-17
+SonarQube 26.10.0.133078
+[INFO] Quality profile for java: DomiAffaire
+21:40:25.465 INFO  Quality profile for ts: DomiAffaire

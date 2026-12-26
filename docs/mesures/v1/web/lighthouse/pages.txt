@@ -1,0 +1,6 @@
+accueil : http://localhost:4200/ -> http://localhost:4200/
+inscription : http://localhost:4200/register -> http://localhost:4200/register
+Connexion : HTTP 200 | rôle : CLIENT
+domiciliation : http://localhost:4200/client/domiciliation-request -> http://localhost:4200/client/domiciliation-request
+blog : http://localhost:4200/client/all-blogs -> http://localhost:4200/client/all-blogs
+espace-client : http://localhost:4200/client/profile -> http://localhost:4200/client/profile

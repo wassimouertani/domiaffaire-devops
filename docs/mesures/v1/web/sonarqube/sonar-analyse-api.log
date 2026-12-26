@@ -1,0 +1,183 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------------< com.domiaffaire:api >-------------------------
+[INFO] Building api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (default) @ api ---
+[INFO] argLine set to -javaagent:/home/runner/.m2/repository/org/jacoco/org.jacoco.agent/0.8.11/org.jacoco.agent-0.8.11-runtime.jar=destfile=/tmp/tmp.ECkEf38jWv/sonar/api/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ api ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 0 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 165 source files with javac [debug parameters release 17] to target/classes
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Pack.java:[26,23] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Pack.java:[27,17] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Message.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Reservation.java:[24,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Reservation.java:[27,31] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Chat.java:[24,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Chat.java:[31,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Blog.java:[22,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Blog.java:[31,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/DomiciliationRequest.java:[53,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/DomiciliationRequest.java:[61,40] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/DomiciliationRequest.java:[69,17] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Room.java:[24,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Room.java:[25,26] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/ReservationRequest.java:[25,26] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/ReservationRequest.java:[33,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/BlogCategory.java:[25,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/BlogCategory.java:[28,16] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Faq.java:[22,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/Deadline.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/ResponseClient.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/ResponseDomiAdmin.java:[21,27] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/User.java:[38,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/User.java:[39,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/User.java:[40,17] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/User.java:[46,39] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/User.java:[49,24] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/User.java:[52,23] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/User.java:[55,24] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/entities/ConsultationRequest.java:[29,32] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[WARNING] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/dto/AdminDTO.java:[5,1] Generating equals/hashCode implementation but without a call to superclass, even though this class does not extend java.lang.Object. If this is intentional, add '@EqualsAndHashCode(callSuper=false)' to your type.
+[INFO] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/config/JwtAuthenticationFilter.java: /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/config/JwtAuthenticationFilter.java uses or overrides a deprecated API.
+[INFO] /tmp/tmp.ECkEf38jWv/sonar/api/src/main/java/com/domiaffaire/api/config/JwtAuthenticationFilter.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] ------------------------< com.domiaffaire:api >-------------------------
+[INFO] Building api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- sonar:5.9.0.7382:sonar (default-cli) @ api ---
+[INFO] Java 17.0.21.1 Eclipse Adoptium (64-bit)
+[INFO] Linux 7.0.0-1024-azure (amd64)
+[INFO] MAVEN_OPTS= -Xmx512m
+[INFO] Communicating with SonarQube Community Build 26.10.0.133078
+[INFO] JRE provisioning: os[linux], arch[x86_64]
+[INFO] Starting SonarScanner Engine...
+[INFO] Java 21.0.12.1 Eclipse Adoptium (64-bit)
+[INFO] Load global settings
+[INFO] Load global settings (done) | time=117ms
+[INFO] Server id: 147B411E-AaK0SjBTo7GSn764a64H
+[INFO] Loading required plugins
+[INFO] Load plugins index
+[INFO] Load plugins index (done) | time=29ms
+[INFO] Load/download plugins
+[INFO] Load/download plugins (done) | time=326ms
+[INFO] Load project settings for component key: 'domiaffaire-api-v1'
+[INFO] Process project properties
+[INFO] Process project properties (done) | time=15ms
+[INFO] Project key: domiaffaire-api-v1
+[INFO] Base dir: /tmp/tmp.ECkEf38jWv/sonar/api
+[INFO] Working dir: /tmp/tmp.ECkEf38jWv/sonar/api/target/sonar
+[INFO] Load quality profiles
+[INFO] Load quality profiles (done) | time=97ms
+[INFO] Auto-configuring with CI 'Github Actions'
+[WARNING] SCM provider autodetection failed. Please use "sonar.scm.provider" to define SCM of your project, or disable the SCM Sensor in the project settings.
+[INFO] Load active rules
+[INFO] Load active rules (done) | time=368ms
+[INFO] Load analysis cache
+[INFO] Load analysis cache (404) | time=7ms
+[INFO] Preprocessing files...
+[INFO] 2 languages detected in 187 preprocessed files (done) | time=201ms
+[INFO] Loading plugins for detected languages
+[INFO] Load/download plugins
+[INFO] Load/download plugins (done) | time=264ms
+[INFO] Load project repositories
+[INFO] Load project repositories (done) | time=12ms
+[INFO] Indexing files...
+[INFO] Project configuration:
+[INFO] 187 files indexed (done) | time=25ms
+[INFO] Quality profile for java: DomiAffaire
+[INFO] Quality profile for xml: Sonar way core
+[INFO] ------------- Run sensors on module api
+[INFO] Load metrics repository
+[INFO] Load metrics repository (done) | time=30ms
+[INFO] Sensor IaC YAML File Type Classification Sensor [iac]
+[INFO] Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=6ms
+[INFO] Sensor JavaSensor [java]
+[INFO] Configured Java source version (sonar.java.source): 17, preview features enabled (sonar.java.enablePreview): false
+[INFO] Server-side caching is enabled. The Java analyzer will not try to leverage data from a previous analysis.
+[INFO] Using ECJ batch to parse 165 Main java source files with batch size 209 KB.
+[INFO] Starting batch processing.
+[INFO] The Java analyzer cannot skip unchanged files in this context. A full analysis is performed for all files.
+[INFO] 100% analyzed
+[INFO] Batch processing: Done.
+[INFO] Did not optimize analysis for any files, performed a full analysis for all 165 files.
+[WARNING] Missing 'sonar.java.test.binaries' property. You might end up with less precise analysis results.
+[WARNING] Unresolved imports/types have been detected during analysis. Enable DEBUG mode to see them.
+[WARNING] Use of preview features have been detected during analysis. Enable DEBUG mode to see them.
+[INFO] Using ECJ batch to parse 21 Test java source files with batch size 209 KB.
+[INFO] Starting batch processing.
+[INFO] 100% analyzed
+[INFO] Batch processing: Done.
+[INFO] Did not optimize analysis for any files, performed a full analysis for all 21 files.
+[INFO] No "Generated" source files to scan.
+[INFO] Sensor JavaSensor [java] (done) | time=6990ms
+[INFO] Sensor JaCoCo XML Report Importer [jacoco]
+[INFO] 'sonar.coverage.jacoco.xmlReportPaths' is not defined. Using default locations: target/site/jacoco/jacoco.xml,target/site/jacoco-it/jacoco.xml,build/reports/jacoco/test/jacocoTestReport.xml
+[INFO] No report imported, no coverage information will be imported by JaCoCo XML Report Importer
+[INFO] Sensor JaCoCo XML Report Importer [jacoco] (done) | time=2ms
+[INFO] Sensor IaC hadolint report Sensor [iac]
+[INFO] Sensor IaC hadolint report Sensor [iac] (done) | time=0ms
+[INFO] Sensor Java Config Sensor [iac]
+[INFO] There are no files to be analyzed for the Java language
+[INFO] Sensor Java Config Sensor [iac] (done) | time=0ms
+[INFO] Sensor IaC Docker Sensor [iac]
+[INFO] There are no files to be analyzed for the Docker language
+[INFO] Sensor IaC Docker Sensor [iac] (done) | time=11ms
+[INFO] Sensor SurefireSensor [java]
+[INFO] parsing [/tmp/tmp.ECkEf38jWv/sonar/api/target/surefire-reports]
+[INFO] Sensor SurefireSensor [java] (done) | time=1ms
+[INFO] Sensor XML Sensor [xml]
+[INFO] 1 source file to be analyzed
+[INFO] 1/1 source file has been analyzed
+[INFO] Sensor XML Sensor [xml] (done) | time=187ms
+[INFO] Sensor TextAndSecretsSensor [text]
+[INFO] Available processors: 4
+[INFO] Using 4 threads for analysis.
+[INFO] Start fetching files for the text and secrets analysis
+[INFO] Using Git CLI to retrieve dirty files
+[WARNING] Retrieving only language associated files, make sure to run the analysis inside a git repository to make use of inclusions specified via "sonar.text.inclusions"
+[INFO] Starting the text and secrets analysis
+[INFO] 187 source files to be analyzed for the text and secrets analysis
+[INFO] 187/187 source files have been analyzed for the text and secrets analysis
+[INFO] Sensor TextAndSecretsSensor [text] (done) | time=519ms
+[INFO] ------------- Run sensors on project
+[INFO] Sensor JaCoCo Aggregate XML Report Importer [jacoco]
+[INFO] Sensor JaCoCo Aggregate XML Report Importer [jacoco] (done) | time=0ms
+[INFO] Sensor IaC Project Sensor [iac]
+[INFO] Sensor IaC Project Sensor [iac] (done) | time=1ms
+[INFO] Sensor JavaProjectSensor [java]
+[INFO] Sensor JavaProjectSensor [java] (done) | time=1ms
+[INFO] Sensor Zero Coverage Sensor
+[INFO] Sensor Zero Coverage Sensor (done) | time=35ms
+[INFO] Sensor Java CPD Block Indexer
+[INFO] Sensor Java CPD Block Indexer (done) | time=116ms
+[INFO] ------------- Gather SCA dependencies on project
+[INFO] Dependency analysis skipped
+[INFO] SCM Publisher No SCM system was detected. You can use the 'sonar.scm.provider' property to explicitly specify it.
+[INFO] CPD Executor 82 files had no CPD blocks
+[INFO] CPD Executor Calculating CPD for 83 files
+[INFO] CPD Executor CPD calculation finished (done) | time=25ms
+[INFO] SCM revision ID 'ac8b873eaa3d97703c0199af2e270a3a1358d0a5'
+[INFO] Analysis report generated in 187ms, dir size=920.2 kB
+[INFO] Analysis report compressed in 260ms, zip size=464.6 kB
+[INFO] Analysis report uploaded in 254ms
+[INFO] ANALYSIS SUCCESSFUL, you can find the results at: http://localhost:9000/dashboard?id=domiaffaire-api-v1
+[INFO] Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+[INFO] More about the report processing at http://localhost:9000/api/ce/task?id=896c0dd6-3d20-41bc-98c6-d5c82f68aed7
+[INFO] Analysis total time: 13.241 s
+[INFO] SonarScanner Engine completed successfully
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.858 s
+[INFO] Finished at: 2026-12-26T21:39:25Z
+[INFO] ------------------------------------------------------------------------
