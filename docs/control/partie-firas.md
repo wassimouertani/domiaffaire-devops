@@ -6,7 +6,8 @@ famille web (Lighthouse, axe).
 
 **Commit mesuré : `26b4405dbf4372d689c5577ee399433afb091511` (`develop` après la PR #85, `fix/8-marge-packs`, petite
 correction CSS de l'action 8)**, avant le tag `v1-final`, comme pour Ines et Wassim. Toutes les actions de Firas qui changent le code de
-l'application sont dans ce commit. L'action 26 (PR #82, brouillon) ne change pas le code de l'application.
+l'application sont dans ce commit. L'action 26 (Infrastructure as Code, PR #82) ne change pas le code de
+l'application : elle n'entre pas dans cette mesure.
 Les scripts ont été essayés sur `fa60327` : ces essais servent à vérifier les scripts, leurs chiffres ne sont pas
 retenus. **Mesure retenue :** M3, M4, ESLint et build par le run
 [52012303866](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/52012303866) du workflow
@@ -27,7 +28,9 @@ Le workflow refait la même mesure (sans Lighthouse ni axe) au push du tag `v1-f
 | Images Docker construites par le pipeline | `cd.yml`, `scripts/construire-images.sh` (action 15) | un `Dockerfile` qui ne construit plus | conteneurisation |
 | 10 contrôles obligatoires sur `develop` et `main` | règles de branche GitHub (voir `docs/control/partie-wassim.md`) | la fusion d'une PR dont un de ces jobs est rouge | toutes |
 
-L'action 26 (Infrastructure as Code, PR #82) n'est pas fusionnée : elle n'est pas encore un verrou.
+L'action 26 (Infrastructure as Code, PR #82) n'ajoute pas de verrou : son workflow `infra.yml` reconstruit la version
+actuelle sur un runner vierge quand une PR touche l'environnement, mais il ne fait pas partie des contrôles
+obligatoires. Son échec signale une panne de l'environnement, sans bloquer la fusion.
 
 ## 2. Re-mesure v1
 

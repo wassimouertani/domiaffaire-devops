@@ -14,7 +14,7 @@ membre.
 | 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle faite (API simulée) : 1 régression trouvée (marge des listes de packs) et corrigée, accueil identique à v0 hors police | `feature/8-build-production`, `fix/8-marge-packs` |
 | 2 `any` dans la CI | M4 : 405 `any` dans le client (typescript-eslint `no-explicit-any`, et `grep` du contrat) | Aucune règle de typage automatique (2.1) | `any` et `console` interdits sur toute ligne ajoutée ou modifiée, bloquant dans le pipeline ; total du client publié pour information | `feature/2-eslint-ci` |
 | 15 Conteneurisation | Audit DevOps : aucun Dockerfile ni fichier compose à `v0-baseline`, MongoDB installé à la main ; à la phase Measure, `compose.yaml` ne lançait que v0 | Environnement monté à la main (H6, H7) | `docker compose up --build -d` lance la version actuelle (projet `domiaffaire-app`), v0 reste mesurable par `infra/env/v0.env` ; images multi-étapes : API 754,8 → 241,1 Mo, client 1437,7 → 131,9 Mo ; API sans root | `feature/15-conteneurisation` (PR #72), `feature/15-suite-essais-docs` |
-| 26 Infrastructure as Code | Audit DevOps : aucune description de l'environnement en code ; après l'action 15, une commande différente par environnement et un `.env` à préparer à la main | Environnement monté à la main (H6, H7) | `bash infra/provisionner.sh <environnement>` reconstruit la version actuelle, v0, la mesure et le staging ; vérifié sur un runner GitHub vierge (version actuelle) ; essai par un tiers (Wassim) commencé, critère pas encore établi | `feature/26-iac` (PR #82) |
+| 26 Infrastructure as Code | Audit DevOps : aucune description de l'environnement en code ; après l'action 15, une commande différente par environnement et un `.env` à préparer à la main | Environnement monté à la main (H6, H7) | `bash infra/provisionner.sh <environnement>` reconstruit la version actuelle, v0, la mesure et le staging ; vérifié sur un runner GitHub vierge (version actuelle) et en local avec le cache Docker du poste (version actuelle, v0, arrêts) ; essai par un tiers (Wassim) commencé, critère pas encore établi | `feature/26-iac` (PR #82) |
 
 ## Action 4 : la journalisation de l'API (M3 Analysabilité)
 
@@ -695,7 +695,8 @@ le critère interdit.
   GitHub vierge, il fait :
   1. le contrôle de syntaxe (`bash -n` et `docker compose config -q` pour les 4 configurations) ;
   2. un premier passage sans `.env` ;
-  3. un second passage de la même commande, qui ne doit rien changer (empreinte `sha256` de `.env`) ;
+  3. un second passage de la même commande : `.env` ne doit pas changer (empreinte `sha256`) et le smoke test doit
+     repasser ;
   4. l'arrêt, avec le volume MongoDB qui doit rester.
 
   v0 se reconstruit seulement en lancement manuel (case à cocher, environ 20 min). Ces jobs ne font pas partie des
@@ -744,11 +745,28 @@ bash infra/provisionner.sh staging 1.0.120       # images publiées ; sans versi
 | Même workflow sur `c8a72b5` et `bb037a5` | GitHub Actions ; jobs lus par Claude (`gh run view`) | job « version actuelle » vert, job v0 sauté | [51985201859](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51985201859), [51988110646](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51988110646) |
 | Bilan de la mesure (`bilan_mesures`) | Claude, en local (Git Bash) : fonction extraite du script et lancée sur le journal réel de l'essai 7b de l'action 15, puis sur 3 copies modifiées à la main (fichiers temporaires hors du dépôt) | journal réel (écarts npm audit et Trivy, code 1) : réussite, code 0 ; un autre « DIFFÉRENT » ajouté : échec, code 1 ; ligne `== Terminé` retirée : échec « plantage », code 1 ; journal 7a (sans résumé) : échec, code 1 | [15-7b](captures/firas/15-7b-analyse-v0.txt), [15-7a](captures/firas/15-7a-analyse-echec-worktree.txt) |
 | Syntaxe du script | Claude, en local : `bash -n infra/provisionner.sh` | aucune erreur | — |
+| Cas d'erreur du script, **avec de faux `docker`, `curl` et `git`** (aucun conteneur, aucun port) | Claude, en local (Git Bash), sur les fichiers avant leur commit (`d6886ed` à `c8a72b5`, puis `e8f64d9`) | 33 essais sur 33, puis 41 sur 41 après la correction du bilan : Docker absent ou arrêté, Compose 2.12 refusé, port tenu par un autre environnement ou par le même, `.env` avec `JWT_SECRET` vide, création de `.env` sans afficher les valeurs, `mesure` refusée dans un worktree, mot de passe SonarQube absent ou trop simple, arrêt sans `.env` et jamais `rm`, `down`, `volume` ni `prune`, bilan de la mesure (code 0, écarts permis, autre écart, plantage). Le faux `up` était refusé : le parcours normal (`up`, smoke test) n'y est essayé que pour `mesure` | sortie dans un dossier temporaire, non commitée |
+| **Vrai Docker, en local** : `actuelle`, 1er passage, sans `.env` | Claude, sous Git Bash (Windows 10, Docker 29.4.1, Compose 5.1.3), dossier `action26` (worktree), commit `1e88ff3`. **Le cache Docker du poste de Firas existait** (couches des essais de l'action 15) : ce n'est pas un poste vierge | code 0, 343 s : ports libres, `.env` créé sans affichage, compilation de l'API et `ng build` refaits (dépendances Maven et npm en cache), smoke test 4/4 | [26-local-1](captures/firas/26-local-1-actuelle.txt) |
+| Même commande, 2e passage | idem | code 0, 69 s : ports « tenus par ce même environnement », « .env présent, non modifié » (empreinte et date comparées par le script de l'essai, identiques), smoke test 4/4 ; `mongo` reste « Running », mais **`api` et `web` sont recréés** (voir le constat ci-dessous) | [26-local-2](captures/firas/26-local-2-actuelle-relance.txt) |
+| `actuelle --arret` | idem | code 0, 3 s : 3 conteneurs arrêtés et non retirés, 10 volumes `domiaffaire*` toujours là, ports 8080 et 4200 libres | [26-local-3](captures/firas/26-local-3-actuelle-arret.txt) |
+| `v0` | idem | code 0, 49 s (toutes les étapes de build en cache) : `.env` non modifié, conteneurs du projet `domiaffaire` créés, route publique `/api/visitors/packs` en 200, page du client avec `<app-root>` | [26-local-4](captures/firas/26-local-4-v0.txt) |
+| `v0 --arret` | idem | code 0, 8 s : 3 conteneurs arrêtés et non retirés, volumes toujours là, ports libres | [26-local-5](captures/firas/26-local-5-v0-arret.txt) |
 | Essai par un tiers | Wassim, sur son PC, commit `bb037a5` | commencé : étape 1 (clone) réussie ; il a d'abord utilisé le terminal MSYS2 UCRT64, puis Git Bash ; étapes 2 à 7 en attente de ses sorties | [fiche](iac/fiche-essai-tiers.md) |
 
+**Constat des essais : le second passage recrée `api` et `web`.** Dans l'essai local 2 et dans les runs 51988110646
+et 52000138066 du workflow, `mongo` reste « Running », mais `api` et `web` sont « Recreate ». Les images sont les mêmes
+(étapes en cache, mêmes empreintes de manifeste et de configuration). Seule change l'attestation de provenance que
+BuildKit ajoute par défaut à chaque build ([documentation Docker](https://docs.docker.com/build/metadata/attestations/slsa-provenance/)).
+Avec le magasin d'images containerd (Docker Desktop du poste ; non vérifié sur le runner), l'identifiant de l'image
+change donc, et Compose recrée les deux conteneurs. Les données sont gardées (MongoDB n'est pas recréé, aucun volume
+touché), et le contrôle du workflow (empreinte de `.env`, smoke test) passe. La phrase « `up -d` ne recrée que ce qui
+a changé » de l'en-tête du script et de `infra/README.md` était fausse pour `api` et `web` : phrase corrigée (au second
+passage, `api` et `web` peuvent être recréés ; MongoDB et les données sont gardés), comportement inchangé.
+
 **Non vérifié à ce jour** (aucun résultat noté dans le dépôt) :
-- `v0`, `mesure` et `staging` lancés par le script : le job v0 du workflow n'a jamais été lancé à la main, et le
-  workflow ne lance jamais `mesure` ni `staging` ;
+- `mesure` et `staging` lancés par le script, ni en local ni dans le workflow ;
+- `v0` sur un runner : le job v0 du workflow n'a jamais été lancé à la main ;
+- un premier lancement sans cache Docker (poste vierge) : les essais locaux ont réutilisé le cache du poste ;
 - ShellCheck : non installé sur le poste, non lancé.
 
 **Limites.**
@@ -764,4 +782,5 @@ bash infra/provisionner.sh staging 1.0.120       # images publiées ; sans versi
   jamais lancée par le pipeline.
 - L'IaC décrit des environnements Docker sur un poste (`compose` et un script bash) : aucun serveur ni aucune machine
   virtuelle n'est créé, donc pas d'outil comme Terraform ou Ansible.
-- Les durées du README viennent des essais de l'action 15, pas de lancements par le script.
+- Les durées du README viennent des essais de l'action 15. Les essais locaux du script (343 s pour `actuelle`, 49 s
+  pour `v0`) ont réutilisé le cache Docker du poste : ils ne mesurent pas un premier lancement.
