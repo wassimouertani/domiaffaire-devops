@@ -161,7 +161,8 @@ Seuils bloquants, versionnés dans [`qualite/quality-gate.json`](qualite/quality
 | `System.out`, `System.err`, `printStackTrace` | 0 | API |
 | Plus de 7 niveaux d'héritage | 0 classe | API |
 | ISO 5055 | 0 nouvelle occurrence | tout le code |
-| `any` et `console` (ESLint) | 0 | lignes ajoutées ou modifiées du client |
+| `console` (ESLint, `no-console`) | 0 | tout le client |
+| `any` (ESLint, `no-explicit-any`) | 0 | lignes ajoutées ou modifiées du client |
 
 ## Sécurité
 

@@ -227,13 +227,13 @@ jobs:
         run: bash scripts/ci-base.sh "${{ github.event_name }}" "${{ github.event.before }}" >> "$GITHUB_OUTPUT"
       - name: Analyse SonarQube, Quality Gate DomiAffaire et contrôle ISO 5055
         run: bash scripts/ci-sonarqube.sh web "${{ steps.base.outputs.base }}" "${{ steps.base.outputs.date }}"
-      # ESLint du nouveau code (action 2, M4) : aucun any ni console sur une ligne ajoutée ou modifiée.
-      # Même outil et mêmes versions que la mesure v0 (outils/eslint-mesure). Lancé même si SonarQube échoue,
-      # pour avoir les deux rapports dans le même pipeline.
+      # ESLint du client : aucun any sur une ligne ajoutée ou modifiée (action 2, M4), aucun console sur tout le
+      # client (action 5, M3, seuil du contrat qualité). Même outil et mêmes versions que la mesure v0
+      # (outils/eslint-mesure). Lancé même si SonarQube échoue, pour avoir les deux rapports dans le même pipeline.
       - name: Installation d'ESLint (outil de mesure v0)
         if: success() || failure()
         run: npm ci --prefix outils/eslint-mesure --no-audit --no-fund
-      - name: ESLint du nouveau code (no-explicit-any, no-console)
+      - name: ESLint du client (no-console partout, no-explicit-any sur le nouveau code)
         if: success() || failure()
         run: python3 scripts/eslint_nouveau_code.py "${{ steps.base.outputs.base }}"
       - uses: actions/upload-artifact@v4

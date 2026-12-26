@@ -9,6 +9,7 @@ membre.
 | Action | Défaut mesuré (v0) | Cause | Résultat | Branche |
 |---|---|---|---|---|
 | 4 Journalisation de l'API | M3 : 5 `System.out` (S106) + 2 `printStackTrace` (S4507) ; 24 lignes au `grep` du contrat | Journalisation utilisée seulement par endroits (2.3) | 0 et 0, bloquant dans le pipeline ; 0 ligne au `grep` ; erreur 500 journalisée | `feature/4-journalisation-api` |
+| 5 Erreurs mal gérées du client | M3 : 152 appels à `console` (ESLint `no-console`) ; blog : page blanche (liste vide, blog inexistant) ; domiciliation : CIN commençant par 0 refusé par l'API, fichier de plus de 10 Mo avec « An error occurred: true » | Traces de débogage à la place d'une gestion des erreurs ; aucun état vide ni d'erreur ; règles différentes entre le client et l'API ; limite de taille non contrôlée par le client | 0 `console`, bloquant sur tout le client ; états chargement / vide / erreur ; même règle de CIN des deux côtés (11 tests) ; taille totale contrôlée avant l'envoi | `feature/5-erreurs-client` (PR #68), `feature/5-suite-etats-saisies` (PR #74 et #81) |
 | 23 Méthodes trop complexes | M3 : complexité cognitive > 15 (S3776) : API 1 (`checkDeadlines`, 18), client 1 (`auth.service.ts handleError`, 17) | Une méthode fait tout (conditions imbriquées, code recopié par mode de paiement) | 0 et 0, bloquant dans le pipeline ; comportement inchangé (tests) | `feature/23-complexite-cognitive` |
 | 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle à terminer | `feature/8-build-production` |
 | 2 `any` dans la CI | M4 : 405 `any` dans le client (typescript-eslint `no-explicit-any`, et `grep` du contrat) | Aucune règle de typage automatique (2.1) | `any` et `console` interdits sur toute ligne ajoutée ou modifiée, bloquant dans le pipeline ; total du client publié pour information | `feature/2-eslint-ci` |
@@ -233,6 +234,167 @@ propres règles), `register` (2,33 kB) et `my-domiciliation-requests` (2,46 kB) 
 - Le Dockerfile du client (`docker/v0/web`) n'est pas modifié ici : il sert aussi à v0, dont le build de production
   échoue. Le build de production dans l'image est traité à l'action 15.
 
+## Action 5 : les erreurs mal gérées du client (M3 Analysabilité, défauts du blog et de la domiciliation)
+
+**Défauts v0.**
+- **M3, `console` dans le client.** ESLint (`no-console`, outil de mesure v0 `outils/eslint-mesure`) trouve 152 appels
+  à `console` (`docs/mesures/v0/partie-firas.md`). Le contrat (`docs/contrat-qualite.md`, M3) annonce 167 : l'écart
+  est expliqué dans `docs/mesures/v0/README.md`, section 5 : le `grep` du contrat compte aussi les lignes en
+  commentaire, et `no-console` compte tous les appels actifs (142 `console.log` + 10 `console.error` = 152).
+  Recompté par Claude sur `v0-baseline` avec `git grep` (fichiers `.ts` de `src`) : 167 lignes `console.log`, dont 25
+  en commentaire, donc 142 actives, et 10 `console.error` actifs. Ces traces de débogage tenaient lieu de gestion
+  des erreurs : 45 branches `error` ne faisaient qu'un `console.*`, l'utilisateur ne voyait rien.
+- **Blog** (`docs/mesures/v0/defauts/blog.md`) : page blanche quand la liste est vide (cas 1) et quand le blog
+  n'existe pas (cas 2, l'API répond 404). Captures v0 : `docs/mesures/v0/web/captures/14-blog-liste-v0.png` et
+  `15-blog-detail-inexistant-v0.png`.
+- **Demande de domiciliation** (`docs/mesures/v0/defauts/defaut-envoi-domiciliation-v0.md`) : cas 4, un CIN qui
+  commence par 0 est accepté par le formulaire et refusé par l'API (400 « Invalid CIN ») ; cas 5, au-delà de 10 Mo la
+  connexion est coupée sans réponse et le client affiche « An error occurred: true ».
+
+**Côté Qualité (corrections).** Trois PR : #68 (`feature/5-erreurs-client`, fusionnée le 2026-12-26), puis #74
+(logout, fusionnée le 2026-12-26) et #81 (la suite), toutes deux sur `feature/5-suite-etats-saisies`.
+1. **Erreurs non traitées (PR #68).** Un gestionnaire d'erreurs global (`core/erreurs/gestionnaire-erreurs-global.ts`,
+   `ErrorHandler` d'Angular) affiche « Unable to load data. Please try again later. » pour toute erreur HTTP
+   qu'aucun composant ne traite. Un intercepteur (`core/erreurs/serveur-injoignable.interceptor.ts`) remplace le
+   corps d'une réponse absente (statut 0) par « Server unreachable. Please try again later. » : le message
+   « An error occurred: true » du cas 5 disparaît sans modifier les 40 boucles d'affichage recopiées.
+2. **152 `console` retirés (PR #68)**, par zone : admin 72, comptable 27, client 27, pages publiques 18, fichiers
+   partagés 8. Les branches `error` qui ne faisaient qu'un `console.*` sont supprimées : l'erreur arrive au
+   gestionnaire global. Exceptions : la barre de navigation et le layout admin gardent une branche `error` vide et
+   commentée (sinon le toast global s'afficherait en plus de celui de la page) ; l'image par défaut de l'inscription
+   affiche son propre message.
+3. **Défaut de sécurité trouvé en chemin :** `login` et `auth-admin` écrivaient `console.log(this.signinForm.value)`,
+   donc l'e-mail et le mot de passe en clair dans la console du navigateur. Retiré ; vérifié par Claude avec une
+   connexion simulée (mot de passe factice absent de la console).
+4. **Pages qui plantaient avant le chargement des données (PR #68).** Plusieurs gabarits lisaient un profil encore
+   vide (`TypeError`) : la détection de changements s'arrêtait et le toast n'était jamais dessiné (barre de
+   navigation, layout admin, pages de profil, `domiciliation-request`). Corrigé avec `*ngIf` et `?.`.
+5. **Logout des pages de profil du client (PR #74, défaut présent depuis v0).** `update-profile` et
+   `change-password` appelaient `logout()` sans `.subscribe()` : le bouton ne déconnectait pas.
+6. **États du blog (PR #81).** Composant partagé `shared/components/etat-chargement` : « Loading... » et le message de
+   liste vide (`role="status"`), ou le message d'erreur (`role="alert"`). L'état vide dépend de la liste actuelle :
+   retirer le dernier favori affiche « No saved blogs yet. ». `all-blogs` charge ses deux listes avec `forkJoin` :
+   une seule branche `error`, donc un seul toast même si les deux requêtes échouent. `blog-details` : un 404 n'est pas
+   une panne, la page affiche « This blog does not exist or is no longer available. » sans toast ; quand
+   l'identifiant change dans l'URL, la page repasse en chargement et la réponse de l'ancien identifiant est ignorée
+   (avant, l'ancien blog restait affiché, et une réponse en retard pouvait remplacer le bon blog).
+7. **Date des blogs (PR #81, défaut présent depuis v0).** L'API écrit les dates en tableau
+   (`WRITE_DATES_AS_TIMESTAMPS`, `WebMvcConfig.java`) ; `blog-details` passait ce tableau au `DatePipe`, qui le refuse
+   (erreur `NG02100`, jamais vue en v0 faute de blog dans la base). Fonction typée `core/utils/date-api.ts`
+   (`dateDeLApi`) utilisée par `blog-details` et `all-blogs` ; seconde et nanosecondes valent 0 quand Jackson ne les
+   écrit pas (tableau de 5 éléments).
+8. **CIN (PR #81).** L'API applique maintenant la règle du formulaire : `@Pattern("^\\d{8}$")` et `@NotNull`, même
+   message « Invalid CIN » (`DomiciliationPostRequest.java`). L'ancienne classe `[1-2-3-4-5-6-7-8|9]` refusait le 0
+   en tête et acceptait `-` et `|`. Les validateurs du formulaire (obligatoire, 8 caractères, chiffres seulement)
+   équivalent déjà à `^\d{8}$` : gardés, avec un commentaire. `DomiciliationPostRequestTest` : 11 cas (acceptés :
+   `01234567`, `12345678`, `00000000` ; refusés avec un seul message : `null`, 7 et 9 chiffres, lettres, chaîne vide,
+   `-1234567`, `|1234567`). Données déjà enregistrées : rien n'est bloqué, la règle ne porte que sur le DTO reçu à
+   l'envoi (aucune contrainte sur l'entité, aucune route ne modifie un CIN).
+9. **Taille des fichiers (PR #81).** Avant l'envoi, le formulaire additionne les fichiers du parcours choisi ;
+   au-delà de 9,5 Mo, il affiche « Files too large: X MB in total, maximum 9.5 MB for all files. Please choose
+   smaller files. » et n'envoie rien. `max-request-size=10MB` (`application.properties`) porte sur toute la requête,
+   partie JSON et séparateurs compris : 512 Ko de marge.
+
+**Le pipeline rouge de la PR #68 (duplication).** Le run
+[51944251564](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51944251564) (commit `b79cf25`) a
+échoué sur le Quality Gate du client : `new_duplicated_lines_density = 10,26 %` (12 lignes dupliquées sur 117
+lignes nouvelles, seuil 3 %). Cause : l'en-tête des pages de profil était recopié dans 4 gabarits (`update-profile`
+et `change-password`, côté client et côté comptable) ; la correction des `TypeError` modifiait 3 lignes dans chaque
+copie, et SonarQube compte une ligne nouvelle placée dans un bloc dupliqué comme ligne nouvelle **et** dupliquée.
+Correction : l'en-tête est factorisé dans un composant autonome, `shared/components/entete-profil` (une balise par
+page au lieu de 45 lignes). Dernier run de la PR #68,
+[51962578246](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51962578246) (commit `d9fca67`) :
+`new_duplicated_lines_density = 0.0` sur 215 lignes nouvelles, Quality Gate vert. Leçon reprise pour la PR #81 :
+les états du blog sont écrits une seule fois, dans un composant partagé.
+
+**Côté DevOps (verrou).** `scripts/eslint_nouveau_code.py` contrôle maintenant `no-console` sur **tout le client**
+(`REGLES_TOUT_LE_CLIENT`), et non plus seulement sur les lignes ajoutées ou modifiées ; `no-explicit-any` reste sur
+le nouveau code (action 2). Le pipeline applique ainsi ce que le contrat qualité fixe déjà (M3 : 0 `console` dans le
+client) ; aucun seuil n'a changé. Le job reste « Analyse : SonarQube client + ISO 5055 », seule l'étape est
+renommée. Vérifié par Claude en local : code 0 sur le client actuel ; avec un `console.log` dans un fichier
+temporaire non modifié par la branche (supprimé ensuite), code 1 et la ligne est nommée dans le résumé.
+
+**Résultat.**
+
+| Mesure | v0 | Après l'action 5 | Seuil | Outil |
+|---|---|---|---|---|
+| Appels à `console` actifs dans le client | 152 | **0** | 0 | ESLint `no-console`, outil de mesure v0, tout `src` |
+| Lignes `console.log` au `grep` du contrat | 167 | 25, toutes en commentaire | — | `git grep`, fichiers `.ts` de `src` |
+| `no-console` bloquant sur tout le client | non | **oui** | — | `ci.yml`, job d'analyse du client |
+| Blog, liste vide | page blanche | « No blogs yet. » | — | Edge sans interface, API simulée |
+| Blog, API en erreur (500) ou injoignable | page blanche | message dans la page, 1 toast | — | idem |
+| Blog inexistant (404) | page blanche | « This blog does not exist or is no longer available. », sans toast | — | idem |
+| CIN `01234567` | refusé par l'API (400) | accepté | — | `DomiciliationPostRequestTest` |
+| Fichiers de plus de 9,5 Mo au total | connexion coupée, « An error occurred: true » | message clair, aucune requête | — | Edge sans interface, API simulée |
+| Réponse absente du serveur (statut 0) | « An error occurred: true » | « Server unreachable. Please try again later. » | — | intercepteur (PR #68) |
+| `any` sur tout le client (information) | 405 | 392 | — | ESLint `no-explicit-any` |
+
+**Vérifications faites par Claude (PR #81, en local).** 226 tests unitaires de l'API verts (JDK 17), dont les 11 du
+CIN ; les mêmes 11 tests lancés sur l'ancienne règle remise un instant : 5 échecs (`null`, `-1234567`, `|1234567`
+acceptés ; `01234567`, `00000000` refusés). SonarQube local (même version et même scanner que la CI) : 0 ligne
+nouvelle dupliquée (client 0 sur 137, API 0 sur 54), 0 problème sur les lignes nouvelles. ESLint : 0 problème sur
+les lignes modifiées. Complexité cognitive : `submitForm` passe de 5 à 6 (seuil 15). Build de production réussi
+(581,83 kB, mêmes 9 avertissements). Essais dans Edge sans interface (client servi par `ng serve` sur le port 4300,
+jeton factice, chaque requête vers l'API interceptée et simulée) : les cas du tableau, plus le retrait du dernier
+favori, le changement d'identifiant de blog, et les dates en tableau de 7 et de 5 éléments (« Dec 1, 2026 »,
+« 10:30 AM »).
+
+**Pipeline de la PR #81, lu par Claude (`gh run view --log`).** Run
+[51984957570](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51984957570) (commit `c02c251`,
+avant le correctif des dates et ce commit de documentation) : 10 jobs verts, déploiement sauté. Client :
+`new_duplicated_lines_density = 0.0` sur 141 lignes nouvelles ; ESLint « aucun problème » sur 6 fichiers modifiés
+et `no-console` sur tout le client ; `no-explicit-any` 405 sur tout le client (404 après le correctif des dates).
+API : `new_duplicated_lines_density = 0.0` sur 65 lignes nouvelles, Quality Gate vert.
+
+**Pipeline rouge après le correctif des dates (erreur de l'IA, rattrapée par le pipeline).** Run
+[51990537067](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51990537067) de la PR #81 (commit
+`41bbbce`, après `1130ef4`) : job « Analyse : SonarQube client + ISO 5055 » rouge, seule condition en échec
+`new_duplicated_lines_density = 5.59006` (seuil GT 3), 9 lignes nouvelles dupliquées sur 161 ; les autres jobs
+sont verts. Cause, trouvée par Claude avec un SonarQube local (même version et même scanner que la CI) croisé avec
+les lignes ajoutées par la PR : `all-blogs` et `favorite-blogs` contenaient la même suite de méthodes recopiée
+(`saveBlog`, `unsaveBlog`, `isBlogSaved`, `toggleSave`, `handleError`), déjà dupliquée avant l'action 5 mais sur
+des lignes anciennes. Dans `all-blogs`, `parseSentDate` séparait cette suite de la fin de `chargerBlogs`. Le
+correctif des dates, écrit par Claude, a retiré `parseSentDate` : le bloc recopié s'est étendu à la fin de
+`chargerBlogs` et de `getSavedBlogs`, écrites par la PR (`all-blogs` lignes 44 et 46 à 48, `favorite-blogs`
+lignes 36 à 40 : 4 + 5 = 9 lignes). Le SonarQube local n'avait pas été relancé après ce correctif. **Rejeté
+(décision de Firas) :** déplacer `ngOnInit` entre les deux pour couper la suite ; le code resterait recopié, seul le
+calcul serait contourné. **Correction :** classe commune `favorite-blogs/blogs-enregistres.ts` (`BlogsEnregistres`,
+classe abstraite `@Directive()`) avec le constructeur, `isBlogSaved`, `toggleSave`, `saveBlog` et `unsaveBlog`
+(privées) et le message d'erreur ; les deux composants en héritent et n'ont plus de copie. `any` sur tout le client :
+404 → 392. Le message d'erreur de l'enregistrement est le même, sans l'espace final de l'ancienne boucle. Vérifié par
+Claude : `tsc` et build de production réussis (581,83 kB, mêmes 9 avertissements) ; ESLint : 0 problème sur les
+lignes modifiées par rapport à `develop` ; Edge sans interface (port 4300, API simulée) : enregistrer puis retirer
+(icône vide → pleine → vide, 2 toasts), retrait du dernier favori (« No saved blogs yet. »), enregistrement en
+erreur 400 et API refusée, retrait en erreur 500 (icône et liste inchangées, 1 toast avec le message de l'API),
+0 `TypeError`. Résultat du pipeline après cette correction : à lire après le push.
+
+**Preuves.** Les quatre captures « après » sont prises par Claude Code avec Edge sans interface (puppeteer-core), sur
+le client servi par `ng serve` (port 4300) et une **API simulée** dans le navigateur (réponses écrites par le
+script d'essai) : elles montrent l'interface, pas un échange avec la vraie API.
+- `docs/improve/captures/firas/05-1-blog-liste-vide.png` : `/client/all-blogs`, liste vide (à comparer avec
+  `docs/mesures/v0/web/captures/14-blog-liste-v0.png`).
+- `docs/improve/captures/firas/05-2-blog-etat-erreur.png` : `/client/all-blogs`, API injoignable : message dans la
+  page et un seul toast.
+- `docs/improve/captures/firas/05-3-blog-introuvable.png` : `/client/blog/inexistant`, réponse 404 (à comparer avec
+  `docs/mesures/v0/web/captures/15-blog-detail-inexistant-v0.png`).
+- `docs/improve/captures/firas/05-4-fichiers-trop-gros.png` : `/client/domiciliation-request`, deux fichiers de 6 Mo
+  (chacun sous 10 Mo, 12 Mo au total) : message, aucune requête envoyée.
+
+**Limites.**
+- Les 40 boucles d'affichage des erreurs (`for … in err.error`) recopiées dans le client ne sont pas factorisées :
+  hors du sujet de l'action (messages), et l'intercepteur suffit pour le statut 0.
+- 14 autres composants gardent leur propre copie de `parseSentDate` (consultations, domiciliations, réservations,
+  blogs de l'admin et du comptable) : non modifiés. Même code, sans valeur par défaut : un tableau de 5 éléments
+  (seconde absente) y donne une date invalide (constaté à la lecture du code, pas essayé dans le navigateur).
+- Au-delà de 10 Mo, l'API coupe toujours la connexion sans réponse : un appel direct à l'API, sans passer par le
+  formulaire, n'a pas de message clair.
+- Erreurs de console déjà présentes en v0 et non corrigées : scripts jQuery et carrousel du pied de page chargés dans
+  le désordre (`jQuery is not defined`, `owlCarousel is not a function`, déjà relevées dans `blog.md`).
+- À 1366 px, le nom du compte de la barre de navigation chevauche le haut du contenu sur les pages sans titre (déjà
+  le cas en v0) : corrigé seulement pour le message de `blog-details` (marge en haut).
+- Les essais du navigateur utilisent une API simulée : la re-mesure avec la vraie API et les mêmes outils que v0
+  sera faite dans la partie Control.
+
 ## Action 2 : aucun `any` dans le nouveau code du client (M4 Modifiabilité)
 
 **Défaut v0.** 405 `any` dans le client (`docs/mesures/v0/partie-firas.md`, M4 ; typescript-eslint
@@ -313,9 +475,11 @@ importé nulle part). La PR #66 est fermée après les captures, sans supprimer 
 Dans les deux runs, le job « Sécurité / Dépendances (Trivy 0.77.0, npm audit) » est aussi rouge : échec lié à la CVE
 Tomcat (CVE-2026-118028, `tomcat-embed-core`), sans lien avec l'action 2 ; à corriger avant toute fusion.
 
-**Captures à faire par Firas** (`docs/improve/captures/firas/`) : `02-1-pr-eslint-vert.png` (résumé du run de la
-PR #65), `02-2-demo-any-rouge.png` (résumé du run de la PR #66), `02-3-demo-any-journal.png` (journal de l'étape
-ESLint de la PR #66).
+**Captures de Firas** (`docs/improve/captures/firas/`) : `02-1-pr-eslint-vert.png` (onglet Checks de la PR #65,
+dernier run sur `929b334` : 11 checks verts), `02-2-demo-any-rouge.png` (résumé du run de la PR #66 : tableau
+ESLint, 2 problèmes), `02-3-demo-any-journal.png` (journal de l'étape ESLint de la PR #66, code de sortie 1).
+Extraits bruts des journaux, copiés par Claude avec `gh run view --log` : `02-1-pr-eslint-vert.txt` (run
+51947222925, étape ESLint de la PR #65) et `02-3-demo-any-journal.txt` (run 51389195220, PR #66).
 
 **Limites.**
 - Une ligne déplacée ou réindentée compte comme modifiée : un `any` ancien sur cette ligne est alors signalé. C'est

@@ -1,0 +1,22 @@
+# Extrait brut du journal GitHub Actions (lignes non modifiées)
+# Commande : gh run view 51389195220 --log --job 158780818351
+# URL du run : https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51389195220/job/158780818351
+# Run de la PR #66 (demo/2-any-rouge, commit 018c41f), lancé le 2026-12-23T17:02:53Z, conclusion : failure ; étape « ESLint du nouveau code (no-explicit-any, no-console) » en entier
+# Date de l'extraction : 2026-12-26 (commande lancée par Claude dans la session de Firas)
+# Lignes 686 à 698 de la sortie de la commande, copiées telles quelles avec sed -n (colonnes séparées
+# par une tabulation : job, étape, horodatage UTC et texte ; caractères de contrôle d'origine conservés).
+# ----- début de l'extrait -----
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	﻿2026-12-23T17:08:49.0470969Z ##[group]Run python3 scripts/eslint_nouveau_code.py "c7d652b66441efdbb02aba2c28e1ac0a71beb47b"
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:49.0471813Z ^[[36;1mpython3 scripts/eslint_nouveau_code.py "c7d652b66441efdbb02aba2c28e1ac0a71beb47b"^[[0m
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:49.0500116Z shell: /usr/bin/bash -e {0}
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:49.0500515Z env:
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:49.0500850Z   JAVA_VERSION: 17
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:49.0501172Z   NODE_VERSION: 20
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:49.0501442Z   MAVEN_ARGS: -B -ntp
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:49.0501784Z ##[endgroup]
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:50.1396007Z web-client-07-06-2024/src/app/demo-any.ts:1:32 @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:50.1397008Z web-client-07-06-2024/src/app/demo-any.ts:3:42 @typescript-eslint/no-explicit-any Unexpected any. Specify a different type.
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:50.1398179Z Nouveau code (1 fichier(s) .ts modifié(s) depuis c7d652b66441) : 2 problème(s)
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:50.1398867Z Tout le client, pour information : @typescript-eslint/no-explicit-any 413, no-console 152
+Analyse : SonarQube client + ISO 5055 (Quality Gate bloquant)	ESLint du nouveau code (no-explicit-any, no-console)	2026-12-23T17:08:50.1481354Z ##[error]Process completed with exit code 1.
+# ----- fin de l'extrait -----

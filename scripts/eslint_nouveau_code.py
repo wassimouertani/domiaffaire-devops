@@ -8,8 +8,11 @@ ESLint passe sur tout <client>/src, puis le script ne garde que les problèmes s
 modifiée entre <base> et HEAD (git diff -U0) : c'est la logique du « nouveau code » de SonarQube, toucher un
 fichier n'oblige pas à nettoyer tout l'existant. Le total sur tout le client est affiché pour information.
 Règles contrôlées : celles de .eslintrc.json (no-console, @typescript-eslint/no-explicit-any).
+Exception (action 5) : les règles de REGLES_TOUT_LE_CLIENT (no-console) comptent sur tout le client, nouveau code
+ou non, comme le demande docs/contrat-qualite.md (M3 : 0 console dans le client).
 Liste « fichier:ligne:colonne règle » et résumé dans $GITHUB_STEP_SUMMARY.
-Codes de sortie : 0 aucun problème dans le nouveau code, 1 au moins un problème, 2 erreur de l'outil.
+Codes de sortie : 0 aucun problème (nouveau code, et REGLES_TOUT_LE_CLIENT partout), 1 au moins un problème,
+2 erreur de l'outil.
 Bibliothèque standard Python seulement.
 """
 import argparse, json, os, re, subprocess, sys
@@ -19,6 +22,10 @@ from pathlib import Path
 # En-tête de bloc du diff unifié : « @@ -a,b +c,d @@ » (d absent = 1 ligne, d = 0 = aucune ligne ajoutée).
 # Format : https://www.gnu.org/software/diffutils/manual/html_node/Detailed-Unified.html
 BLOC = re.compile(r'^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@')
+
+# Règles bloquantes sur tout le client et non plus seulement sur le nouveau code (action 5 : 152 console.* à 0).
+# Le contrat qualité (docs/contrat-qualite.md, M3) fixe déjà 0 console pour tout le client.
+REGLES_TOUT_LE_CLIENT = {"no-console"}
 
 
 def git(racine, *args):
@@ -79,27 +86,31 @@ def main():
             regle = m.get("ruleId") or "analyse impossible"   # erreur de syntaxe : fatal, sans ruleId
             if regle in regles or m.get("fatal"):
                 total[regle] += 1
-                if (m.get("fatal") and chemin in nouveau) or m.get("line") in nouveau.get(chemin, ()):
+                if (regle in REGLES_TOUT_LE_CLIENT or (m.get("fatal") and chemin in nouveau)
+                        or m.get("line") in nouveau.get(chemin, ())):
                     problemes.append((chemin, m.get("line", 0), m.get("column", 0), regle, m["message"]))
 
     problemes.sort()
     for p in problemes:
         print("{}:{}:{} {} {}".format(*p))
     etat = "aucun problème" if not problemes else f"{len(problemes)} problème(s)"
-    print(f"Nouveau code ({len(nouveau)} fichier(s) .ts modifié(s) depuis {base}) : {etat}")
+    partout = ", ".join(sorted(REGLES_TOUT_LE_CLIENT))
+    print(f"Nouveau code ({len(nouveau)} fichier(s) .ts modifié(s) depuis {base}) et {partout} sur tout le client : {etat}")
     print("Tout le client, pour information : "
           + (", ".join(f"{r} {n}" for r, n in sorted(total.items())) or "0"))
 
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as s:
-            s.write(f"### ESLint, nouveau code du client (action 2) : {etat}\n\n")
+            s.write(f"### ESLint du client (actions 2 et 5) : {etat}\n\n")
             s.write(f"{len(nouveau)} fichier(s) .ts modifié(s) depuis `{base}`. "
-                    f"Règles : {', '.join(f'`{r}`' for r in sorted(regles))}.\n\n")
+                    f"Règles : {', '.join(f'`{r}`' for r in sorted(regles))} ; "
+                    f"{', '.join(f'`{r}`' for r in sorted(REGLES_TOUT_LE_CLIENT))} sur tout le client, "
+                    "les autres sur le nouveau code.\n\n")
             if problemes:
                 s.write("| Fichier | Ligne | Règle | Message |\n|---|---|---|---|\n")
                 s.writelines(f"| `{p[0]}` | {p[1]} | `{p[3]}` | {p[4]} |\n" for p in problemes)
                 s.write("\n")
-            s.write("Tout le client, pour information (non bloquant) : "
+            s.write("Tout le client, toutes règles : "
                     + (", ".join(f"`{r}` {n}" for r, n in sorted(total.items())) or "0") + "\n")
     return 1 if problemes else 0
 
