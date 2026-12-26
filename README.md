@@ -65,12 +65,14 @@ Arrêter, en gardant les données : `docker compose -p domiaffaire-staging stop`
 
 | Commande | Ce qui est lancé |
 |---|---|
-| `bash scripts/deploy.sh <version>` (`compose.staging.yaml`) | **la version actuelle**, à partir des images publiées |
-| `docker compose up --build` (`compose.yaml`) | **la version de départ (v0)**, construite depuis le tag `v0-baseline` : elle sert aux mesures |
-| `docker compose --profile sonarqube up -d` | SonarQube sur <http://localhost:9000> |
-| `docker compose run --rm analyse` | toutes les mesures v0 ([protocole](docs/mesures/v0/README.md)) |
+| `bash scripts/deploy.sh <version>` (`compose.staging.yaml`) | **une version publiée**, à partir de ses images |
+| `docker compose up --build -d` (`compose.yaml`) | **la version actuelle**, construite depuis le code du dépôt |
+| `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` | **la version de départ (v0)**, construite depuis le tag `v0-baseline` : elle sert aux mesures |
+| `docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d` | SonarQube sur <http://localhost:9000> |
+| `docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse` | toutes les mesures v0 ([protocole](docs/mesures/v0/README.md)) |
 
-Les deux premières utilisent les mêmes ports : une seule à la fois.
+Les trois premières utilisent les mêmes ports : une seule à la fois. Les commandes v0 demandent un fichier `.env` ; sans
+lui, si `JWT_SECRET` est défini sur le poste, retirer `--env-file .env`.
 
 ### Variables
 
@@ -212,7 +214,7 @@ Wassim Ouertani (chef de projet), Ines Cherif, Firas Chabouh, Rihab Gharbi.
 | Message | Solution |
 |---|---|
 | `JWT_SECRET manquant` | refaire l'étape 1 du démarrage rapide |
-| `le port 8080 est déjà utilisé` | arrêter l'autre environnement : `docker compose stop` (v0) ou `docker compose -p domiaffaire-staging stop` |
+| `le port 8080 est déjà utilisé` | arrêter l'autre environnement : `docker compose stop` (version actuelle), `docker compose -p domiaffaire stop` (v0) ou `docker compose -p domiaffaire-staging stop` (version publiée) |
 | Port 27017 déjà utilisé (MongoDB installée sur le poste) | l'utiliser directement, sans lancer le conteneur du terminal 1 |
 | Aucun pack dans le formulaire de domiciliation | lancer `scripts/donnees-demo.sh` (étape 3) |
 | `Could not find a valid Docker environment` pendant `./mvnw verify` | lancer Docker Desktop |
