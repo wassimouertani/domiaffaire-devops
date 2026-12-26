@@ -1,0 +1,23 @@
+# Extrait brut du journal GitHub Actions (lignes non modifiées)
+# Commande : gh run view 51862886913 --log --job 160341959083
+# URL du run : https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51862886913/job/160341959083
+# Run de la PR #62 (feature/4-journalisation-api, commit a0a159e), lancé le 2026-12-25T23:15:54Z, conclusion : success ; job « Tests : unitaires (Surefire) », bloc DeadlineServiceImplTest en entier (de « Running » à « Tests run »)
+# Date de l'extraction : 2026-12-26 (commande lancée par Claude dans la session de Firas)
+# Lignes 293 à 305 de la sortie de la commande, copiées telles quelles avec sed -n (colonnes séparées
+# par une tabulation : job, étape, horodatage UTC et texte ; caractères de contrôle d'origine conservés).
+# Dans ce run, gh ne retrouve pas le nom des étapes : la 2e colonne vaut « UNKNOWN STEP » dans la sortie d'origine.
+# ----- début de l'extrait -----
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.2949719Z [INFO] Running com.domiaffaire.api.services.DeadlineServiceImplTest
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7377900Z 23:17:01.726 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7404527Z 23:17:01.728 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7444420Z 23:17:01.740 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7452664Z 23:17:01.741 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7534236Z 23:17:01.750 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7564305Z 23:17:01.750 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7708355Z 23:17:01.762 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7710125Z 23:17:01.762 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7790327Z 23:17:01.773 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7820219Z 23:17:01.773 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Alert: Payment Overdue Your payment is overdue.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.7890490Z 23:17:01.782 [main] INFO com.domiaffaire.api.services.DeadlineServiceImpl -- Reminder: Payment Due Your payment is due in 5 days.
+Tests : unitaires (Surefire)	UNKNOWN STEP	2026-12-25T23:17:01.8090515Z [INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.539 s -- in com.domiaffaire.api.services.DeadlineServiceImplTest
+# ----- fin de l'extrait -----
