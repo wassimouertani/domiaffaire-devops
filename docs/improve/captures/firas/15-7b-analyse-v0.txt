@@ -1,0 +1,100 @@
+# Essai 7 (2e tentative) : analyse de v0 depuis un clone normal (pas un worktree).
+# Lancé par Claude le 2026-12-26 17:43, dossier essai15-clone (clone de develop fait par Firas, HEAD 4a98732, .env copié).
+# Avant : volumes SonarQube de la 1re tentative supprimés (accord de Firas) ; SONAR_ADMIN_PASSWORD aléatoire en variable d'environnement, jamais affiché ni écrit.
+# ===== 1. port 9000 avant : 000 (000 = libre)
+# ===== 2. conteneurs de v0 avant (date de création) =====
+/domiaffaire-api-1 créé 2026-12-26T16:06:59.191457542Z
+/domiaffaire-web-1 créé 2026-12-26T16:07:01.363238895Z
+/domiaffaire-mongo-1 créé 2026-12-26T16:06:56.882639059Z
+# ===== 3. $ docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d sonarqube   (nom du service : l'application n'est pas relancée) =====
+ Volume domiaffaire_sonar-db Creating 
+ Volume domiaffaire_sonar-db Created 
+ Volume domiaffaire_sonarqube-data Creating 
+ Volume domiaffaire_sonarqube-data Created 
+ Volume domiaffaire_sonarqube-extensions Creating 
+ Volume domiaffaire_sonarqube-extensions Created 
+ Volume domiaffaire_sonarqube-logs Creating 
+ Volume domiaffaire_sonarqube-logs Created 
+ Container domiaffaire-sonar-db-1 Creating 
+ Container domiaffaire-sonar-db-1 Created 
+ Container domiaffaire-sonarqube-1 Creating 
+ Container domiaffaire-sonarqube-1 Created 
+ Container domiaffaire-sonar-db-1 Starting 
+ Container domiaffaire-sonar-db-1 Started 
+ Container domiaffaire-sonar-db-1 Waiting 
+ Container domiaffaire-sonar-db-1 Healthy 
+ Container domiaffaire-sonarqube-1 Starting 
+ Container domiaffaire-sonarqube-1 Started 
+# code de sortie : 0
+GET http://localhost:9000/api/system/status -> {"id":"303924D4-AaKzQJ8G_Dd60gDfVvRl","version":"26.10.0.133078","status":"UP"}
+# ===== 4. conteneurs de v0 après (même date de création = non recréés) =====
+/domiaffaire-api-1 créé 2026-12-26T16:06:59.191457542Z
+/domiaffaire-web-1 créé 2026-12-26T16:07:01.363238895Z
+/domiaffaire-mongo-1 créé 2026-12-26T16:06:56.882639059Z
+# ===== 5. docs/mesures avant : git status --porcelain docs/mesures (vide = propre) =====
+# ===== 6. $ docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse scripts/analyse-wassim.sh =====
+ Container domiaffaire-analyse-run-9be4f87d2a77 Creating 
+ Container domiaffaire-analyse-run-9be4f87d2a77 Created 
+== Préparation de SonarQube (http://host.docker.internal:9000)
+  mot de passe admin changé
+  profil DomiAffaire (java) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+  profil DomiAffaire (ts) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+== Analyse de l'API (domiaffaire-api-v0, org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382)
+  analyse traitée
+== Analyse du client (domiaffaire-web-v0, sonar-scanner-cli à empreinte fixe)
+  analyse traitée
+== SonarQube prêt
+
+################ scripts/analyse-wassim.sh ################
+== Vérifications
+Gitleaks v8.30.1
+Trivy 0.77.0
+Node v20.19.4, npm 10.8.2
+Python 3.10.12
+== Code de v0-baseline (git archive, sans toucher au dépôt)
+== S3 : Gitleaks (règles par défaut + règle code-acces-en-dur), historique jusqu'à v0-baseline
+[90m5:27PM[0m [32mINF[0m [1m1 commits scanned.[0m
+[90m5:27PM[0m [32mINF[0m [1mscanned ~20009436 bytes (20.01 MB) in 5m3s[0m
+[90m5:27PM[0m [33mWRN[0m [1mleaks found: 1[0m
+== S3 : issues CWE-798 dans SonarQube
+== S3 : tests HTTP sur l'API v0 (http://api:8080)
+ 400  refusé                   Inscription comptable, mauvais code
+ 400  refusé                   Inscription comptable, sans code
+ 201  ACCEPTÉ                  Inscription comptable avec le code écrit en dur dans le code source
+ 403  refusé                   Contrôle : sans jeton
+ 200  ACCEPTÉ                  Contrôle : jeton valide
+ 403  refusé                   Jeton signé avec une autre clé
+ 403  refusé                   Jeton expiré (signé avec la bonne clé)
+ 403  refusé                   Jeton sans exp (signé avec la bonne clé)
+
+S3 (cas comptés) : 5/5 refusés. Résultats : /repo/analyse-sortie/wassim/s3/resultats-s3-v0.csv
+== S4 : npm audit (client, d'après package-lock.json)
+== S4 : Trivy (API, dépendances Maven)
+== S4 : CVSS >= 9 dont le correctif existe depuis plus d'un mois (au 2026-12-07)
+  API    CVSS >= 9 :  18   correctif depuis plus d'un mois : 18
+  client CVSS >= 9 :   5   correctif depuis plus d'un mois : 4
+  Total S4 (correctif sorti au plus tard le 2026-11-07) : 22
+== S4 : appels à bypassSecurityTrustHtml (client)
+  actifs 2, en commentaire 6
+
+== Comparaison avec docs/mesures/v0
+  identique  S3 secrets Gitleaks (securite/gitleaks-v0.json)
+  identique  S3 CWE-798 SonarQube api (securite/sonarqube/api-cwe798.json)
+  identique  S3 CWE-798 SonarQube web (securite/sonarqube/web-cwe798.json)
+  identique  S3 tests HTTP (securite-tests/s3/resultats-s3-v0.csv)
+  DIFFÉRENT  S4 npm audit, nombre par niveau (securite/npm-audit-v0.json)
+  DIFFÉRENT  S4 Trivy, nombre par niveau (securite/trivy-api-v0.json)
+  identique  S4 CVSS >= 9 avec correctif depuis plus d'un mois : 22 (securite/s4-cvss9-v0.csv)
+  identique  S4 bypassSecurityTrustHtml (2 actifs, 6 en commentaire)
+  (sautés : CWE-798 fait, tests HTTP S3 fait)
+  Note : npm audit et Trivy dépendent de la base de vulnérabilités du jour ; un écart sur ces deux lignes
+  peut venir de nouvelles alertes publiées depuis la mesure, pas d'un changement du code.
+
+== Terminé avec 2 différence(s). Sorties dans /repo/analyse-sortie/wassim
+
+################ Résumé ################
+  ÉCART OU ERREUR    scripts/analyse-wassim.sh
+
+# code de sortie : 1 ; durée : 3088 s
+# ===== 7. docs/mesures après : git status --porcelain docs/mesures (vide = aucun changement) =====
+# ===== 8. git status --short (tout le clone) =====

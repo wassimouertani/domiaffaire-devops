@@ -62,7 +62,7 @@ services:
 
   # SonarQube de mesure (même version pour v0 et v1), avec sa base PostgreSQL 17. Dans le projet de v0, pour garder
   # ses volumes (domiaffaire_sonarqube-data...) :
-  #   docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d   ->  http://localhost:9000
+  #   docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d sonarqube  ->  http://localhost:9000
   # Pas démarré par « docker compose up » (profil). Au premier lancement : importer le profil DomiAffaire
   # (XML dans docs/mesures/v0/sonarqube/), créer un jeton, puis lancer les analyses (voir docs/mesures/v0/README.md).
   sonar-db:

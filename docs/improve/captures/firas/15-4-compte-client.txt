@@ -1,0 +1,15 @@
+# Essai 4 : inscription et connexion faites par Firas dans le navigateur (capture 15-4-connexion-client.png).
+# Vérification du compte dans MongoDB par Claude, le 2026-12-26 16:28, projet domiaffaire-app.
+# Projection limitée à email, userRole, isEnabled, firstName, lastName : ni mot de passe ni empreinte.
+# $ docker compose exec -T mongo mongosh --quiet domi_db --eval '<requête ci-dessous>'
+# const u = db.users.findOne({email: "essai15@example.com"}, {_id: 0, email: 1, userRole: 1, isEnabled: 1, firstName: 1, lastName: 1}); printjson(u); print("comptes avec cette adresse : " + db.users.countDocuments({email: "essai15@example.com"}))
+# ----- sortie -----
+{
+  email: 'essai15@example.com',
+  firstName: 'fir',
+  lastName: 'ras',
+  userRole: 'CLIENT',
+  isEnabled: true
+}
+comptes avec cette adresse : 1
+# code de sortie : 0

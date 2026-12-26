@@ -1,0 +1,23 @@
+# Extrait du journal GitHub Actions : lignes choisies par grep, copiées sans modification
+# Commande : gh run view 51963442744 --job 160661712651 --log | grep -E '<motif ci-dessous>'
+# Motif : Image ghcr|load metadata for docker.io/library/eclipse-temurin|RUN mvn|Tests run|RUN npx ng build|Déploiement de la version|ok     :|Smoke test|déployée
+# URL : https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51963442744/job/160661712651
+# Job « Essai du déploiement (PR, sans publication) » de cd.yml, PR #72, commit de fusion 6d6fe98 (tête 0cdbdb0) : success
+# Extrait le 2026-12-26 par Claude (session de Firas). Aucune ligne « Tests run » : les tests ne tournent plus dans l'image.
+# ----- début -----
+Essai du déploiement (PR, sans publication)	Construction des images API et client	2026-12-26T14:47:50.7242424Z Image ghcr.io/wassimouertani/domiaffaire-api:essai-6 (commit 6d6fe98)
+Essai du déploiement (PR, sans publication)	Construction des images API et client	2026-12-26T14:47:51.6796973Z #6 [internal] load metadata for docker.io/library/eclipse-temurin:17-jre-alpine
+Essai du déploiement (PR, sans publication)	Construction des images API et client	2026-12-26T14:48:02.7086327Z #15 [build 4/6] RUN mvn -B -q dependency:go-offline || true
+Essai du déploiement (PR, sans publication)	Construction des images API et client	2026-12-26T14:48:24.4986503Z #17 [build 6/6] RUN mvn -B -Dmaven.test.skip=true package
+Essai du déploiement (PR, sans publication)	Construction des images API et client	2026-12-26T14:48:32.6586081Z Image ghcr.io/wassimouertani/domiaffaire-web:essai-6 (commit 6d6fe98)
+Essai du déploiement (PR, sans publication)	Construction des images API et client	2026-12-26T14:50:18.5192011Z #20 [build 7/7] RUN npx ng build --configuration "production"
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:06.5078795Z Déploiement de la version essai-6 (dernière version réussie : aucune)
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:27.1161102Z Smoke test : API http://localhost:8080 , client http://localhost:4200 (attente maximale 180 s)
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:33.3549801Z ok     : API joignable après 6 s
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:33.3713356Z ok     : santé UP (HTTP 200)
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:33.3874802Z ok     : route publique /api/visitors/packs (HTTP 200)
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:33.4056400Z ok     : route protégée refusée sans jeton (HTTP 403)
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:33.4138927Z ok     : page du client servie (HTTP 200)
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:33.4142444Z Smoke test réussi : 4 contrôles sur 4.
+Essai du déploiement (PR, sans publication)	Déploiement des images locales, puis smoke test	2026-12-26T14:51:33.4143330Z Version essai-6 déployée sur le staging : client http://localhost:4200 , API http://localhost:8080
+# ----- fin -----

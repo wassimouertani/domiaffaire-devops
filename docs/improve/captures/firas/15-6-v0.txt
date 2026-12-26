@@ -1,0 +1,61 @@
+# Essai 6 : v0 lancée par infra/env/v0.env après l'action 15 (code du tag v0-baseline).
+# Lancé par Claude le 2026-12-26 (début 16:34), dossier action15, HEAD 4448b3e.
+# Avant le up : ports 8080, 4200 et 9000 libres (curl : 000) ; version actuelle arrêtée par « docker compose down » (sans -v).
+# $ docker compose --env-file .env --env-file infra/env/v0.env up --build -d
+# ===== 1. lignes choisies du journal de build (grep : load metadata|RUN mvn|RUN npx ng build|Tests run) =====
+#24 [api build 6/6] RUN mvn -B -Dmaven.test.skip=true package
+#31 [web build 7/7] RUN npx ng build --configuration "development"
+#4 [web internal] load metadata for docker.io/library/node:20.19.4-alpine
+#5 [api internal] load metadata for docker.io/library/eclipse-temurin:17-jre-jammy
+#6 [api internal] load metadata for docker.io/library/maven:3.9-eclipse-temurin-17
+#8 [web internal] load metadata for docker.io/library/nginx:1.27-alpine
+# (aucune ligne « Tests run » : aucun test lancé dans l'image)
+# ===== 2. fin de la sortie du up =====
+ Image domiaffaire-api Built 
+ Image domiaffaire-web Built 
+ Network domiaffaire_default Creating 
+ Network domiaffaire_default Created 
+ Volume domiaffaire_mongo-data Creating 
+ Volume domiaffaire_mongo-data Created 
+ Container domiaffaire-mongo-1 Creating 
+ Container domiaffaire-mongo-1 Created 
+ Container domiaffaire-api-1 Creating 
+ Container domiaffaire-api-1 Created 
+ Container domiaffaire-web-1 Creating 
+ Container domiaffaire-web-1 Created 
+ Container domiaffaire-mongo-1 Starting 
+ Container domiaffaire-mongo-1 Started 
+ Container domiaffaire-mongo-1 Waiting 
+ Container domiaffaire-mongo-1 Healthy 
+ Container domiaffaire-api-1 Starting 
+ Container domiaffaire-api-1 Started 
+ Container domiaffaire-web-1 Starting 
+ Container domiaffaire-web-1 Started 
+CODE=0 DUREE=1221
+# (CODE = code de sortie ; DUREE en secondes, build sans cache pour le code du tag)
+# ===== 3. $ docker compose --env-file .env --env-file infra/env/v0.env ps =====
+domiaffaire-api-1 | domiaffaire-api | Up 32 seconds
+domiaffaire-mongo-1 | mongo:6.0 | Up 46 seconds (healthy)
+domiaffaire-web-1 | domiaffaire-web | Up 31 seconds
+# ===== 4. API v0 (pas d'actuator en v0 : smoke-test.sh ne s'applique pas) =====
+GET http://localhost:8080/api/visitors/packs -> HTTP 200
+GET http://localhost:8080/actuator/health -> HTTP 403   (attendu : pas 200, v0 n'a pas d'actuator)
+# ===== 5. client v0 =====
+GET http://localhost:4200/ -> HTTP 200
+balise <app-root dans la page : 1 ligne(s)
+# ===== 6. utilisateur et système de l'API v0 =====
+$ docker compose -p domiaffaire exec -T api id
+uid=10001 gid=10001 groups=10001
+$ docker compose -p domiaffaire exec -T api sh -c 'grep PRETTY_NAME /etc/os-release; java -version 2>&1 | head -1'
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+openjdk version "17.0.21.1" 2026-11-17
+# ===== 7. démarrage de l'API v0 (logs : Spring Boot, Started, ERROR) =====
+api-1  |  :: Spring Boot ::               (v3.1.10)
+api-1  | 2026-12-26T16:07:36.912Z  INFO 1 --- [           main] com.domiaffaire.api.ApiApplication       : Started ApiApplication in 14.558 seconds (process running for 16.932)
+# ===== 8. projet, réseau et volume de v0 (séparés de la version actuelle) =====
+domiaffaire-web-1 projet=domiaffaire
+domiaffaire-api-1 projet=domiaffaire
+domiaffaire-mongo-1 projet=domiaffaire
+réseau domiaffaire_default
+volume domiaffaire-app_mongo-data
+volume domiaffaire_mongo-data

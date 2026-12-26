@@ -1,0 +1,376 @@
+# Essai 7 (1re tentative) : ÉCHEC. Lancé par Claude le 2026-12-26 depuis le worktree action15.
+# Avant : port 9000 libre ; $ docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d -> code 0, /api/system/status UP (26.10.0.133078).
+# $ docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse scripts/analyse-wassim.sh
+# Sortie brute sans les lignes de progression du build de l'image analyse (lignes « #<n> ... » retirées).
+# ----- début -----
+ Volume domiaffaire_analyse-m2 Creating 
+ Volume domiaffaire_analyse-m2 Created 
+ Volume domiaffaire_trivy-cache Creating 
+ Volume domiaffaire_trivy-cache Created 
+ Image domiaffaire-analyse Building 
+ Image domiaffaire-analyse Built 
+ Container domiaffaire-analyse-run-6be7294217c5 Creating 
+ Container domiaffaire-analyse-run-6be7294217c5 Created 
+fatal: not a git repository: /repo/C:/Users/Lenovo/Desktop/sanadevops/domiaffaire-devops/.git/worktrees/action15
+== Préparation de SonarQube (http://host.docker.internal:9000)
+  serveur neuf : mot de passe admin aléatoire (non gardé ; donner SONAR_ADMIN_PASSWORD pour l'interface)
+  mot de passe admin changé
+  profil DomiAffaire (java) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+  profil DomiAffaire (ts) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+fatal: not a git repository: /repo/C:/Users/Lenovo/Desktop/sanadevops/domiaffaire-devops/.git/worktrees/action15
+tar: This does not look like a tar archive
+tar: Exiting with failure status due to previous errors
+Préparation de SonarQube en échec
+CODE=1 DUREE=630
+# ----- fin -----
+# Contenu du fichier .git du worktree (chemin Windows, introuvable dans le conteneur Linux où le dépôt est monté sur /repo) :
+gitdir: C:/Users/Lenovo/Desktop/sanadevops/domiaffaire-devops/.git/worktrees/action15
+# git status --porcelain docs/mesures après l'essai : (vide = aucun changement)
+
+# ===== Annexe : sortie brute de la commande SonarQube lancée avant l'analyse (même tentative) =====
+# On y voit que « --profile sonarqube up -d » (sans nom de service) prend aussi en charge mongo, api et web de v0.
+# ----- début -----
+17:08
+port 9000 avant : 000
+$ docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d
+ Image postgres:17-alpine Pulling 
+ 50fae9c942c2 Pulling fs layer 0B
+ 7246a447f5c5 Pulling fs layer 0B
+ 70b1bfeec3f8 Pulling fs layer 0B
+ da0a1c98e295 Pulling fs layer 0B
+ eeddd9e6ccef Pulling fs layer 0B
+ 213527543bc1 Pulling fs layer 0B
+ 0acea3ff5eef Pulling fs layer 0B
+ bb61f8e6075d Pulling fs layer 0B
+ 574f973f7101 Pulling fs layer 0B
+ 67093b58b34e Downloading 619kB
+ 7246a447f5c5 Downloading 1.004kB
+ ce171b17a857 Downloading 39.83kB
+ 7246a447f5c5 Downloading 1.004kB
+ 50fae9c942c2 Download complete 0B
+ 213527543bc1 Downloading 167B
+ 0acea3ff5eef Downloading 6.175kB
+ 67093b58b34e Download complete 0B
+ eeddd9e6ccef Downloading 116B
+ 574f973f7101 Downloading 10kB
+ ce171b17a857 Download complete 0B
+ 213527543bc1 Downloading 167B
+ 0acea3ff5eef Downloading 6.175kB
+ eeddd9e6ccef Downloading 116B
+ 574f973f7101 Downloading 10kB
+ 7246a447f5c5 Download complete 0B
+ 213527543bc1 Download complete 0B
+ 0acea3ff5eef Downloading 6.175kB
+ eeddd9e6ccef Download complete 0B
+ da0a1c98e295 Downloading 1.049MB
+ 0acea3ff5eef Download complete 0B
+ 574f973f7101 Download complete 0B
+ da0a1c98e295 Downloading 1.049MB
+ 70b1bfeec3f8 Downloading 1.049MB
+ bb61f8e6075d Downloading 901.1kB
+ 70b1bfeec3f8 Downloading 1.049MB
+ bb61f8e6075d Download complete 0B
+ da0a1c98e295 Downloading 1.049MB
+ da0a1c98e295 Downloading 2.097MB
+ 70b1bfeec3f8 Downloading 2.097MB
+ da0a1c98e295 Downloading 3.146MB
+ 70b1bfeec3f8 Downloading 3.146MB
+ da0a1c98e295 Download complete 0B
+ 70b1bfeec3f8 Downloading 4.194MB
+ da0a1c98e295 Extracting 1B
+ 70b1bfeec3f8 Downloading 4.194MB
+ da0a1c98e295 Extracting 1B
+ 70b1bfeec3f8 Downloading 5.243MB
+ da0a1c98e295 Extracting 1B
+ 70b1bfeec3f8 Downloading 6.291MB
+ da0a1c98e295 Pull complete 0B
+ 70b1bfeec3f8 Downloading 6.291MB
+ 7246a447f5c5 Extracting 1B
+ bb61f8e6075d Extracting 1B
+ 70b1bfeec3f8 Downloading 8.389MB
+ 7246a447f5c5 Pull complete 0B
+ bb61f8e6075d Pull complete 0B
+ 70b1bfeec3f8 Downloading 9.437MB
+ eeddd9e6ccef Pull complete 0B
+ 70b1bfeec3f8 Downloading 9.437MB
+ 70b1bfeec3f8 Downloading 10.49MB
+ 70b1bfeec3f8 Downloading 10.49MB
+ 70b1bfeec3f8 Downloading 11.53MB
+ 70b1bfeec3f8 Downloading 11.53MB
+ 70b1bfeec3f8 Downloading 12.58MB
+ 70b1bfeec3f8 Downloading 13.63MB
+ 70b1bfeec3f8 Downloading 14.68MB
+ 70b1bfeec3f8 Downloading 14.68MB
+ 70b1bfeec3f8 Downloading 15.73MB
+ 70b1bfeec3f8 Downloading 16.78MB
+ 70b1bfeec3f8 Downloading 17.83MB
+ 70b1bfeec3f8 Downloading 17.83MB
+ 70b1bfeec3f8 Downloading 18.87MB
+ 70b1bfeec3f8 Downloading 19.92MB
+ 70b1bfeec3f8 Downloading 20.97MB
+ 70b1bfeec3f8 Downloading 20.97MB
+ 70b1bfeec3f8 Downloading 22.02MB
+ 70b1bfeec3f8 Downloading 22.02MB
+ 70b1bfeec3f8 Downloading 23.07MB
+ 70b1bfeec3f8 Downloading 23.07MB
+ 70b1bfeec3f8 Downloading 23.07MB
+ 70b1bfeec3f8 Downloading 24.12MB
+ 70b1bfeec3f8 Downloading 24.12MB
+ 70b1bfeec3f8 Downloading 25.17MB
+ 70b1bfeec3f8 Downloading 25.17MB
+ 70b1bfeec3f8 Downloading 26.21MB
+ 70b1bfeec3f8 Downloading 27.26MB
+ 70b1bfeec3f8 Downloading 28.31MB
+ 70b1bfeec3f8 Downloading 28.31MB
+ 70b1bfeec3f8 Downloading 29.36MB
+ 70b1bfeec3f8 Downloading 29.36MB
+ 70b1bfeec3f8 Downloading 30.41MB
+ 70b1bfeec3f8 Downloading 31.46MB
+ 70b1bfeec3f8 Downloading 32.51MB
+ 70b1bfeec3f8 Downloading 33.55MB
+ 70b1bfeec3f8 Downloading 33.55MB
+ 70b1bfeec3f8 Downloading 34.6MB
+ 70b1bfeec3f8 Downloading 35.65MB
+ 70b1bfeec3f8 Downloading 35.65MB
+ 70b1bfeec3f8 Downloading 36.7MB
+ 70b1bfeec3f8 Downloading 36.7MB
+ 70b1bfeec3f8 Downloading 37.75MB
+ 70b1bfeec3f8 Downloading 37.75MB
+ 70b1bfeec3f8 Downloading 38.8MB
+ 70b1bfeec3f8 Downloading 38.8MB
+ 70b1bfeec3f8 Downloading 39.85MB
+ 70b1bfeec3f8 Downloading 40.89MB
+ 70b1bfeec3f8 Downloading 40.89MB
+ 70b1bfeec3f8 Downloading 41.94MB
+ 70b1bfeec3f8 Downloading 41.94MB
+ 70b1bfeec3f8 Downloading 42.99MB
+ 70b1bfeec3f8 Downloading 44.04MB
+ 70b1bfeec3f8 Downloading 44.04MB
+ 70b1bfeec3f8 Downloading 45.09MB
+ 70b1bfeec3f8 Downloading 45.09MB
+ 70b1bfeec3f8 Downloading 46.14MB
+ 70b1bfeec3f8 Downloading 46.14MB
+ 70b1bfeec3f8 Downloading 46.14MB
+ 70b1bfeec3f8 Downloading 47.19MB
+ 70b1bfeec3f8 Downloading 47.19MB
+ 70b1bfeec3f8 Downloading 48.23MB
+ 70b1bfeec3f8 Downloading 49.28MB
+ 70b1bfeec3f8 Downloading 50.33MB
+ 70b1bfeec3f8 Downloading 50.33MB
+ 70b1bfeec3f8 Downloading 51.38MB
+ 70b1bfeec3f8 Downloading 51.38MB
+ 70b1bfeec3f8 Downloading 51.38MB
+ 70b1bfeec3f8 Downloading 51.38MB
+ 70b1bfeec3f8 Downloading 51.38MB
+ 70b1bfeec3f8 Downloading 51.38MB
+ 70b1bfeec3f8 Downloading 52.43MB
+ 70b1bfeec3f8 Downloading 52.43MB
+ 70b1bfeec3f8 Downloading 53.48MB
+ 70b1bfeec3f8 Downloading 53.48MB
+ 70b1bfeec3f8 Downloading 53.48MB
+ 70b1bfeec3f8 Downloading 53.48MB
+ 70b1bfeec3f8 Downloading 54.53MB
+ 70b1bfeec3f8 Downloading 55.57MB
+ 70b1bfeec3f8 Downloading 55.57MB
+ 70b1bfeec3f8 Downloading 56.62MB
+ 70b1bfeec3f8 Downloading 56.62MB
+ 70b1bfeec3f8 Downloading 57.67MB
+ 70b1bfeec3f8 Downloading 57.67MB
+ 70b1bfeec3f8 Downloading 58.72MB
+ 70b1bfeec3f8 Downloading 58.72MB
+ 70b1bfeec3f8 Downloading 59.77MB
+ 70b1bfeec3f8 Downloading 59.77MB
+ 70b1bfeec3f8 Downloading 61.87MB
+ 70b1bfeec3f8 Downloading 62.91MB
+ 70b1bfeec3f8 Downloading 62.91MB
+ 70b1bfeec3f8 Downloading 63.96MB
+ 70b1bfeec3f8 Downloading 65.01MB
+ 70b1bfeec3f8 Downloading 66.06MB
+ 70b1bfeec3f8 Downloading 66.06MB
+ 70b1bfeec3f8 Downloading 67.11MB
+ 70b1bfeec3f8 Downloading 68.16MB
+ 70b1bfeec3f8 Downloading 69.21MB
+ 70b1bfeec3f8 Downloading 70.25MB
+ 70b1bfeec3f8 Downloading 70.25MB
+ 70b1bfeec3f8 Downloading 72.35MB
+ 70b1bfeec3f8 Downloading 72.35MB
+ 70b1bfeec3f8 Downloading 73.4MB
+ 70b1bfeec3f8 Downloading 73.4MB
+ 70b1bfeec3f8 Downloading 74.45MB
+ 70b1bfeec3f8 Downloading 75.5MB
+ 70b1bfeec3f8 Downloading 75.5MB
+ 70b1bfeec3f8 Downloading 76.55MB
+ 70b1bfeec3f8 Downloading 76.55MB
+ 70b1bfeec3f8 Downloading 77.59MB
+ 70b1bfeec3f8 Downloading 77.59MB
+ 70b1bfeec3f8 Downloading 78.64MB
+ 70b1bfeec3f8 Downloading 78.64MB
+ 70b1bfeec3f8 Downloading 78.64MB
+ 70b1bfeec3f8 Downloading 79.69MB
+ 70b1bfeec3f8 Downloading 80.74MB
+ 70b1bfeec3f8 Downloading 80.74MB
+ 70b1bfeec3f8 Downloading 81.79MB
+ 70b1bfeec3f8 Downloading 82.84MB
+ 70b1bfeec3f8 Downloading 82.84MB
+ 70b1bfeec3f8 Downloading 83.89MB
+ 70b1bfeec3f8 Downloading 84.93MB
+ 70b1bfeec3f8 Downloading 85.98MB
+ 70b1bfeec3f8 Downloading 87.03MB
+ 70b1bfeec3f8 Downloading 87.03MB
+ 70b1bfeec3f8 Downloading 88.08MB
+ 70b1bfeec3f8 Downloading 89.13MB
+ 70b1bfeec3f8 Downloading 89.13MB
+ 70b1bfeec3f8 Downloading 90.18MB
+ 70b1bfeec3f8 Downloading 90.18MB
+ 70b1bfeec3f8 Downloading 90.18MB
+ 70b1bfeec3f8 Downloading 91.23MB
+ 70b1bfeec3f8 Downloading 92.27MB
+ 70b1bfeec3f8 Downloading 92.27MB
+ 70b1bfeec3f8 Downloading 93.32MB
+ 70b1bfeec3f8 Downloading 94.37MB
+ 70b1bfeec3f8 Downloading 95.42MB
+ 70b1bfeec3f8 Downloading 96.47MB
+ 70b1bfeec3f8 Downloading 96.47MB
+ 70b1bfeec3f8 Downloading 97.52MB
+ 70b1bfeec3f8 Downloading 98.57MB
+ 70b1bfeec3f8 Downloading 98.57MB
+ 70b1bfeec3f8 Downloading 99.61MB
+ 70b1bfeec3f8 Downloading 99.61MB
+ 70b1bfeec3f8 Downloading 100.7MB
+ 70b1bfeec3f8 Downloading 100.7MB
+ 70b1bfeec3f8 Downloading 101.7MB
+ 70b1bfeec3f8 Downloading 102.8MB
+ 70b1bfeec3f8 Downloading 102.8MB
+ 70b1bfeec3f8 Downloading 103.8MB
+ 70b1bfeec3f8 Downloading 104.9MB
+ 70b1bfeec3f8 Downloading 104.9MB
+ 70b1bfeec3f8 Downloading 105.9MB
+ 70b1bfeec3f8 Downloading 105.9MB
+ 70b1bfeec3f8 Downloading 107MB
+ 70b1bfeec3f8 Downloading 107MB
+ 70b1bfeec3f8 Downloading 108MB
+ 70b1bfeec3f8 Downloading 108MB
+ 70b1bfeec3f8 Downloading 109.1MB
+ 70b1bfeec3f8 Downloading 109.1MB
+ 70b1bfeec3f8 Downloading 110.1MB
+ 70b1bfeec3f8 Downloading 110.1MB
+ 70b1bfeec3f8 Downloading 111.1MB
+ 70b1bfeec3f8 Downloading 111.1MB
+ 70b1bfeec3f8 Downloading 111.1MB
+ 70b1bfeec3f8 Downloading 112.2MB
+ 70b1bfeec3f8 Downloading 113.2MB
+ 70b1bfeec3f8 Downloading 113.2MB
+ 70b1bfeec3f8 Downloading 115.3MB
+ 70b1bfeec3f8 Downloading 115.3MB
+ 70b1bfeec3f8 Downloading 115.3MB
+ 70b1bfeec3f8 Download complete 0B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 1B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 2B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 3B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 4B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 5B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 6B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 7B
+ 70b1bfeec3f8 Extracting 8B
+ 70b1bfeec3f8 Extracting 8B
+ 70b1bfeec3f8 Pull complete 0B
+ 574f973f7101 Pull complete 0B
+ 213527543bc1 Pull complete 0B
+ 0acea3ff5eef Pull complete 0B
+ 50fae9c942c2 Pull complete 0B
+ Image postgres:17-alpine Pulled 
+ Volume domiaffaire_sonarqube-extensions Creating 
+ Volume domiaffaire_sonarqube-extensions Created 
+ Volume domiaffaire_sonarqube-logs Creating 
+ Volume domiaffaire_sonarqube-logs Created 
+ Volume domiaffaire_sonar-db Creating 
+ Volume domiaffaire_sonar-db Created 
+ Volume domiaffaire_sonarqube-data Creating 
+ Volume domiaffaire_sonarqube-data Created 
+ Container domiaffaire-sonar-db-1 Creating 
+ Container domiaffaire-mongo-1 Running 
+ Container domiaffaire-api-1 Running 
+ Container domiaffaire-web-1 Running 
+ Container domiaffaire-sonar-db-1 Created 
+ Container domiaffaire-sonarqube-1 Creating 
+ Container domiaffaire-sonarqube-1 Created 
+ Container domiaffaire-sonar-db-1 Starting 
+ Container domiaffaire-mongo-1 Waiting 
+ Container domiaffaire-mongo-1 Healthy 
+ Container domiaffaire-sonar-db-1 Started 
+ Container domiaffaire-sonar-db-1 Waiting 
+ Container domiaffaire-sonar-db-1 Healthy 
+ Container domiaffaire-sonarqube-1 Starting 
+ Container domiaffaire-sonarqube-1 Started 
+# code de sortie : 0
+GET http://localhost:9000/api/system/status -> {"id":"303924D4-AaKzHvNkHYLfzbLstlWb","version":"26.10.0.133078","status":"UP"}
+domiaffaire-api-1 | domiaffaire-api | Up 8 minutes
+domiaffaire-mongo-1 | mongo:6.0 | Up 8 minutes (healthy)
+domiaffaire-sonar-db-1 | postgres:17-alpine | Up 6 minutes (healthy)
+domiaffaire-sonarqube-1 | sonarqube:26.10.0.133078-community | Up 6 minutes
+domiaffaire-web-1 | domiaffaire-web | Up 8 minutes
+# ----- fin -----
