@@ -446,7 +446,7 @@ comparables (H7). Le protocole et le calcul viennent de `docs/improve/partie-ine
 les sessions.
 
 **DevOps (environnements comparables, décrits en code).**
-- v0 : `docker compose up --build` (code du tag `v0-baseline`). v1 : la version publiée par le pipeline, déployée par
+- v0 : `compose.yaml` avec `infra/env/v0.env` (code du tag `v0-baseline`). v1 : la version publiée par le pipeline, déployée par
   `scripts/deploy.sh <version>` (action 16).
 - `scripts/donnees-demo.sh v0|staging` met les mêmes données de départ sur les deux : 1 administrateur, 3 packs,
   4 questions fréquentes. Une base neuve n'a aucun pack, donc aucune demande de domiciliation n'est possible. Le script
@@ -480,8 +480,8 @@ membre ne peut pas démarrer seul. Cause : un seul développeur, aucune document
 **DevOps (mise en route reproductible).**
 - `README.md` à la racine : but, technologies, prérequis, démarrage en 3 étapes, développement local, tests, Docker
   Compose, pipeline, déploiement et retour arrière, règles de branches, pannes fréquentes.
-- Il dit ce que lance chaque fichier Compose : `compose.yaml` = version de départ (v0), `compose.staging.yaml` par
-  `scripts/deploy.sh` = version actuelle.
+- Il dit ce que lance chaque fichier Compose : `compose.yaml` = version actuelle (v0 avec
+  `infra/env/v0.env`), `compose.staging.yaml` par `scripts/deploy.sh` = version publiée.
 
 **Qualité (Maintenabilité durable, §5.4).**
 - Les seuils bloquants du Quality Gate et les contrôles de sécurité sont expliqués, avec un lien vers le fichier

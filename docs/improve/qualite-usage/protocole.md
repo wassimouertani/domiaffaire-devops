@@ -22,7 +22,7 @@ python scripts/qualite_usage.py docs/improve/qualite-usage/resultats-v0.csv docs
 
 | Session | Application | Commande |
 |---|---|---|
-| v0 | code du tag `v0-baseline`, jamais modifié | `docker compose up --build` (le `compose.yaml` construit l'API et le client depuis le tag) |
+| v0 | code du tag `v0-baseline`, jamais modifié | `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` (`infra/env/v0.env` prend le code au tag ; sans ce fichier, c'est la version actuelle qui démarre) |
 | v1 | version livrée sur le staging | staging déployé par le pipeline de livraison (action 16) |
 
 La session v0 peut donc se faire à tout moment, même après les modifications du code : elle utilise toujours le tag.
