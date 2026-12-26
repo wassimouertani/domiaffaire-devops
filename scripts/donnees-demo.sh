@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Données de départ des sessions de qualité en usage (action 25) : les mêmes sur v0 et sur le staging.
-#   bash scripts/donnees-demo.sh v0         application lancée par « docker compose up » (compose.yaml)
+#   bash scripts/donnees-demo.sh v0         application v0 (compose.yaml avec infra/env/v0.env)
 #   bash scripts/donnees-demo.sh staging    application lancée par « bash scripts/deploy.sh <version> »
 #   Ajouter --vider pour effacer d'abord les données de cet environnement (comptes, demandes, packs, FAQ...).
 #
