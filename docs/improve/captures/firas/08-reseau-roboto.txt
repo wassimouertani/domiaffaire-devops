@@ -1,0 +1,47 @@
+Requête de la police Roboto (Google Fonts) sur la page d'accueil, avant et après l'action 8
+==========================================================================================
+
+Relevé fait par Claude (IA) le 2026-12-26, dans le navigateur Microsoft Edge 159.0.4402.55 sans
+interface (puppeteer-core 26.3.0), fenêtre de 1440 px de large, API simulée (aucun back-end lancé).
+Avant : dossier avant8 (b4cca69), ng serve sur le port 4310.
+Après : dossier apres8 (9817fb5, fusion de l'action 8), ng serve sur le port 4311.
+Source : événements réseau du navigateur (Chrome DevTools Protocol : Network.responseReceived,
+Network.loadingFailed).
+
+AVANT (b4cca69)
+---------------
+Le navigateur envoie deux requêtes : une depuis le style de HomeComponent, une depuis celui de FooterComponent.
+Angular a réécrit l'URL : coupure à chaque « ; » et attribut [_ngcontent-…] inséré. Le suffixe « ajv »
+change à chaque chargement (APP_ID aléatoire d'Angular 15).
+
+  URL 1 : https://fonts.googleapis.com/css2?family=Roboto:wght@100;300[_ngcontent-ajv-c12];400[_ngcontent-ajv-c12];500[_ngcontent-ajv-c12];700[_ngcontent-ajv-c12];900&display=swap
+  URL 2 : https://fonts.googleapis.com/css2?family=Roboto:wght@100;300[_ngcontent-ajv-c2];400[_ngcontent-ajv-c2];500[_ngcontent-ajv-c2];700[_ngcontent-ajv-c2];900&display=swap
+  Dans le navigateur : échec net::ERR_BLOCKED_BY_ORB (blocage ORB d'une réponse qui n'est pas du CSS).
+                        Le navigateur ne transmet aucun code HTTP à la page.
+  Code HTTP du serveur : 400, Content-Type text/html; charset=utf-8.
+                         Relevé par une requête directe (curl) sur l'URL 1, le même jour.
+
+APRÈS (9817fb5)
+---------------
+Une seule requête : HomeComponent et FooterComponent importent la même URL.
+
+  URL   : https://fonts.googleapis.com/css2?family=Roboto:wght@100%3B300%3B400%3B500%3B700%3B900&display=swap
+  Dans le navigateur : HTTP 200, type text/css, chargement terminé.
+  Requête directe (curl) : 200, text/css; charset=utf-8.
+  Fichiers de police téléchargés ensuite (HTTP 200) :
+    https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2
+    https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2
+
+À SAVOIR POUR LIRE LA COMPARAISON
+---------------------------------
+Avant comme après, src/index.html charge assets/dist/css/app.css, qui importe assets/css/fonts/_roboto.css.
+Ce fichier déclare aussi la famille Roboto, avec des fichiers fonts.gstatic.com/s/roboto/v20/… Les deux côtés ont
+téléchargé ces fichiers v20 (HTTP 200) :
+    https://fonts.gstatic.com/s/roboto/v20/KFOmCnqEu92Fr1Mu4mxKKTU1Kg.woff2
+    https://fonts.gstatic.com/s/roboto/v20/KFOlCnqEu92Fr1MmSU5fBBc4AMP6lQ.woff2
+    https://fonts.gstatic.com/s/roboto/v20/KFOlCnqEu92Fr1MmEU9fBBc4AMP6lQ.woff2
+    https://fonts.gstatic.com/s/roboto/v20/KFOlCnqEu92Fr1MmWUlfBBc4AMP6lQ.woff2
+Avant l'action 8, l'accueil s'affichait donc déjà en Roboto (version v20 de app.css). Après l'action 8, la feuille
+Google Fonts se charge en plus et apporte la version v51 pour certains caractères et graisses. La différence
+visible porte donc sur le dessin des lettres (version de la police), pas sur un remplacement par une police de
+secours.
