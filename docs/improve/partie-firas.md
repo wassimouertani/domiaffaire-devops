@@ -12,6 +12,7 @@ membre.
 | 23 Méthodes trop complexes | M3 : complexité cognitive > 15 (S3776) : API 1 (`checkDeadlines`, 18), client 1 (`auth.service.ts handleError`, 17) | Une méthode fait tout (conditions imbriquées, code recopié par mode de paiement) | 0 et 0, bloquant dans le pipeline ; comportement inchangé (tests) | `feature/23-complexite-cognitive` |
 | 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle à terminer | `feature/8-build-production` |
 | 2 `any` dans la CI | M4 : 405 `any` dans le client (typescript-eslint `no-explicit-any`, et `grep` du contrat) | Aucune règle de typage automatique (2.1) | `any` et `console` interdits sur toute ligne ajoutée ou modifiée, bloquant dans le pipeline ; total du client publié pour information | `feature/2-eslint-ci` |
+| 15 Conteneurisation | Audit DevOps : aucun Dockerfile ni fichier compose à `v0-baseline`, MongoDB installé à la main ; à la phase Measure, `compose.yaml` ne lançait que v0 | Environnement monté à la main (H6, H7) | `docker compose up --build -d` lance la version actuelle (projet `domiaffaire-app`), v0 reste mesurable par `infra/env/v0.env` ; images multi-étapes : API 754,8 → 241,1 Mo, client 1437,7 → 131,9 Mo ; API sans root | `feature/15-conteneurisation` (PR #72), `feature/15-suite-essais-docs` |
 
 ## Action 4 : la journalisation de l'API (M3 Analysabilité)
 
@@ -321,3 +322,125 @@ ESLint de la PR #66).
   voulu (la ligne est réécrite, elle doit être typée), et c'est aussi le comportement de SonarQube.
 - Un `any` retiré n'est pas compté : seul le total, publié pour information, montre la baisse.
 - Le contrôle porte sur les fichiers `.ts` de `src` (comme la mesure v0), pas sur les gabarits HTML.
+
+## Action 15 : la conteneurisation (énoncé §4.4)
+
+**Défaut v0.** À `v0-baseline`, aucun `Dockerfile` ni fichier compose ; MongoDB est installé à la main sur
+`localhost:27017` (`docs/audit-devops.md`, ligne « Conteneurisation ») : un seul membre pouvait lancer l'application.
+À la phase Measure, Wassim a ajouté un environnement Docker **de mesure** (`docker/v0/`, `compose.yaml`), qui
+construit seulement le code du tag `v0-baseline`. Avant cette action, il restait donc :
+- `docker compose up --build` lançait v0, jamais la version actuelle ;
+- image de l'API sur `eclipse-temurin:17-jre-jammy`, utilisateur `app` créé par `useradd` ; image du client en
+  configuration `development` ;
+- `mvn -B -DskipTests package` : sur le code actuel, les tests tournaient quand même dans l'image (voir plus bas).
+
+Cause, établie à l'Analyze (action 15, `docs/analyze/chapitre-analyze.md` §5) : environnement monté à la main (H6,
+H7). Cible : `docker compose up` démarre la version actuelle ; taille des images avant / après portée au tableau de
+bord ; configuration sensible en variables d'environnement.
+
+**Côté DevOps (§4.4).** Commits de la PR #72 (`feature/15-conteneurisation`, fusionnée dans `develop`) :
+- **Dockerfiles déplacés** de `docker/v0/{api,web}` vers `docker/api` et `docker/web` (fichiers identiques) : un seul
+  Dockerfile par image pour v0, le lancement local et le staging (`scripts/construire-images.sh`, filtre `paths` de
+  `cd.yml`).
+- **`compose.yaml`** lance la version actuelle, projet compose `domiaffaire-app` : le code vient de `./api` et de
+  `./web-client-07-06-2024` (contextes nommés `code`, variables `CODE_API` et `CODE_WEB`), MongoDB garde ses données
+  dans le volume `domiaffaire-app_mongo-data`. Configuration de l'API en variables d'environnement : `JWT_SECRET`
+  (obligatoire : sans lui, Compose refuse de démarrer), `ACCOUNTANT_SIGNUP_CODE` (vide : inscription comptable
+  refusée), `CORS_ORIGIN`, `SPRING_MONGODB_HOST` (Spring Boot 4) et `SPRING_DATA_MONGODB_HOST` (Spring Boot 3.1,
+  v0). Toutes sont décrites dans `.env.example` ; le `.env` n'est jamais commité.
+- **v0 reste mesurable** par `infra/env/v0.env`, sans secret : `COMPOSE_PROJECT_NAME=domiaffaire` (mêmes conteneurs,
+  réseau et volumes qu'à la phase Measure), code pris sur GitHub au tag `v0-baseline`, `NG_CONFIG=development`,
+  `IMAGE_JRE=eclipse-temurin:17-jre-jammy`, `API_URL=http://api:8080`. Commande :
+  `docker compose --env-file .env --env-file infra/env/v0.env up --build -d`. Les deux projets ne partagent ni
+  conteneur ni volume : la base de v0 n'est jamais celle de la version actuelle. Ce fichier est la première brique de
+  l'action 26.
+- **Sécurité de la mesure** : sans `infra/env/v0.env`, le service `analyse` vise
+  `http://v0-non-lancee.invalid:8080` (domaine réservé par la RFC 2606) : les tests HTTP sont sautés au lieu de
+  mesurer la version actuelle par erreur.
+- **Image du client** : `ARG NG_CONFIG=production`, puis `npx ng build --configuration "${NG_CONFIG}"`. La version
+  actuelle et le staging sont construits en production (le build de production passe depuis l'action 8) ; v0 garde
+  `development`, car son build de production échoue.
+- **Image de l'API** : image d'exécution `eclipse-temurin:17-jre-alpine` par défaut (`ARG IMAGE_JRE` avant le premier
+  `FROM`, [documentation Docker](https://docs.docker.com/reference/dockerfile/#understand-how-arg-and-from-interact)),
+  jammy pour v0 ; utilisateur non root donné par son numéro, `USER 10001:10001`, la même ligne pour jammy et alpine
+  ([bonne pratique Docker](https://docs.docker.com/build/building/best-practices/#user)) ;
+  `-Dmaven.test.skip=true` au lieu de `-DskipTests` (voir « Correction » plus bas).
+- **`scripts/taille-images.sh`** : construit l'étape de build seule (`--target build`) et l'image finale, et écrit le
+  tableau des tailles.
+
+PR #76 (`feature/15-suite-essais-docs`) : commandes de v0 et de SonarQube mises à jour dans le README,
+`docs/mesures/v0/`, `protocole.md` et les messages des scripts (commit `4ca5dcc`). PR des résultats : les essais,
+SonarQube démarré seul (`--profile sonarqube up -d sonarqube`, voir l'essai 7) et ce document.
+
+**Côté Qualité.**
+- **Mesure reproductible** : v0 se construit toujours depuis le tag, avec les mêmes paramètres qu'à la phase Measure.
+  Comparé avant et après l'action (`docker compose config`) : seuls changent les 2 paramètres de build (même
+  résultat qu'avant) et 3 variables d'environnement que le code de v0 ne lit pas. Dans l'image de v0, seul
+  l'utilisateur change (`app` → 10001) ; le JAR est le même. `docker compose run --rm analyse` mesure toujours v0.
+- **Taille des images** (ISO 25010, Portabilité ; ligne du [tableau de bord](../tableau-de-bord.md)), mesurée une
+  fois sur le commit `0cdbdb0` ([détail](conteneurisation/taille-images.md)) :
+
+| Image | Avant : étape de build seule | Après : image finale | Réduction |
+|---|---|---|---|
+| API, exécution jammy (v0) | 754,8 Mo | 327,5 Mo | −56,6 % |
+| API, exécution alpine (version actuelle, staging) | 754,8 Mo | 241,1 Mo | −68,1 % |
+| Client web (production) | 1437,7 Mo | 131,9 Mo | −90,8 % |
+
+- **Moindre privilège** : l'API ne tourne plus en root ni sous un compte créé dans l'image (`uid=10001`, vérifié dans
+  le conteneur).
+
+**Correction trouvée pendant l'action : les tests tournaient dans l'image.** Le journal du `docker build` de l'API
+(code actuel) montrait 215 tests lancés malgré `-DskipTests` : `api/pom.xml` fixe `<skipTests>${skipUTs}</skipTests>`
+dans Surefire, et cette valeur passe avant la propriété `-DskipTests`. Correction : `-Dmaven.test.skip=true`, lu par
+Surefire, Failsafe et le compilateur des tests. Preuve : le job « essai » de `cd.yml` (PR #72) n'a plus aucune ligne
+« Tests run » ([15-1](captures/firas/15-1-essai-cd-alpine.txt)). Sans effet sur v0 (aucun test). Le job « Build :
+API » de `ci.yml` a le même défaut ; il n'est pas modifié ici (à signaler à Ines).
+
+**Essais (lancés le 2026-12-26 dans le dossier de travail de Firas, sauf mention).**
+
+| N° | Essai | Résultat | Preuve |
+|---|---|---|---|
+| 1 | Job « essai » de `cd.yml` sur la PR #72 (images construites, déployées, smoke test) | réussi : image alpine, aucun test dans le build, `ng build --configuration "production"`, smoke test 4/4 | [15-1](captures/firas/15-1-essai-cd-alpine.txt) |
+| 2 | `bash scripts/taille-images.sh`, commit `0cdbdb0` | réussi (10 min 6 s), tableau ci-dessus | [15-2](captures/firas/15-2-taille-images.txt) |
+| 3 | `docker compose up --build -d` (version actuelle) | réussi : 3 conteneurs, MongoDB `healthy`, smoke test 4/4, `uid=10001`, Alpine Linux v3.24, Temurin 17.0.21.1, API démarrée en 32,5 s sans ligne `ERROR` ni `WARN` ; volume `domiaffaire-app_mongo-data` | [15-3](captures/firas/15-3-version-actuelle.txt) |
+| 4 | Inscription puis connexion d'un client dans le navigateur (fait par Firas) | réussi : l'espace client s'ouvre, le profil affiche le nom et le prénom ; compte trouvé dans MongoDB (rôle `CLIENT`, activé ; projection sans mot de passe) | [15-4 txt](captures/firas/15-4-compte-client.txt), [15-4 png](captures/firas/15-4-connexion-client.png) |
+| 5 | `docker compose down` (sans `-v`) puis `up -d` | réussi : volume gardé, smoke test 4/4, compte toujours présent ; reconnexion de Firas réussie avec le même compte | [15-5 txt](captures/firas/15-5-persistance.txt), [15-5 png](captures/firas/15-5-reconnexion-apres-redemarrage.png) |
+| 6 | v0 : `docker compose --env-file .env --env-file infra/env/v0.env up --build -d`, version actuelle arrêtée avant | réussi (code 0, 1221 s sans cache) : image jammy, `-Dmaven.test.skip=true`, `ng build --configuration "development"` ; `/api/visitors/packs` 200 (v0 n'a pas d'actuator), client 200 avec `<app-root>`, `uid=10001`, Ubuntu 22.04.5, Spring Boot 3.1.10 ; projet `domiaffaire`, volume `domiaffaire_mongo-data`, séparé de celui de la version actuelle | [15-6](captures/firas/15-6-v0.txt) |
+| 7a | Mesure depuis le worktree de Firas : SonarQube (`--profile sonarqube up -d`), puis `run --rm analyse scripts/analyse-wassim.sh` | **échec** (code 1, 630 s) : `fatal: not a git repository: /repo/C:/…/.git/worktrees/action15`, puis `tar: This does not look like a tar archive` ; `docs/mesures` inchangé | [15-7a](captures/firas/15-7a-analyse-echec-worktree.txt) |
+| 7b | Même mesure depuis un **clone normal** : `--profile sonarqube up -d sonarqube`, puis `run --rm analyse scripts/analyse-wassim.sh` | SonarQube seul démarré (conteneurs de v0 non recréés, même date de création) ; 6 comparaisons « identique » (Gitleaks, CWE-798 API et client, tests HTTP S3 sur v0 : 5/5 refusés, S4 CVSS ≥ 9 : 22, `bypassSecurityTrustHtml`) et 2 « DIFFÉRENT » : npm audit et Trivy, que le script attribue à la base de vulnérabilités du jour ; d'où le code 1 (3088 s) ; `docs/mesures` inchangé | [15-7b](captures/firas/15-7b-analyse-v0.txt) |
+| 7c | Même mesure **sans** `infra/env/v0.env` : `docker compose run --rm analyse scripts/analyse-wassim.sh` (projet `domiaffaire-app`) | réussi : tests HTTP sautés (« API injoignable ou JWT_SECRET absent : partie sautée », adresse `v0-non-lancee.invalid`) : la version actuelle n'est jamais mesurée par erreur ; mêmes 2 « DIFFÉRENT » permis (npm audit, Trivy), code 1 (1068 s) ; `docs/mesures` inchangé | [15-7c](captures/firas/15-7c-analyse-sans-v0env.txt) |
+| 8 | Arrêt : `docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube down` (sans `-v`) | réussi (code 0) : 5 conteneurs et le réseau du projet `domiaffaire` retirés, les 10 volumes `domiaffaire*` toujours là, ports 8080, 4200 et 9000 libres | [15-8](captures/firas/15-8-arret.txt) |
+
+Les données saisies pour les essais 4 et 5 (nom, adresse `essai15@example.com`, téléphone, date de naissance) sont
+fictives. La capture `15-5` a été recadrée en haut par Firas pour enlever la barre de partage d'écran du navigateur,
+sans autre changement.
+
+**Échec de l'essai 7a : la mesure demande un clone normal.** Le dossier de travail de Firas est un `git worktree` :
+son `.git` n'est pas un dossier mais un fichier qui pointe vers un chemin Windows
+(`gitdir: C:/…/.git/worktrees/action15`). Le service `analyse` monte le dépôt sur `/repo` dans un conteneur Linux, où
+ce chemin n'existe pas : `git rev-parse` puis `git archive` échouent, et la préparation de SonarQube s'arrête. Ce
+n'est pas un défaut du code de l'action 15 (même résultat avant elle, dans n'importe quel worktree). Effet de bord :
+avant d'échouer, `scripts/preparer-sonarqube.sh` avait remplacé le mot de passe `admin` du SonarQube neuf par une
+valeur aléatoire non gardée ; les 4 volumes SonarQube de ce premier essai ont été supprimés (accord de Firas) avant
+l'essai 7b. Solution, appliquée à l'essai 7b et écrite dans `docs/mesures/v0/README.md` (« Refaire toutes les
+mesures ») : un clone normal, SonarQube lancé avant, `SONAR_ADMIN_PASSWORD` donné en variable sur un serveur neuf.
+Le script de l'action 26 (`infra/provisionner.sh mesure`, PR en brouillon) refuse la mesure dans un worktree.
+
+**SonarQube démarré seul.** L'essai 7a a montré que `… --profile sonarqube up -d` lance aussi l'API, le client et
+MongoDB de v0 (ports 8080 et 4200), car ces services n'ont pas de profil. La commande devient
+`… --profile sonarqube up -d sonarqube` (le service nommé et sa base, `sonar-db`, par `depends_on`) dans le README,
+`docs/mesures/v0/README.md`, les commentaires de `compose.yaml`, `infra/env/v0.env` et de 3 scripts, et le message
+d'erreur de `scripts/preparer-sonarqube.sh`. Vérifié à l'essai 7b : seuls `sonar-db` et `sonarqube` sont créés.
+
+**Limites.**
+- **Pas encore d'essai sur un poste vierge** : les essais sont faits dans le dossier de travail de Firas, avec le
+  cache Docker de son poste. L'essai sur le PC d'un autre membre, sans cache, se fera avec l'action 26.
+- Le serveur nginx de l'image du client tourne en root (image `nginx:1.27-alpine` inchangée) : décision de Firas,
+  laissé tel quel ; une image `nginx-unprivileged` sur le port 8080 serait la suite.
+- Pas de `.dockerignore` : avec un contexte nommé (`--build-context code=…`), seuls les fichiers lus par les `COPY`
+  sont envoyés au moteur de build ; le dossier du Dockerfile ne contient que lui (et `nginx.conf`).
+- L'export CSV de 3 contrôleurs écrit dans un chemin Windows écrit en dur (`C:/Users/ouert/…`) : il échoue dans tout
+  conteneur ; l'erreur est journalisée et la requête continue. Hors du sujet de cette action (aucune fonctionnalité
+  modifiée), signalé ici.
+- Version actuelle et v0 utilisent les mêmes ports (8080 et 4200) : une seule à la fois, comme le staging. Le client
+  appelle l'API sur `http://localhost:8080`, adresse écrite dans son code.
