@@ -139,7 +139,9 @@ Arrêt : `bash infra/provisionner.sh staging --arret`.
 - Il n'affiche aucun secret (clé JWT, code comptable, mot de passe SonarQube).
 - Il ne supprime jamais de volume ni de conteneur (`--arret` = `docker stop`), et n'arrête jamais un autre
   environnement.
-- On peut relancer la même commande sans risque : seul ce qui a changé est recréé.
+- On peut relancer la même commande sans risque : au second passage, les conteneurs `api` et `web` peuvent être
+  recréés (l'attestation de provenance ajoutée par BuildKit change à chaque build, même si l'image est la même) ;
+  MongoDB et les données sont gardés.
 - Le pipeline le vérifie sur un runner vierge (workflow `infra`, à chaque PR qui touche l'environnement).
 
 ## Pannes fréquentes

@@ -18,7 +18,8 @@
 #
 # Garanties : un .env existant n'est jamais modifié ; aucun secret n'est affiché ; aucun volume n'est supprimé
 # (pas de « down -v », pas de « prune ») ; aucun conteneur d'un autre environnement n'est arrêté ; on peut relancer
-# la même commande sans risque (« up -d » ne recrée que ce qui a changé). Aucune commande Git qui écrit.
+# la même commande sans risque : au second passage, api et web peuvent être recréés (l'attestation de provenance
+# ajoutée par BuildKit change à chaque build), MongoDB et les données sont gardés. Aucune commande Git qui écrit.
 # Codes de sortie : 0 réussi ; 1 échec (message « ÉCHEC : ... » avec la marche à suivre) ; 2 mauvais usage.
 #
 # Sources des réglages repris :
