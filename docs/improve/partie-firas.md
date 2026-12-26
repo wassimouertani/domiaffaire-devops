@@ -11,6 +11,7 @@ membre.
 | 4 Journalisation de l'API | M3 : 5 `System.out` (S106) + 2 `printStackTrace` (S4507) ; 24 lignes au `grep` du contrat | Journalisation utilisée seulement par endroits (2.3) | 0 et 0, bloquant dans le pipeline ; 0 ligne au `grep` ; erreur 500 journalisée | `feature/4-journalisation-api` |
 | 23 Méthodes trop complexes | M3 : complexité cognitive > 15 (S3776) : API 1 (`checkDeadlines`, 18), client 1 (`auth.service.ts handleError`, 17) | Une méthode fait tout (conditions imbriquées, code recopié par mode de paiement) | 0 et 0, bloquant dans le pipeline ; comportement inchangé (tests) | `feature/23-complexite-cognitive` |
 | 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle à terminer | `feature/8-build-production` |
+| 2 `any` dans la CI | M4 : 405 `any` dans le client (typescript-eslint `no-explicit-any`, et `grep` du contrat) | Aucune règle de typage automatique (2.1) | `any` et `console` interdits sur toute ligne ajoutée ou modifiée, bloquant dans le pipeline ; total du client publié pour information | `feature/2-eslint-ci` |
 
 ## Action 4 : la journalisation de l'API (M3 Analysabilité)
 
@@ -230,3 +231,93 @@ propres règles), `register` (2,33 kB) et `my-domiciliation-requests` (2,46 kB) 
   `footer.component.ts`, comme en v0 : hors du sujet de cette action (build et styles).
 - Le Dockerfile du client (`docker/v0/web`) n'est pas modifié ici : il sert aussi à v0, dont le build de production
   échoue. Le build de production dans l'image est traité à l'action 15.
+
+## Action 2 : aucun `any` dans le nouveau code du client (M4 Modifiabilité)
+
+**Défaut v0.** 405 `any` dans le client (`docs/mesures/v0/partie-firas.md`, M4 ; typescript-eslint
+`no-explicit-any` et `grep` du contrat donnent le même nombre). À ces endroits, le compilateur ne contrôle plus les
+types : une modification peut casser un appel sans erreur de compilation. La cause, établie à l'Analyze : aucun
+linter, et le `tsconfig` permet les `any` explicites. Le seuil du contrat porte sur le **code nouveau ou modifié** :
+0 `any`.
+
+**Côté Qualité (mesure, même outil qu'en v0).** Le contrôle reprend l'outil de la mesure v0, `outils/eslint-mesure`
+(eslint 8.57.1, @typescript-eslint 5.62.0, typescript 4.9.5), avec la même `.eslintrc.json` (`no-explicit-any` et
+`no-console`) et les mêmes options que `scripts/analyse-firas.sh`, plus `--no-inline-config` (voir « Correction
+après relecture » plus bas). v0, le pipeline et la re-mesure v1 comptent donc avec le même instrument. Le script
+`scripts/eslint_nouveau_code.py <base>` :
+1. lance ESLint sur tout `web-client-07-06-2024/src` ;
+2. lit les lignes ajoutées ou modifiées entre `<base>` et `HEAD` (`git diff -U0`, fichiers `.ts` ajoutés, modifiés
+   ou renommés) ;
+3. ne garde que les problèmes situés sur ces lignes (plus une erreur de syntaxe dans un fichier modifié, qui empêche
+   l'analyse). C'est la logique du « nouveau code » de SonarQube : toucher un fichier n'oblige pas à nettoyer tout
+   l'existant, mais une ligne écrite aujourd'hui ne peut plus contenir de `any` ni de `console` ;
+4. affiche `fichier:ligne:colonne règle message` pour chaque problème, puis le total sur tout le client, **pour
+   information** (non bloquant) ;
+5. se termine avec le code 1 s'il reste au moins un problème dans le nouveau code (2 si l'outil ne peut pas tourner).
+
+`no-console` est contrôlé ici sur le nouveau code seulement ; l'action 5 retire les 152 appels existants et l'étend à
+tout le client.
+
+**Côté DevOps (verrou).** Deux étapes ajoutées au job existant « Analyse : SonarQube client + ISO 5055 (Quality Gate
+bloquant) » de `ci.yml` (le nom du job ne change pas : les 8 checks obligatoires restent les mêmes) :
+`npm ci --prefix outils/eslint-mesure` (cache npm partagé avec le client), puis
+`python3 scripts/eslint_nouveau_code.py <base>`. La base est celle de l'analyse SonarQube (`scripts/ci-base.sh` :
+le commit de la branche cible pour une PR, le commit d'avant le push sinon). Les deux étapes tournent même si
+SonarQube échoue, pour avoir les deux rapports dans le même pipeline. La liste des problèmes est écrite dans le
+résumé du job (`$GITHUB_STEP_SUMMARY`).
+
+Commande locale (Git Bash ou PowerShell, à la racine du dépôt) :
+`npm ci --prefix outils/eslint-mesure`, puis `python scripts/eslint_nouveau_code.py origin/develop`.
+
+**Résultat (en local, script lancé par Claude sur `feature/2-eslint-ci`).**
+
+| Mesure | v0 | Après l'action 2 | Seuil | Outil |
+|---|---|---|---|---|
+| `any` sur le nouveau code (depuis `origin/develop`, 4 fichiers `.ts` modifiés) | aucun contrôle | **0** | 0 | `scripts/eslint_nouveau_code.py` (outil v0) |
+| `console` sur le nouveau code | aucun contrôle | **0** | 0 | même script |
+| `any` sur tout le client (information) | 405 | 411 | — | même outil, tout `src` |
+| `console` sur tout le client (information) | 152 | 152 | — (action 5) | même outil, tout `src` |
+| Contrôle bloquant dans le pipeline | non | **oui** | — | `ci.yml`, job d'analyse du client |
+
+Le contrôle a aussi été lancé avec `v0-baseline` comme base, pour vérifier qu'il bloque : code de sortie 1 et 6
+`any` signalés, tous dans du code écrit après v0 (`consultation-validation/outils/filtre-consultations.ts` et
+`filtre-consultations.pipe.ts`, commit `292a44e`, déjà dans `develop`). Ce sont les 6 `any` de plus entre 405 et
+411. Ce code n'est pas celui de Firas et n'est pas modifié ici (à signaler à son autrice) ; ces 6 `any` seront dans
+le total v1. Le verrou ne les aurait pas laissés passer : il n'existait pas encore quand ils ont été écrits.
+
+**Correction après relecture : contournement par `eslint-disable`.** Une relecture faite par une IA, après
+l'ouverture de la PR #65, a trouvé un contournement : un commentaire `// eslint-disable-next-line` au-dessus d'un
+`any` faisait passer le contrôle (ESLint applique par défaut les commentaires de configuration écrits dans le code).
+Correction : ESLint est appelé avec `--no-inline-config`, qui ignore ces commentaires
+([documentation ESLint 8](https://eslint.org/docs/v8.x/use/command-line-interface#--no-inline-config)).
+Vérifié en local par Claude, sur un fichier temporaire supprimé après l'essai : sans l'option,
+`// eslint-disable-next-line` + `any` et `/* eslint-disable */` + `console.log` donnent 0 problème (code 0) ; avec
+l'option, 2 problèmes et le code 1, et le script complet signale les deux lignes (code 1). La comparaison avec v0 reste
+valable : aucun fichier `.ts` du client ne contient de commentaire `eslint`, ni dans `v0-baseline` ni aujourd'hui
+(`git grep`), et les totaux du client ne changent pas (`no-explicit-any` 411, `no-console` 152).
+
+**Preuve du verrou dans le pipeline.** Résultats lus dans les journaux GitHub Actions des deux PR (job « Analyse :
+SonarQube client + ISO 5055 (Quality Gate bloquant) ») :
+
+| PR | Run | Commit analysé | Étape ESLint du nouveau code | Total du client (information) | Job d'analyse du client |
+|---|---|---|---|---|---|
+| [#65](https://github.com/wassimouertani/domiaffaire-devops/pull/65), action 2 (base `feature/8-build-production`) | [51387902306](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51387902306) | `c7d652b` | 0 fichier `.ts` modifié depuis `4c26766` : aucun problème | `no-explicit-any` 411, `no-console` 152 | **vert** (Quality Gate vert aussi) |
+| [#66](https://github.com/wassimouertani/domiaffaire-devops/pull/66), démonstration `demo/2-any-rouge` (base `feature/2-eslint-ci`, jamais fusionnée) | [51389195220](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51389195220) | `018c41f` | 2 problèmes : `demo-any.ts:1:32` et `demo-any.ts:3:42` (`@typescript-eslint/no-explicit-any`), code de sortie 1 | `no-explicit-any` 413, `no-console` 152 | **rouge**, à cause de l'étape ESLint seule (Quality Gate vert dans le même job) |
+
+La branche de démonstration ajoute un fichier `demo-any.ts` de 3 lignes : un `any` simple (ligne 1), et un `any`
+précédé de `// eslint-disable-next-line @typescript-eslint/no-explicit-any` (ligne 3). Les deux sont signalés : le
+contournement corrigé plus haut est bien bloqué dans le pipeline. Le build du client reste vert (le fichier n'est
+importé nulle part). La PR #66 est fermée après les captures, sans supprimer la branche.
+
+Dans les deux runs, le job « Sécurité / Dépendances (Trivy 0.77.0, npm audit) » est aussi rouge : échec lié à la CVE
+Tomcat (CVE-2026-118028, `tomcat-embed-core`), sans lien avec l'action 2 ; à corriger avant toute fusion.
+
+**Captures à faire par Firas** (`docs/improve/captures/firas/`) : `02-1-pr-eslint-vert.png` (résumé du run de la
+PR #65), `02-2-demo-any-rouge.png` (résumé du run de la PR #66), `02-3-demo-any-journal.png` (journal de l'étape
+ESLint de la PR #66).
+
+**Limites.**
+- Une ligne déplacée ou réindentée compte comme modifiée : un `any` ancien sur cette ligne est alors signalé. C'est
+  voulu (la ligne est réécrite, elle doit être typée), et c'est aussi le comportement de SonarQube.
+- Un `any` retiré n'est pas compté : seul le total, publié pour information, montre la baisse.
+- Le contrôle porte sur les fichiers `.ts` de `src` (comme la mesure v0), pas sur les gabarits HTML.
