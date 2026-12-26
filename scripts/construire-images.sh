@@ -3,7 +3,7 @@
 #   bash scripts/construire-images.sh <version>
 # Résultat : <REGISTRE>/domiaffaire-api et <REGISTRE>/domiaffaire-web, chacune avec 2 étiquettes :
 #   <version> (1.0.<n° d'exécution du pipeline>) et le commit court (retrouver le code exact d'une version).
-# Mêmes Dockerfiles multi-étapes que l'environnement de mesure v0 (docker/v0/{api,web}) : seul le code donné
+# Mêmes Dockerfiles multi-étapes que l'environnement de mesure v0 (docker/api, docker/web) : seul le code donné
 # en contexte « code » change (ici les dossiers api/ et web-client-07-06-2024/ du commit courant).
 # REGISTRE : défaut ghcr.io/wassimouertani. La publication (docker push) est faite par le pipeline, pas ici.
 set -euo pipefail
@@ -27,5 +27,5 @@ construire() {   # construire <nom> <dossier du code> <dossier du Dockerfile> <d
     --build-context "code=$2" -t "$REGISTRE/$1:$VERSION" -t "$REGISTRE/$1:$court" "$3"
 }
 
-construire domiaffaire-api api docker/v0/api "DomiAffaire : API Spring Boot"
-construire domiaffaire-web web-client-07-06-2024 docker/v0/web "DomiAffaire : client web Angular (nginx)"
+construire domiaffaire-api api docker/api "DomiAffaire : API Spring Boot"
+construire domiaffaire-web web-client-07-06-2024 docker/web "DomiAffaire : client web Angular (nginx)"
