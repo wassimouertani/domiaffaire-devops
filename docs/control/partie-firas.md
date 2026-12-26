@@ -8,7 +8,11 @@ famille web (Lighthouse, axe).
 correction CSS de l'action 8)**, avant le tag `v1-final`, comme pour Ines et Wassim. Toutes les actions de Firas qui changent le code de
 l'application sont dans ce commit. L'action 26 (PR #82, brouillon) ne change pas le code de l'application.
 Les scripts ont été essayés sur `fa60327` : ces essais servent à vérifier les scripts, leurs chiffres ne sont pas
-retenus. Le workflow `mesure-v1-firas` refait la même mesure (sans Lighthouse ni axe) au push du tag `v1-final`.
+retenus. **Mesure retenue :** M3, M4, ESLint et build par le run
+[52012303866](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/52012303866) du workflow
+`mesure-v1-firas` (PR #87, « officielle : avant-tag » sur `26b4405`, 26/12/2026) ; Lighthouse et axe sur le poste le
+même jour, sur le même commit. Fichiers bruts : `docs/mesures/v1/web/` (tableau calculé : `resume-firas-v1.md`).
+Le workflow refait la même mesure (sans Lighthouse ni axe) au push du tag `v1-final`.
 
 ## 1. Ce qui empêche le retour en arrière
 
@@ -49,7 +53,7 @@ commande `grep` ; Node 18.20.8 pour ESLint et le build ; Lighthouse 13.7.0 et ax
 | Node pour `ng serve` | 18.20.8 | 18.20.8 (copie portable de nodejs.org, empreinte SHA-256 vérifiée) | aucun |
 | API de l'application mesurée | JDK 17, `:8080` | JDK 17, `mvnw spring-boot:run` depuis ce dossier, `:8080` | aucun |
 | MongoDB de l'application mesurée | `mongo:6.0` | `mongo:6.0` (6.0.28), en mémoire (`--tmpfs`, aucun volume Docker), port 27018 | aucun ; base vide comme à v0 |
-| Compte client de test | créé à la main par la page d'inscription | compte jetable créé par l'API (`POST /api/auth/signup`, comme le mode conteneur de v0, `outils/lighthouse-mesure/conteneur.sh`) ; adresse et mot de passe aléatoires et indépendants, gardés en mémoire, jamais affichés ni écrits ; adresse masquée dans les rapports | même rôle `CLIENT`, mais **l'image de profil change** : environ 367 kB à v0 (réponse de `/api/clients/<compte>`, chargée 2 fois), PNG de 1 × 1 pixel (environ 1 kB) à v1. Le poids et la performance des 3 pages `/client/...` ne se comparent donc pas à l'identique (voir 2.4) ; accueil et inscription ne sont pas touchés |
+| Compte client de test | créé à la main par la page d'inscription | compte jetable créé par l'API (`POST /api/auth/signup`, comme le mode conteneur de v0, `outils/lighthouse-mesure/conteneur.sh`) ; adresse et mot de passe aléatoires et indépendants, gardés en mémoire, jamais affichés ni écrits ; adresse masquée dans les rapports | même rôle `CLIENT`, mais **l'image de profil change** : environ 367 kB à v0 (réponse de `/api/clients/<compte>`, chargée 2 fois), PNG de 1 × 1 pixel (environ 1 kB) à v1. Le poids et la performance des 3 pages `/client/...` ne se comparent donc pas à l'identique (voir 2.5) ; accueil et inscription ne sont pas touchés |
 
 ### 2.2 Comment la rejouer
 
@@ -57,33 +61,58 @@ commande `grep` ; Node 18.20.8 pour ESLint et le build ; Lighthouse 13.7.0 et ax
   (`.github/workflows/mesure-v1-firas.yml`). Dans la PR, il mesure le commit d'où part la branche ; ce commit compte
   comme mesure officielle avant le tag quand il est écrit dans `COMMIT_OFFICIEL` (en tête du workflow), sinon c'est un
   essai. Après la fusion du workflow, il se lance aussi à la main (« Run workflow », case « officielle »). Run retenu :
-  à remplir. En local : `MESURE_V1_AVANT_TAG=1 REF=<commit> bash scripts/mesure-v1-firas.sh` (une analyse SonarQube prend plus
+  52012303866 (5 min sur le runner). **Premier run en échec : 52011184596.** Le script demandait la version de
+  SonarQube 36 secondes après le début du job, avant que le service SonarQube du runner ait fini de démarrer
+  (`curl: (56) Connection reset by peer`, puis « SonarQube injoignable »). Corrigé dans `ac8b873` : le script attend
+  l'état « UP » (5 min au plus), comme `scripts/preparer-sonarqube.sh`. Aucun seuil ni réglage de mesure n'a changé.
+  En local : `MESURE_V1_AVANT_TAG=1 REF=<commit> bash scripts/mesure-v1-firas.sh` (une analyse SonarQube prend plus
   de 20 minutes sur le poste : le runner est préféré).
 - **Lighthouse et axe** (poste, comme en v0), dans le même dossier de sorties que l'artefact du runner :
   `PARTIES=web MESURE_V1_AVANT_TAG=1 REF=<commit> bash scripts/mesure-v1-firas.sh`. Le script refuse de mesurer si le
   code du dossier qui sert l'application n'est pas celui du commit mesuré.
 - Le tableau est écrit par `scripts/mesure_v1_resume_firas.py`, qui relit les valeurs v0 dans `docs/mesures/v0/web` et
   les valeurs v1 dans les sorties : aucun chiffre n'est recopié à la main. Il signale une partie mesurée sur un autre
-  commit. Fichiers bruts : à remplir (`docs/mesures/v1/web/` avec `COPIER=1`).
+  commit. Fichiers bruts : `docs/mesures/v1/web/`, copiés avec `COPIER=1` (artefact du run 52012303866 et sorties
+  web du poste) ; journaux `npm ci` retirés ; vérifiés sans jeton, sans mot de passe et sans adresse de compte
+  (le compte n'apparaît que sous la forme masquée `compte-client-test`).
 
 ### 2.3 Tableau v0 -> v1 -> seuil
 
-Valeurs v0 : `docs/mesures/v0/web/`. Seuils : `docs/contrat-qualite.md` (M3, M4) et cible de l'action 8.
+Valeurs v0 : `docs/mesures/v0/web/`. Valeurs v1 : `docs/mesures/v1/web/` (run 52012303866). Seuils :
+`docs/contrat-qualite.md` (M3, M4) et cible de l'action 8. Tableau recopié de `resume-firas-v1.md`, calculé par le
+script à partir des fichiers.
 
-| Mesure | v0 | v1 | Seuil | Atteint ? |
+| Mesure | v0 | v1 (`26b4405`) | Seuil | Atteint ? |
 |---|---|---|---|---|
-| M3 `System.out` / `System.err` dans l'API (S106) | 5 | à remplir | 0 | à remplir |
-| M3 `printStackTrace` dans l'API (S4507) | 2 | à remplir | 0 | à remplir |
-| M3 Appels `console.*` dans le client (ESLint `no-console`) | 152 (142 `console.log` + 10 `console.error`) | à remplir | 0 | à remplir |
-| M3 Complexité cognitive > 15 (S3776), API ; client | 1 ; 1 | à remplir | 0 | à remplir |
-| M3 Complexité cyclomatique > 20 (S1541), API ; client | 0 ; 0 | à remplir | 0 | à remplir |
-| M4 Ratio de dette technique, API ; client | 2,9 % (A) ; 0,2 % (A) | à remplir | < 5 % (note A) | à remplir |
-| M4 `any` dans le code nouveau ou modifié depuis v0 | - (pas de nouveau code) | 6 (contrôle local sur `26b4405`, mêmes outils, Node 18.20.8) ; run officiel : à remplir | 0 | **non**, voir 3.1 |
-| M4 `any` dans tout le client, ESLint ; `grep` (information) | 405 ; 405 | à remplir | - | - |
-| Build de production Angular | échec, 3 budgets de style dépassés | à remplir | build réussi (action 8) | à remplir |
+| M3 `System.out` / `System.err` dans l'API (S106) | 5 | 0 | 0 | oui |
+| M3 `printStackTrace` dans l'API (S4507) | 2 | 0 | 0 | oui |
+| M3 Appels `console.*` dans le client (ESLint `no-console`) | 152 (142 `console.log` + 10 `console.error`) | 0 | 0 | oui |
+| M3 Complexité cognitive > 15 (S3776), API ; client | 1 ; 1 | 0 ; 0 | 0 | oui |
+| M3 Complexité cyclomatique > 20 (S1541), API ; client | 0 ; 0 | 0 ; 0 | 0 | oui (déjà atteint à v0) |
+| M4 Ratio de dette technique, API | 2,9 % (A ; 4 772 min ; 5 581 lignes) | 0,3 % (A ; 522 min ; 5 097 lignes) | < 5 % (note A) | oui (déjà atteint à v0) |
+| M4 Ratio de dette technique, client | 0,2 % (A ; 2 224 min ; 37 013 lignes) | 0,1 % (A ; 670 min ; 36 725 lignes) | < 5 % (note A) | oui (déjà atteint à v0) |
+| M4 `any` dans le code nouveau ou modifié depuis v0 | - (pas de nouveau code) | 6 (sur 527 lignes ajoutées ou modifiées, 68 fichiers) | 0 | **non**, voir 3.1 |
+| M4 `any` dans tout le client, ESLint ; `grep` (information) | 405 ; 405 | 392 ; 392 | - | - |
+| Commentaires `eslint-disable` dans le client (information) | - | 0 | - | - |
+| Build de production Angular | échec, 3 budgets de style dépassés | réussi, 0 erreur ; bundle initial 581,83 kB | build réussi (action 8) | oui |
+
+Fichiers SonarQube lus sur un serveur neuf : aucune issue fermée, les totaux bruts (`total`) sont les mêmes que les
+nombres du tableau. Profil DomiAffaire confirmé dans les 2 journaux d'analyse (`sonar-analyse-api.log`,
+`sonar-analyse-web.log`).
+
+### 2.4 Ce que montrent M3, M4 et le build
+
+- **M3 : les 5 cibles sont atteintes.** 0 `System.out` ni `printStackTrace` (appels retirés par le découpage de l'action 7, commit `34aff65` ; l'action 4 a rendu les règles S106 et S4507 bloquantes, voir `docs/improve/partie-firas.md`), 0 appel à `console` (action 5),
+  0 méthode de complexité cognitive au-dessus de 15 (action 23), toujours 0 au-dessus de 20 en complexité cyclomatique.
+- **M4, dette : déjà sous 5 % à v0, encore plus basse à v1** (API 4 772 → 522 min, client 2 224 → 670 min). Cette baisse
+  vient de l'ensemble des actions de l'équipe ; elle n'est pas répartie action par action ici.
+- **Build de production : réussi** (code de sortie 0, 0 erreur de budget). Il reste 4 avertissements, sans effet sur
+  le build : 3 feuilles de style de composant entre 2 et 4 kB (`my-domiciliation-requests` 2,46 kB, `home` 2,64 kB,
+  `register` 2,33 kB) et le bundle initial (581,83 kB pour un avertissement à 500 kB ; l'erreur est à 1 MB).
 
 Famille web (pas de seuil dans le contrat : comparaison seulement). Mesurée le 26/12/2026 sur le poste, commit
-`26b4405`, sorties `analyse-sortie/firas-v1/` (`lighthouse/`, `axe/`, `versions-web.txt`, `resume-firas-v1.md`) :
+`26b4405`, **1 seul passage Lighthouse par page, comme à v0**. Fichiers : `docs/mesures/v1/web/` (`lighthouse/`,
+`axe/`, `versions-web.txt`) :
 
 | Page | Performance v0 → v1 | Accessibilité | Bonnes pratiques | SEO | CLS | TBT (ms) | Règles axe violées (critiques) v0 → v1 | `<h1>` / `<main>` |
 |---|---|---|---|---|---|---|---|---|
@@ -93,17 +122,23 @@ Famille web (pas de seuil dans le contrat : comparaison seulement). Mesurée le 
 | Blog | 62 → 66 * | 87 → 88 | 73 → 77 | 82 → 82 | 0 → 0 | 369 → 463 | 6 (1) → 6 (1) | non / non → non / non |
 | Espace client | 62 → 82 * | 83 → 83 | 73 → 77 | 82 → 82 | 0 → 0 | 443 → 250 | 9 (2) → 9 (2) | non / non → non / non |
 
-\* Pages `/client/...` : performance non comparable à l'identique (image de profil du compte de test, voir 2.4).
+\* Pages `/client/...` : performance non comparable à l'identique (image de profil du compte de test, voir 2.5).
 
-### 2.4 Ce que montre la famille web
+### 2.5 Ce que montre la famille web
 
 - **Performance des pages publiques** (même contenu à v0 et v1) : accueil 28 → 73 et inscription 69 → 82. Sur
-  l'accueil, le CLS passe de 0,495 à 0,238 et le blocage du fil principal de 671 à 180 ms. 0,238 reste au-dessus de 0,1,
-  la limite que Lighthouse considère comme bonne. 1 seul passage par page, comme à v0 : quelques points de variation
-  sont possibles.
+  l'accueil, le CLS passe de 0,495 à 0,238 et le blocage du fil principal de 671 à 180 ms ; 0,238 reste au-dessus de
+  0,1, la limite que Lighthouse considère comme bonne. **Ce sont des valeurs d'un seul passage par page**, comme à v0 :
+  quelques points de variation sont possibles d'un passage à l'autre. **Ce gain n'est attribué à aucune action** :
+  aucune analyse n'a relié le CLS ou le temps de blocage à un changement précis du code (le plan ne visait pas la
+  performance, et Chrome est passé de 158 à 159).
 - **Bonnes pratiques des 3 pages client : 73 → 77.** L'audit « erreurs dans la console » passe : 10, 8 et 8 erreurs à
-  v0 (domiciliation, blog, espace client), 0 à v1 (action 5). Un nouvel audit échoue, `image-size-responsive` : c'est
-  l'image de profil de 1 × 1 pixel du compte jetable, affichée en 30 × 30, pas le code.
+  v0 (domiciliation, blog, espace client), 0 à v1. Les erreurs de v0 étaient des `TypeError` : lecture de `slice` sur
+  la liste des blogs et de `image` sur le profil, avant leur chargement (barre de navigation, page profil, demande de
+  domiciliation). Les gabarits de ces 3 composants ont été changés par 2 commits de l'action 5 : `b79cf25` (« profil et
+  blogs lus avant leur chargement (TypeError) », par exemple `blogs?.slice(0, 3)`) et `cd5a79a` (« image et nom
+  affichés seulement une fois le profil chargé »). Un nouvel audit échoue, `image-size-responsive` : c'est l'image de
+  profil de 1 × 1 pixel du compte jetable, affichée en 30 × 30, pas le code.
 - **Pages client : poids et performance faussés par le compte de test.** À v0, l'image de profil (environ 367 kB) arrivait
   dans la réponse de `/api/clients/<compte>`, chargée 2 fois ; à v1, elle fait environ 1 kB. Le poids de l'espace client
   passe ainsi de 0,75 à 0,02 Mo sans changement de code. Pour comparer à l'identique, il faudrait refaire ces 3 pages
@@ -115,16 +150,17 @@ Famille web (pas de seuil dans le contrat : comparaison seulement). Mesurée le 
 
 ## 3. Cibles non atteintes et leur cause
 
-Les autres lignes « non » du tableau 2.3 : à remplir après le run officiel, chacune avec sa cause prouvée par les
-fichiers bruts (fichier et ligne signalés par l'outil).
+Une seule cible du contrat n'est pas atteinte dans le run officiel 52012303866 : les `any` du code nouveau ou modifié
+(3.1). Toutes les autres lignes du tableau 2.3 sont à « oui ». La famille web n'a pas de seuil (2.5).
 
 ### 3.1 M4 : 6 `any` dans le code ajouté depuis v0 (seuil : 0)
 
 **Ce que l'outil signale.** ESLint (`no-explicit-any`, mêmes outils et options que v0) trouve 6 `any` sur les lignes
 ajoutées ou modifiées depuis `v0-baseline`, tous dans `features/accountant/consultation-validation/outils/` :
 `filtre-consultations.pipe.ts` l. 7 (2 fois : paramètre `items` et type de retour de `transform`) et
-`filtre-consultations.ts` l. 7, 15, 31 et 32 (élément filtré et listes). Valeur trouvée par un contrôle local sur
-`26b4405` (26/12/2026, sorties hors du dépôt) et déjà par l'essai sur `fa60327` ; le run officiel est à reporter.
+`filtre-consultations.ts` l. 7, 15, 31 et 32 (élément filtré et listes). Valeur du run officiel 52012303866
+(`docs/mesures/v1/web/eslint/eslint-v1.json` et `diff-client-v0-v1.txt`), la même que le contrôle local sur `26b4405`
+et que l'essai sur `fa60327`.
 
 **Cause.** Ce code a été fusionné le 14/12/2026 (commit `292a44e`). Le pipeline ne contrôle les `any` du nouveau code
 que depuis l'action 2 (24/12/2026), et ce contrôle ne regarde que les lignes de chaque PR : il ne revient pas sur le
@@ -132,7 +168,7 @@ code fusionné avant sa mise en place. Le défaut ne vient donc pas d'un contrô
 après le code.
 
 **Pourquoi ce n'est pas corrigé maintenant.** Remplacer `any` par un type dans le filtre oblige à typer aussi les
-gabarits des 4 listes de consultations qui l'utilisent (essai de Firas : sinon, le build échoue). C'est un changement
+gabarits des 4 listes de consultations qui l'utilisent (essai fait par une IA, Claude, dans une autre conversation, sur une copie jetable du code : sinon, le build échoue). C'est un changement
 plus large que les 6 lignes, à faire avec sa propre PR et ses tests, pas dans la clôture.
 
 **Ce qu'il aurait fallu.** Au moment où l'action 2 a ajouté le contrôle, le lancer une fois sur tout le code ajouté
@@ -143,7 +179,9 @@ de route doit être accompagné d'une mesure de l'existant.
 ## 4. Limites
 
 - **1 passage Lighthouse par page, comme v0** : les scores peuvent varier de quelques points d'un passage à l'autre.
-  Une différence de quelques points n'est pas une preuve d'amélioration ; les règles axe violées sont plus stables.
+  Une différence de quelques points n'est pas une preuve d'amélioration, et aucun gain de performance n'est attribué
+  à une action ; les règles axe violées sont plus stables.
+- **Pages client mesurées avec un compte jetable** : image de profil de 1 pixel au lieu d'environ 367 kB (2.1, 2.5).
 - **`ng serve`, comme v0** : le client est mesuré en mode développement pour comparer avec v0, même si le build de
   production réussit maintenant.
 - **Base de test presque vide, comme v0** : pas de compte admin, donc aucun blog ; la page du blog est mesurée avec
@@ -155,13 +193,13 @@ de route doit être accompagné d'une mesure de l'existant.
 
 | Caractéristique | Métrique | v0-baseline | v1 | Cible | Cible atteinte ? (avec justification) |
 |---|---|---|---|---|---|
-| Maintenabilité (Analysabilité) | M3 `System.out` / `printStackTrace` dans l'API | 5 + 2 | à remplir | 0 | à remplir (action 4) |
-| Maintenabilité (Analysabilité) | M3 appels `console.*` dans le client | 152 | à remplir | 0 | à remplir (action 5) |
-| Maintenabilité (Analysabilité) | M3 complexité cognitive > 15 (API ; client) | 1 ; 1 | à remplir | 0 | à remplir (action 23) |
-| Maintenabilité (Analysabilité) | M3 complexité cyclomatique > 20 (API ; client) | 0 ; 0 | à remplir | 0 | à remplir |
-| Maintenabilité (Modifiabilité) | M4 ratio de dette (API ; client) | 2,9 % ; 0,2 % | à remplir | < 5 % | à remplir |
-| Maintenabilité (Modifiabilité) | M4 `any` dans le code nouveau ou modifié | - | 6 (contrôle local ; run officiel à remplir) | 0 | Non : code fusionné avant le contrôle ESLint de l'action 2 (3.1) |
-| Famille web | Build de production | échec (3 budgets) | à remplir | build réussi | à remplir (action 8) |
-| Famille web | Lighthouse performance, accueil (pire page en v0) | 28 | 73 | pas de seuil | Meilleure : CLS 0,495 → 0,238, blocage 671 → 180 ms ; 1 passage (2.4) |
-| Famille web | Erreurs dans la console, pages client (domiciliation ; blog ; espace client) | 10 ; 8 ; 8 | 0 ; 0 ; 0 | pas de seuil | Oui (action 5) |
-| Famille web | Pages avec une violation axe critique | 5 / 5 | 5 / 5 | pas de seuil | Inchangé : aucune action ne visait l'accessibilité (2.4) |
+| Maintenabilité (Analysabilité) | M3 `System.out` / `printStackTrace` dans l'API | 5 + 2 | 0 + 0 ; `26b4405`, run 52012303866 | 0 | Oui : appels retirés par le découpage de l'action 7 (`34aff65`) ; règles S106 et S4507 bloquantes depuis l'action 4 |
+| Maintenabilité (Analysabilité) | M3 appels `console.*` dans le client | 152 | 0 ; `26b4405`, run 52012303866 | 0 | Oui : appels retirés (action 5), `no-console` bloquant sur tout le client |
+| Maintenabilité (Analysabilité) | M3 complexité cognitive > 15 (API ; client) | 1 ; 1 | 0 ; 0 ; `26b4405`, run 52012303866 | 0 | Oui : 2 méthodes découpées (action 23), règle S3776 bloquante |
+| Maintenabilité (Analysabilité) | M3 complexité cyclomatique > 20 (API ; client) | 0 ; 0 | 0 ; 0 ; `26b4405`, run 52012303866 | 0 | Oui, déjà atteint à v0 ; règle S1541 bloquante (pas de régression) |
+| Maintenabilité (Modifiabilité) | M4 ratio de dette (API ; client) | 2,9 % ; 0,2 % (A) | 0,3 % ; 0,1 % (A) ; `26b4405`, run 52012303866 | < 5 % | Oui, déjà atteint à v0 ; baisse due à l'ensemble des actions, non répartie |
+| Maintenabilité (Modifiabilité) | M4 `any` dans le code nouveau ou modifié | - | 6 ; `26b4405`, run 52012303866 | 0 | Non : code fusionné le 14/12, avant le contrôle ESLint du nouveau code (action 2) ; le typer oblige à typer les gabarits de 4 listes (3.1) |
+| Famille web | Build de production | échec (3 budgets de style) | réussi, 0 erreur ; `26b4405`, run 52012303866 | build réussi | Oui (action 8) ; 4 avertissements restent (2.4) |
+| Famille web | Lighthouse performance, accueil (pire page en v0) | 28 | 73 ; `26b4405`, poste | pas de seuil | Meilleure sur 1 seul passage par page ; gain non attribué à une action (2.5) |
+| Famille web | Erreurs dans la console, pages client (domiciliation ; blog ; espace client) | 10 ; 8 ; 8 | 0 ; 0 ; 0 ; `26b4405`, poste | pas de seuil | Oui : `TypeError` corrigées par les commits `b79cf25` et `cd5a79a` (action 5) (2.5) |
+| Famille web | Pages avec une violation axe critique | 5 / 5 | 5 / 5 | pas de seuil | Inchangé : aucune action ne visait l'accessibilité (2.5) |
