@@ -2,6 +2,8 @@
 # Point d'entrée du service `analyse` (compose.yaml).
 #   docker compose run --rm analyse                              -> lance tous les scripts/analyse-*.sh
 #   docker compose run --rm analyse scripts/analyse-wassim.sh    -> lance seulement les scripts donnés
+# Pour mesurer v0 (tests HTTP sur son API), ajouter après « docker compose » :
+#   --env-file .env --env-file infra/env/v0.env      (voir compose.yaml et infra/env/v0.env)
 # Chaque script compare ses chiffres avec docs/mesures/v0 et sort en erreur s'il y a une différence.
 
 set -uo pipefail

@@ -446,7 +446,8 @@ comparables (H7). Le protocole et le calcul viennent de `docs/improve/partie-ine
 les sessions.
 
 **DevOps (environnements comparables, décrits en code).**
-- v0 : `docker compose up --build` (code du tag `v0-baseline`). v1 : la version publiée par le pipeline, déployée par
+- v0 : `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` (code du tag `v0-baseline` ;
+  depuis l'action 15, `docker compose up` seul lance la version actuelle). v1 : la version publiée par le pipeline, déployée par
   `scripts/deploy.sh <version>` (action 16).
 - `scripts/donnees-demo.sh v0|staging` met les mêmes données de départ sur les deux : 1 administrateur, 3 packs,
   4 questions fréquentes. Une base neuve n'a aucun pack, donc aucune demande de domiciliation n'est possible. Le script

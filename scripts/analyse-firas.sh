@@ -110,7 +110,8 @@ echo "  $(cat "$SORTIE/grep-any-v0.txt")"
 # Deux façons, mêmes outils (outils/lighthouse-mesure, versions du package-lock.json) :
 #   - sur le poste : CHROME_PATH, Node 22.19 ou plus, LH_EMAIL / LH_PASSWORD, v0 lancée sur :4200 / :8080 ;
 #   - sinon dans un conteneur (outils/lighthouse-mesure/Dockerfile : Node 22.19.0 et le Chrome de
-#     puppeteer-core 26.0.0), branché sur le réseau du compose (`docker compose up` lancé avant). Sans
+#     puppeteer-core 26.0.0), branché sur le réseau du compose de v0 (lancée avant par
+#     `docker compose --env-file .env --env-file infra/env/v0.env up -d`). Sans
 #     LH_EMAIL / LH_PASSWORD, il crée un compte client jetable. C'est le cas du service `analyse`.
 echo "== 4. Lighthouse + axe (5 pages)"
 WEB_OK=sauté
@@ -134,7 +135,7 @@ if [ -n "${CHROME_PATH:-}" ] && [ -e "$CHROME_PATH" ] && [ -n "${LH_EMAIL:-}" ] 
 elif ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   echo "  Ni Chrome + Node $NODE_WEB_MIN (CHROME_PATH, LH_EMAIL, LH_PASSWORD) ni Docker : partie sautée"
 elif ! docker network inspect "$RESEAU" >/dev/null 2>&1; then
-  echo "  Réseau $RESEAU absent : lancer v0 d'abord (docker compose up -d) : partie sautée"
+  echo "  Réseau $RESEAU absent : lancer v0 d'abord (docker compose --env-file .env --env-file infra/env/v0.env up -d) : partie sautée"
 else
   echo "  Mode : conteneur (outils/lighthouse-mesure/Dockerfile, réseau $RESEAU)"
   IMAGE=domiaffaire-mesure-web:v0

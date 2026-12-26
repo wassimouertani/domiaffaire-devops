@@ -10,12 +10,12 @@ défauts reproduits. Les mêmes mesures seront refaites sur `v1-final` (dossier 
 | Élément | Valeur |
 |---|---|
 | Code | `v0-baseline`, dans un dossier à part (`git worktree`, `git archive`) ou pris au tag par Docker ; jamais modifié |
-| SonarQube | Community Build **26.10.0.133078** (image `sonarqube:26.10.0.133078-community`, PostgreSQL 17), mode MQR ; service `sonarqube` du `compose.yaml` : `docker compose --profile sonarqube up -d` |
+| SonarQube | Community Build **26.10.0.133078** (image `sonarqube:26.10.0.133078-community`, PostgreSQL 17), mode MQR ; service `sonarqube` du `compose.yaml` : `docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d` (avant l'action 15 : `docker compose --profile sonarqube up -d`) |
 | Profil SonarQube | `DomiAffaire` = *Sonar way comprehensive* (remplace « Sonar way » dans 26.10) + S1200 (max 20), S104 (max 750 Java ; 1000 TS, valeur par défaut), S1541 (seuil 20) ; exports XML dans `securite/sonarqube-profil/`, `sonarqube/` et `iso5055/profil-sonarqube/` |
 | Analyse Maven (API) | `org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar` (version de l'export de référence ; à écrire dans la commande, en v0 comme en v1) |
 | Base de données | `mongo:6.0` |
-| Environnement de l'application | `compose.yaml` à la racine : `docker compose up --build` (API :8080, client :4200) |
-| Refaire toutes les mesures | `docker compose run --rm analyse` (lance chaque `scripts/analyse-*.sh`, outils à version fixe) ; chaque script compare ses chiffres avec ce dossier et écrit « identique » ou « DIFFÉRENT » |
+| Environnement de l'application | `compose.yaml` à la racine, paramètres de v0 dans `infra/env/v0.env` : `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` (API :8080, client :4200 ; sans fichier `.env`, si `JWT_SECRET` est défini sur le poste : `docker compose --env-file infra/env/v0.env up --build -d`). Avant l'action 15 : `docker compose up --build`, qui lance maintenant la version actuelle |
+| Refaire toutes les mesures | `docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse` (lance chaque `scripts/analyse-*.sh`, outils à version fixe ; sans `infra/env/v0.env`, les tests HTTP sur l'API sont sautés) ; chaque script compare ses chiffres avec ce dossier et écrit « identique » ou « DIFFÉRENT » |
 | Référence en cas d'écart SonarQube | l'export de Rihab (`sonarqube/`) |
 
 Un seul membre par mesure : chacun a mesuré son périmètre, avec ses commandes écrites dans son rapport.
