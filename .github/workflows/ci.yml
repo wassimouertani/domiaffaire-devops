@@ -219,12 +219,23 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
-          cache-dependency-path: web-client-07-06-2024/package-lock.json
+          cache-dependency-path: |
+            web-client-07-06-2024/package-lock.json
+            outils/eslint-mesure/package-lock.json
       - name: Commit de base (avant la PR ou avant le push)
         id: base
         run: bash scripts/ci-base.sh "${{ github.event_name }}" "${{ github.event.before }}" >> "$GITHUB_OUTPUT"
       - name: Analyse SonarQube, Quality Gate DomiAffaire et contrôle ISO 5055
         run: bash scripts/ci-sonarqube.sh web "${{ steps.base.outputs.base }}" "${{ steps.base.outputs.date }}"
+      # ESLint du nouveau code (action 2, M4) : aucun any ni console sur une ligne ajoutée ou modifiée.
+      # Même outil et mêmes versions que la mesure v0 (outils/eslint-mesure). Lancé même si SonarQube échoue,
+      # pour avoir les deux rapports dans le même pipeline.
+      - name: Installation d'ESLint (outil de mesure v0)
+        if: success() || failure()
+        run: npm ci --prefix outils/eslint-mesure --no-audit --no-fund
+      - name: ESLint du nouveau code (no-explicit-any, no-console)
+        if: success() || failure()
+        run: python3 scripts/eslint_nouveau_code.py "${{ steps.base.outputs.base }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: rapport-sonarqube-iso5055-web, path: analyse-sortie/ci-web/, if-no-files-found: ignore }
