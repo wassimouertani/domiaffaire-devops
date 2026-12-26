@@ -1,0 +1,59 @@
+# Essai 8 : arrêt de v0 et de SonarQube de mesure, sans supprimer les volumes (« down » sans -v).
+# Lancé par Claude le 2026-12-26 19:05, dossier action15 (projet domiaffaire).
+# ===== 1. conteneurs et volumes avant =====
+domiaffaire-sonarqube-1 Up About an hour
+domiaffaire-sonar-db-1 Up About an hour (healthy)
+domiaffaire-web-1 Up 2 hours
+domiaffaire-api-1 Up 2 hours
+domiaffaire-mongo-1 Up 2 hours (healthy)
+domiaffaire-app_analyse-m2
+domiaffaire-app_mongo-data
+domiaffaire-app_trivy-cache
+domiaffaire_analyse-m2
+domiaffaire_mongo-data
+domiaffaire_sonar-db
+domiaffaire_sonarqube-data
+domiaffaire_sonarqube-extensions
+domiaffaire_sonarqube-logs
+domiaffaire_trivy-cache
+# ===== 2. $ docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube down   (sans -v) =====
+ Container domiaffaire-sonarqube-1 Stopping 
+ Container domiaffaire-web-1 Stopping 
+ Container domiaffaire-web-1 Stopped 
+ Container domiaffaire-web-1 Removing 
+ Container domiaffaire-web-1 Removed 
+ Container domiaffaire-api-1 Stopping 
+ Container domiaffaire-api-1 Stopped 
+ Container domiaffaire-api-1 Removing 
+ Container domiaffaire-sonarqube-1 Stopped 
+ Container domiaffaire-sonarqube-1 Removing 
+ Container domiaffaire-api-1 Removed 
+ Container domiaffaire-mongo-1 Stopping 
+ Container domiaffaire-sonarqube-1 Removed 
+ Container domiaffaire-sonar-db-1 Stopping 
+ Container domiaffaire-sonar-db-1 Stopped 
+ Container domiaffaire-sonar-db-1 Removing 
+ Container domiaffaire-sonar-db-1 Removed 
+ Container domiaffaire-mongo-1 Stopped 
+ Container domiaffaire-mongo-1 Removing 
+ Container domiaffaire-mongo-1 Removed 
+ Network domiaffaire_default Removing 
+ Network domiaffaire_default Removed 
+# code de sortie : 0
+# ===== 3. conteneurs du projet domiaffaire après (vide = aucun) =====
+# ===== 4. volumes après (les mêmes) =====
+domiaffaire-app_analyse-m2
+domiaffaire-app_mongo-data
+domiaffaire-app_trivy-cache
+domiaffaire_analyse-m2
+domiaffaire_mongo-data
+domiaffaire_sonar-db
+domiaffaire_sonarqube-data
+domiaffaire_sonarqube-extensions
+domiaffaire_sonarqube-logs
+domiaffaire_trivy-cache
+# ===== 5. ports après =====
+port 8080 : 000 (000 = libre)
+port 4200 : 000 (000 = libre)
+port 9000 : 000 (000 = libre)
+# ===== 6. autres conteneurs (non touchés) =====

@@ -1,0 +1,93 @@
+# Essai 7, cas sans infra/env/v0.env : les tests HTTP doivent être sautés (API_URL vise une adresse .invalid).
+# Lancé par Claude le 2026-12-26 18:44, dossier essai15-clone. Même SonarQube (mot de passe admin en variable, non affiché).
+# Sans --env-file, Compose lit .env et prend le projet « domiaffaire-app » (name: du compose.yaml) : volumes et image analyse de ce projet.
+# ===== $ docker compose run --rm analyse scripts/analyse-wassim.sh =====
+ Network domiaffaire-app_default Creating 
+ Network domiaffaire-app_default Created 
+ Volume domiaffaire-app_analyse-m2 Creating 
+ Volume domiaffaire-app_analyse-m2 Created 
+ Volume domiaffaire-app_trivy-cache Creating 
+ Volume domiaffaire-app_trivy-cache Created 
+ Image domiaffaire-app-analyse Building 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Image domiaffaire-app-analyse Built 
+ Container domiaffaire-app-analyse-run-9ffe7bcb30e1 Creating 
+ Container domiaffaire-app-analyse-run-9ffe7bcb30e1 Created 
+== Préparation de SonarQube (http://host.docker.internal:9000)
+  profil DomiAffaire (java) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+  profil DomiAffaire (ts) restauré depuis docs/mesures/v0/sonarqube et mis par défaut
+  domiaffaire-api-v0 déjà analysé
+  domiaffaire-web-v0 déjà analysé
+== SonarQube prêt
+
+################ scripts/analyse-wassim.sh ################
+== Vérifications
+Gitleaks v8.30.1
+Trivy 0.77.0
+Node v20.19.4, npm 10.8.2
+Python 3.10.12
+== Code de v0-baseline (git archive, sans toucher au dépôt)
+== S3 : Gitleaks (règles par défaut + règle code-acces-en-dur), historique jusqu'à v0-baseline
+[90m5:52PM[0m [32mINF[0m [1m1 commits scanned.[0m
+[90m5:52PM[0m [32mINF[0m [1mscanned ~20009436 bytes (20.01 MB) in 6m13s[0m
+[90m5:52PM[0m [33mWRN[0m [1mleaks found: 1[0m
+== S3 : issues CWE-798 dans SonarQube
+== S3 : tests HTTP sur l'API v0 (http://v0-non-lancee.invalid:8080)
+  API injoignable ou JWT_SECRET absent : partie sautée (lancer d'abord v0 : docker compose --env-file .env --env-file infra/env/v0.env up -d)
+== S4 : npm audit (client, d'après package-lock.json)
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+== S4 : Trivy (API, dépendances Maven)
+== S4 : CVSS >= 9 dont le correctif existe depuis plus d'un mois (au 2026-12-07)
+  API    CVSS >= 9 :  18   correctif depuis plus d'un mois : 18
+  client CVSS >= 9 :   5   correctif depuis plus d'un mois : 4
+  Total S4 (correctif sorti au plus tard le 2026-11-07) : 22
+== S4 : appels à bypassSecurityTrustHtml (client)
+  actifs 2, en commentaire 6
+
+== Comparaison avec docs/mesures/v0
+  identique  S3 secrets Gitleaks (securite/gitleaks-v0.json)
+  identique  S3 CWE-798 SonarQube api (securite/sonarqube/api-cwe798.json)
+  identique  S3 CWE-798 SonarQube web (securite/sonarqube/web-cwe798.json)
+  DIFFÉRENT  S4 npm audit, nombre par niveau (securite/npm-audit-v0.json)
+  DIFFÉRENT  S4 Trivy, nombre par niveau (securite/trivy-api-v0.json)
+  identique  S4 CVSS >= 9 avec correctif depuis plus d'un mois : 22 (securite/s4-cvss9-v0.csv)
+  identique  S4 bypassSecurityTrustHtml (2 actifs, 6 en commentaire)
+  (sautés : CWE-798 fait, tests HTTP S3 sauté)
+  Note : npm audit et Trivy dépendent de la base de vulnérabilités du jour ; un écart sur ces deux lignes
+  peut venir de nouvelles alertes publiées depuis la mesure, pas d'un changement du code.
+
+== Terminé avec 2 différence(s). Sorties dans /repo/analyse-sortie/wassim
+
+################ Résumé ################
+  ÉCART OU ERREUR    scripts/analyse-wassim.sh
+
+# code de sortie : 1 ; durée : 1068 s
+# ===== git status --porcelain docs/mesures (vide = aucun changement) =====
