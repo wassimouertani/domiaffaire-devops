@@ -98,13 +98,13 @@ export class AdminComponent {
       if (this.authService.LoggedInAdmin()) {
         this.adminService.getAdminProfile(email).subscribe({
           next: (data) => {
-            console.log(data)
             this.AdminProfile = data;
 
             this.cdr.detectChanges();
           },
-          error: (err) => {
-            console.error('Error getting admin data', err);
+          error: () => {
+            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
+            // global afficherait son toast en plus de celui de la page.
           },
         });
       }

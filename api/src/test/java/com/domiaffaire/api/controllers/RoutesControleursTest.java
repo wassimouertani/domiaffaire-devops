@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.lang.reflect.Constructor;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -56,7 +57,7 @@ class RoutesControleursTest {
     }
 
     static MockMultipartFile json(String nom, String contenu) {
-        return new MockMultipartFile(nom, "", MediaType.APPLICATION_JSON_VALUE, contenu.getBytes());
+        return new MockMultipartFile(nom, "", MediaType.APPLICATION_JSON_VALUE, contenu.getBytes(StandardCharsets.UTF_8));
     }
 
     static Stream<Arguments> routes() {

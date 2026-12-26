@@ -63,7 +63,6 @@ export class DomiciliationRequestComponent implements OnInit {
     });
   }
   submitForm() {
-    console.log(this.domiciliationForm.value);
     const formData = new FormData();
     formData.append('cin', this.selectedCINFile);
     formData.append('denomination', this.selectedDenominationFile);
@@ -201,27 +200,21 @@ export class DomiciliationRequestComponent implements OnInit {
     if (files.length > 0) {
       if (fileName === 'cin') {
         this.selectedCINFile = files[0];
-        console.log(this.selectedCINFile);
       }
       if (fileName === 'denomination') {
         this.selectedDenominationFile = files[0];
-        console.log(this.selectedDenominationFile);
       }
       if (fileName === 'extractRne') {
         this.selectedExtractRneFile = files[0];
-        console.log(this.selectedExtractRneFile);
       }
       if (fileName === 'pvChangeAddress') {
         this.selectedPvChangeAddressFile = files[0];
-        console.log(this.selectedPvChangeAddressFile);
       }
       if (fileName === 'oldBussinessLicence') {
         this.selectedOldBusinessLicenceFile = files[0];
-        console.log(this.selectedOldBusinessLicenceFile);
       }
       if (fileName === 'oldExistenceDeclaration') {
         this.selectedOldExDeclaFile = files[0];
-        console.log(this.selectedOldExDeclaFile);
       }
     }
     // console.log(this.selectedFile);
@@ -229,11 +222,7 @@ export class DomiciliationRequestComponent implements OnInit {
   getDomiciliationPacks() {
     this.clientService.getPacks().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.packs = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -373,11 +362,7 @@ export class DomiciliationRequestComponent implements OnInit {
   getAllBlogs() {
     this.userServicce.getAllBlogs().subscribe({
       next: (data: any) => {
-        console.log(data)
         this.blogs = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

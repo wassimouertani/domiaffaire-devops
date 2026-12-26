@@ -35,15 +35,11 @@ export class ConsultationComponent implements OnInit {
           finalConsultationDate:item.finalConsultationDate ? this.parseSentDate(item.finalConsultationDate) : null,
         }));
       },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
-      },
     });
   }
   openCancelOrCloseModal(id?:any){
     if(id) this.requestId=id;
     this.isCancelModalOpen=!this.isCancelModalOpen;
-    console.log(this.isCancelModalOpen)
   }
   
   confirmCancelRequest(){

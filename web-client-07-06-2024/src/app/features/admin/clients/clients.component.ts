@@ -23,11 +23,7 @@ export class ClientsComponent implements OnInit {
   getAllClients() {
     this.adminService.getAllClients().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.clients=data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -41,7 +37,6 @@ export class ClientsComponent implements OnInit {
     this.adminService.archiveClient(this.clientToArchive).subscribe({
       next: (data: any) => {
         
-        console.log(data);
         this.toastService.showToast("success","Client archived successfully!")
         this.getAllClients();
         this.isLoading=false;

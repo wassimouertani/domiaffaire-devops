@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import * as saveAs from 'file-saver';
 import { ClientService } from 'src/app/core/services/client.service';
@@ -24,11 +23,7 @@ export class CompanyCreationComponent implements OnInit {
   getCompanyCreationDocuments() {
     this.clientService.getAllFiles().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.files=data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

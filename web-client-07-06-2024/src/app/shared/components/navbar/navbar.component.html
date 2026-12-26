@@ -193,13 +193,14 @@
           <span class="flex-1 ms-3 text-left rtl:text-right whitespace-nowrap"
             ><div class="user-info top-menu" routerLink="/client/profile">
               <img
+                *ngIf="userProfile"
                 [src]="'data:image/png;base64,' + userProfile.image"
                 alt="User Image"
                 class="user-image"
               />
               <span 
               [ngStyle]="{ color: isDarkModeEnabled() ? 'white' : 'black' }"
-              >{{ userProfile.firstName }}</span>
+              >{{ userProfile?.firstName || 'My account' }}</span>
             </div></span
           >
         </button>

@@ -23,15 +23,11 @@ export class AllBlogsComponent implements OnInit {
   getAllBlogs() {
     this.clientService.getAllBlogs().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.blogs = data;
         this.blogs = data.map((item: any) => ({
           ...item,
           createdAt: this.parseSentDate(item.createdAt),
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -39,9 +35,6 @@ export class AllBlogsComponent implements OnInit {
     this.clientService.getSavedBlogs().subscribe({
       next: (data: any) => {
         this.savedBlogs = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

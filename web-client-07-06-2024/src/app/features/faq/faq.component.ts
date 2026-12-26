@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ClientService } from 'src/app/core/services/client.service';
 
@@ -16,11 +15,7 @@ export class FaqComponent implements OnInit {
   getAllfaq() {
     this.clientService.getAllFAQ().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.faq = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

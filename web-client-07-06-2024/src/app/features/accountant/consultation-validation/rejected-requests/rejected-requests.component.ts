@@ -29,16 +29,12 @@ export class RejectedRequestsComponent implements OnInit {
   getRejectedConsultationRequests() {
     this.accountantService.getRejectedConsultation().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.rejectedConsultation = data.map((item: any) => ({
           ...item,
           sentAt: this.parseSentDate(item.sentAt),
           proposedDate: item.proposedDate ? this.parseProposedDate(item.proposedDate) : null,
           finalConsultationDate:item.finalConsultationDate ? this.parseSentDate(item.finalConsultationDate) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }    
@@ -80,19 +76,15 @@ export class RejectedRequestsComponent implements OnInit {
   openOrCloseAcceptModal(id?:any){
     this.isAcceptModalOpen=!this.isAcceptModalOpen;
     if(id) this.requestId=id;
-    console.log(this.requestId)
   }
   accept() {
     // this.openAcceptModal();
-console.log(this.requestId)
     this.accountantService.acceptConsultationRequest(this.requestId).subscribe({
       next: (data: any) => {
-        console.log(data);
         this.toastService.showToast("success",data.message);
         this.getRejectedConsultationRequests();
       },
       error: (err: HttpErrorResponse) => {
-        console.log(err)
         if (err.error != null) {
           let errorMessage = 'An error occurred: ';
           for (const key in err.error) {

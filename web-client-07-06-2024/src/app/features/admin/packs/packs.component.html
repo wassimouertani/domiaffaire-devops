@@ -11,7 +11,7 @@
   </div>
 
   <div
-    *ngFor="let chunk of getChunks(packs, 3)"
+    *ngFor="let chunk of getChunks(packs || [], 3)"
     class="intro-y box flex flex-col lg:flex-row mt-5"
   >
     <div class="intro-y flex-1 px-5 py-16" *ngFor="let item of chunk">

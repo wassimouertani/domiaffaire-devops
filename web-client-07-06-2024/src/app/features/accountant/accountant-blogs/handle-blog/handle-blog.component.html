@@ -91,19 +91,20 @@
         <div class="col-span-12 lg:col-span-4">
           <div class="intro-y box p-5">
             <div>
-              <label class="form-label">Written By</label>
+              <label for="post-form-auteur" class="form-label">Written By</label>
               <div
                 class="dropdown-toggle btn w-full btn-outline-secondary dark:bg-darkmode-800 dark:border-darkmode-800 flex items-center justify-start"
               >
                 <div class="w-6 h-6 image-fit mr-3">
                   <img
+                    *ngIf="AccountantProfile"
                     class="rounded"
                     alt="Admin"
                     [src]="'data:image/png;base64,' + AccountantProfile.image"
   
                   />
                 </div>
-                <input value="{{AccountantProfile.firstName}} {{AccountantProfile.lastName}}" class="form-control" disabled />
+                <input id="post-form-auteur" value="{{AccountantProfile?.firstName}} {{AccountantProfile?.lastName}}" class="form-control" disabled />
               </div>
             </div>
             <div class="mt-3">

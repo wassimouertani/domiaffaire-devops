@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { ChartOptions, ChartType } from 'chart.js';
 import { Color, Label } from 'ng2-charts';
@@ -50,12 +49,8 @@ export class ReservationChartComponent implements OnInit {
   reservationsEquipments() {
     this.adminService.reportingReservationEquipments().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.polarAreaChartLabels = data.map((item: any) => item.equipement);
         this.polarAreaChartData = data.map((item: any) => item.count);
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

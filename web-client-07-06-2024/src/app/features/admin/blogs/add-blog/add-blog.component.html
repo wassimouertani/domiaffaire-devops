@@ -96,13 +96,14 @@
             >
               <div class="w-6 h-6 image-fit mr-3">
                 <img
+                  *ngIf="AdminProfile"
                   class="rounded"
                   alt="Admin"
                   [src]="'data:image/png;base64,' + AdminProfile.image"
                 />
               </div>
               <input
-                value="{{ AdminProfile.name }}"
+                value="{{ AdminProfile?.name }}"
                 class="form-control"
                 disabled
               />

@@ -20,11 +20,7 @@ export class ArchivedClientsComponent implements OnInit {
   getArchivedClients() {
     this.adminService.getArchivedClients().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.archivedClients=data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
@@ -37,7 +33,6 @@ export class ArchivedClientsComponent implements OnInit {
     this.isLoading=true;
     this.adminService.unarchiveClient(this.clientToArchive).subscribe({
       next: (data: any) => {
-        console.log(data);
         this.toastService.showToast("success","Client restored successfully!")
         this.getArchivedClients();
         this.isLoading=false;

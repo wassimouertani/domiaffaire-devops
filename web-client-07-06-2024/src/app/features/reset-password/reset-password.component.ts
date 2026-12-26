@@ -62,7 +62,6 @@ export class ResetPasswordComponent {
         this.router.navigate(['login']);
       },
       error: (err: HttpErrorResponse) => {
-        console.log(err)
         if (err.error != null) {
           let errorMessage = 'An error occurred: ';
           for (const key in err.error) {
