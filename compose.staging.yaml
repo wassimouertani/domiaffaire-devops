@@ -3,10 +3,12 @@
 #   ghcr.io/wassimouertani/domiaffaire-api:<version>   et   ghcr.io/wassimouertani/domiaffaire-web:<version>
 # Ne pas lancer à la main : passer par scripts/deploy.sh <version> (vérifications, smoke test, journaux si échec).
 #
-# Différences avec compose.yaml (environnement de mesure v0, code du tag v0-baseline) :
+# Différences avec compose.yaml (depuis l'action 15 : version actuelle construite depuis le code du dépôt, projet
+# domiaffaire-app ; v0, l'environnement de mesure, avec infra/env/v0.env, projet domiaffaire) :
 #   - aucune construction ici : l'image déployée est celle que le pipeline a testée et publiée ;
-#   - projet compose distinct (domiaffaire-staging) : ses conteneurs et sa base ne touchent pas à ceux de v0.
-# Les deux utilisent les ports 8080 et 4200 (le client appelle l'API sur http://localhost:8080) : un seul à la fois.
+#   - projet compose distinct (domiaffaire-staging) : ses conteneurs et sa base ne touchent pas à ceux de la version
+#     actuelle ni à ceux de v0.
+# Tous utilisent les ports 8080 et 4200 (le client appelle l'API sur http://localhost:8080) : un seul à la fois.
 # Secrets : uniquement par l'environnement ou le fichier .env (jamais dans le dépôt), voir .env.example.
 
 name: domiaffaire-staging

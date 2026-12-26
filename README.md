@@ -37,6 +37,9 @@ action DevOps part d'un défaut mesuré, et chaque mesure est refaite après l'a
 
 ## Démarrage rapide
 
+Une commande par environnement (version actuelle, v0, mesure, staging), avec les pannes fréquentes :
+[infra/README.md](infra/README.md).
+
 ```bash
 git clone https://github.com/wassimouertani/domiaffaire-devops.git
 cd domiaffaire-devops
