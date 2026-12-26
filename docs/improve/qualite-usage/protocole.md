@@ -22,8 +22,11 @@ python scripts/qualite_usage.py docs/improve/qualite-usage/resultats-v0.csv docs
 
 | Session | Application | Commande |
 |---|---|---|
-| v0 | code du tag `v0-baseline`, jamais modifié | `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` (`infra/env/v0.env` prend le code au tag ; sans ce fichier, c'est la version actuelle qui démarre) |
+| v0 | code du tag `v0-baseline`, jamais modifié | `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` (le `compose.yaml` construit l'API et le client depuis le tag, avec les paramètres de `infra/env/v0.env`) |
 | v1 | version livrée sur le staging | staging déployé par le pipeline de livraison (action 16) |
+
+Sans fichier `.env`, si `JWT_SECRET` est défini sur le poste : `docker compose --env-file infra/env/v0.env up --build -d`.
+Attention : depuis l'action 15, `docker compose up` seul lance la version actuelle, pas v0.
 
 La session v0 peut donc se faire à tout moment, même après les modifications du code : elle utilise toujours le tag.
 Les deux sessions utilisent le même poste, le même navigateur et le même jeu de données de départ.
