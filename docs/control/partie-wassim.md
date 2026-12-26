@@ -105,11 +105,11 @@ témoignage : la comparaison donne un ordre de grandeur, pas un écart précis. 
 **Limites.** 1 seul déploiement et 2 incidents : ces valeurs ne sont pas statistiquement fiables. Le staging du pipeline vit
 le temps du job. Le calcul est à relancer après chaque livraison et au tag `v1-final`.
 
-## 4. Qualité en usage (action 25) : non mesurée
+## 4. Qualité en usage (action 25)
 
-U1 v1, U2 et U3 n'ont **pas de valeur retenue** : les réponses reçues sont trop peu nombreuses et le déroulement des
-sessions n'a pas pu être vérifié (détail dans `docs/improve/partie-wassim.md`, action 25). La seule valeur vérifiée reste
-U1 v0 = 91 % (32 / 35).
+À v1 : U1 = 93,3 % (cible atteinte), U2 sans hausse significative (p = 0,40) et SUS = 64,0 (cible de 68 **non atteinte**).
+Ces résultats sont fragiles : 5 réponses à v1, 3 temps utilisables et des anomalies décrites dans
+`docs/improve/partie-wassim.md`, action 25.
 
 ## 5. Lignes pour `docs/tableau-de-bord.md`
 
@@ -125,4 +125,6 @@ U1 v0 = 91 % (32 / 35).
 | Processus (DORA) | Délai de mise en production, médiane | ≈ 2 semaines (estimé) | 13,7 jours | relevé dans les traces | Relevé ; pas d'amélioration : une seule livraison (3) |
 | Processus (DORA) | Taux d'échec des changements | 25 % (1 / 4) | 0 / 1 | - | Pas de conclusion possible avec 1 déploiement |
 | Processus (DORA) | Temps de rétablissement | < 1 h | 24 min (pipelines de `develop`) | - | Même niveau |
-| Qualité en usage | U1, U2, U3 | U1 91 % ; U2, U3 sans valeur | non mesurée | U1 ≥ 78 % ; U2 pas de hausse ; U3 ≥ 68 | Non mesurée : sessions à refaire (4) |
+| Qualité en usage | U1 tâches réussies sans aide | 94,4 % (sessions) ; 91 % (questionnaire) | 93,3 % | ≥ 78 % | Oui (4) |
+| Qualité en usage | U2 temps de C2, moyenne géométrique | 138 s | 163 s | pas de hausse significative | Oui (p = 0,40), à confirmer : 7 temps seulement (4) |
+| Qualité en usage | U3 score SUS moyen | 53,3 | 64,0 | ≥ 68 | Non : formulaire de domiciliation à simplifier (4) |
