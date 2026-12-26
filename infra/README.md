@@ -107,8 +107,16 @@ Résultat attendu :
   au premier démarrage) ;
 - la sortie de chaque `scripts/analyse-*.sh`, avec « identique » ou « DIFFÉRENT » pour chaque chiffre de
   `docs/mesures/v0/` ;
-- `ok     : docs/mesures inchangé`, puis le nombre de lignes « DIFFÉRENT ». Un « DIFFÉRENT » sur npm audit ou Trivy
-  peut venir de la base de vulnérabilités du jour (le script de mesure le dit) ; toute autre différence est à signaler.
+- `ok     : docs/mesures inchangé` ;
+- le bilan. Chaque script de mesure sort en erreur dès qu'une ligne est « DIFFÉRENT » ; le script d'approvisionnement
+  lit donc toute la sortie :
+  - **réussite** si tout est « identique », ou si les seules différences sont `S4 npm audit` et `S4 Trivy` : ces deux
+    lignes dépendent de la base de vulnérabilités du jour (le script de mesure le dit), pas du code de v0. Elles sont
+    affichées sous `Écarts permis (base de vulnérabilités du jour, pas un changement du code de v0) :`, puis
+    `ok     : mesures terminées : toutes les autres comparaisons sont « identique »` ;
+  - **échec** si une autre ligne est « DIFFÉRENT » (`Différences hors npm audit et Trivy :` puis la liste), si un
+    script s'est arrêté avant sa ligne `== Terminé` (plantage), ou si les mesures n'ont pas atteint leur résumé
+    (préparation de SonarQube en échec). Dans ce cas, ne rien changer dans `docs/mesures/` et le signaler à l'équipe.
   La sortie complète est gardée dans `analyse-sortie/provisionner/` (non commité).
 
 Arrêt (v0 et SonarQube) : `bash infra/provisionner.sh mesure --arret`.
@@ -145,6 +153,8 @@ Arrêt : `bash infra/provisionner.sh staging --arret`.
 | `« mesure » demande un clone normal` | dossier créé par `git worktree` | faire un `git clone` (étape 1) et y lancer la commande |
 | `SONAR_ADMIN_PASSWORD est exigé` ou `ne suit pas les règles` | mot de passe absent ou trop simple | voir étape 6 |
 | `Serveur déjà configuré : donner SONAR_TOKEN (ou SONAR_ADMIN_PASSWORD)` | SonarQube déjà préparé avec un autre mot de passe | redonner le mot de passe choisi la première fois ; s'il est perdu, voir avec l'équipe avant de supprimer les volumes `domiaffaire_sonar*` |
+| `Différences hors npm audit et Trivy` | une mesure v0 n'est plus identique | ne rien modifier dans `docs/mesures/` ; envoyer le journal (`analyse-sortie/provisionner/`) à l'équipe |
+| `script arrêté avant sa ligne « == Terminé » (plantage)` ou `arrêtées avant leur résumé` | un outil manque, ou SonarQube n'a pas pu être préparé | lire la fin du journal indiqué : le message du script dit ce qui manque |
 | `ERESOLVE` pendant la construction du client | conflit de versions npm | déjà géré dans l'image (`--legacy-peer-deps`) ; signaler si cela apparaît |
 | `$'\r': command not found` | script récupéré avec des fins de ligne Windows | `git config core.autocrlf` : refaire le clone ; `.gitattributes` impose LF pour les `.sh` |
 | premier lancement très long | aucune image en cache | normal (≈ 5 min version actuelle, ≈ 20 min v0) |
