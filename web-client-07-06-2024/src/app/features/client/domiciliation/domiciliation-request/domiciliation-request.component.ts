@@ -5,6 +5,12 @@ import { ClientService } from 'src/app/core/services/client.service';
 import { ToastService } from 'src/app/core/services/toast.service';
 import { UsersService } from 'src/app/core/services/users.service';
 
+const MO = 1024 * 1024;
+// L'API refuse une requête de plus de 10 Mo : spring.servlet.multipart.max-request-size=10MB dans
+// api/src/main/resources/application.properties (10 485 760 octets). Cette taille compte toute la requête, partie
+// JSON et séparateurs multipart compris : 512 Ko de marge pour les fichiers.
+const TAILLE_MAX_FICHIERS = 9.5 * MO;
+
 @Component({
   selector: 'app-domiciliation-request',
   templateUrl: './domiciliation-request.component.html',
@@ -35,6 +41,8 @@ export class DomiciliationRequestComponent implements OnInit {
     this.domiciliationForm = this.fb.group({
       legalForm: ['', Validators.required],
       companyStatus: ['', Validators.required],
+      // Ces 4 validateurs équivalent à ^\d{8}$ (exactement 8 chiffres, 0 en tête accepté) : même règle que l'API,
+      // DomiciliationPostRequest.cin (action 5). Gardés tels quels pour garder un message précis par erreur.
       cin: [
         '',
         [
@@ -63,6 +71,9 @@ export class DomiciliationRequestComponent implements OnInit {
     });
   }
   submitForm() {
+    if (this.fichiersTropVolumineux()) {
+      return;
+    }
     const formData = new FormData();
     formData.append('cin', this.selectedCINFile);
     formData.append('denomination', this.selectedDenominationFile);
@@ -218,6 +229,29 @@ export class DomiciliationRequestComponent implements OnInit {
       }
     }
     // console.log(this.selectedFile);
+  }
+  // Taille totale des fichiers contrôlée avant l'envoi (action 5, cas 5 de
+  // docs/mesures/v0/defauts/defaut-envoi-domiciliation-v0.md : sans contrôle, la connexion était coupée sans réponse).
+  // Seuls les fichiers envoyés pour le parcours choisi comptent, comme dans submitForm.
+  private fichiersTropVolumineux(): boolean {
+    const legalForm = this.domiciliationForm.get('legalForm')?.value;
+    const fichiers: (File | undefined)[] = [this.selectedCINFile, this.selectedDenominationFile];
+    if (legalForm === 'Corporation') {
+      fichiers.push(this.selectedExtractRneFile);
+    }
+    if (legalForm === 'Corporation' && this.domiciliationForm.get('companyStatus')?.value === 'Transfer') {
+      fichiers.push(this.selectedPvChangeAddressFile, this.selectedOldBusinessLicenceFile, this.selectedOldExDeclaFile);
+    }
+    const total = fichiers.reduce((somme, fichier) => somme + (fichier?.size ?? 0), 0);
+    if (total <= TAILLE_MAX_FICHIERS) {
+      return false;
+    }
+    const totalMo = Math.ceil((total / MO) * 10) / 10; // arrondi au dixième supérieur : jamais « 9.5 » au-delà de 9,5 Mo
+    this.toastService.showToast(
+      'error',
+      `Files too large: ${totalMo} MB in total, maximum ${TAILLE_MAX_FICHIERS / MO} MB for all files. Please choose smaller files.`
+    );
+    return true;
   }
   getDomiciliationPacks() {
     this.clientService.getPacks().subscribe({
