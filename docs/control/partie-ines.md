@@ -3,7 +3,7 @@
 La phase Control doit rendre l'amélioration irréversible : un verrou qui empêche le retour en arrière, puis une
 re-mesure avec les mêmes outils que v0. Cette partie couvre les mesures et les mécanismes d'Ines.
 
-**Commit mesuré : `afa786e` (develop), avant le tag `v1-final`, avec l'accord de l'enseignante.** Toutes les
+**Commit mesuré : `afa786e` (develop), avant le tag `v1-final`. Toutes les
 actions d'Ines sont fusionnées dans ce commit (PR #26 à #31, #33, #34). Les actions des autres membres ne le sont pas
 encore : leur effet sera visible dans la mesure de toute l'équipe, au push du tag `v1-final` (même workflow).
 
