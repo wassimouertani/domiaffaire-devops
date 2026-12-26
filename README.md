@@ -69,7 +69,7 @@ Arrêter, en gardant les données : `docker compose -p domiaffaire-staging stop`
 | `bash scripts/deploy.sh <version>` (`compose.staging.yaml`) | **la version actuelle**, à partir des images publiées |
 | `docker compose up --build -d` (`compose.yaml`) | **la version actuelle**, construite depuis le code du dépôt (projet `domiaffaire-app`) |
 | `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` | **la version de départ (v0)**, construite depuis le tag `v0-baseline` : elle sert aux mesures (projet `domiaffaire`) |
-| `docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d` | SonarQube de mesure sur <http://localhost:9000> |
+| `docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d sonarqube` | SonarQube de mesure sur <http://localhost:9000> (avec sa base ; sans le nom du service, la commande lance aussi l'application v0) |
 | `docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse` | toutes les mesures v0 ([protocole](docs/mesures/v0/README.md)) |
 
 Les trois premières utilisent les mêmes ports (8080 et 4200) : une seule à la fois. Avec `--env-file`, Compose ne lit
@@ -90,7 +90,8 @@ Toutes sont décrites dans [`.env.example`](.env.example). Une variable déjà d
 
 ## Développement local
 
-Arrêter d'abord le staging (mêmes ports). Trois terminaux :
+Arrêter d'abord le staging, la version actuelle et v0 s'ils tournent (mêmes ports, voir « En cas de problème »).
+Trois terminaux :
 
 ```bash
 # 1. Base de données
