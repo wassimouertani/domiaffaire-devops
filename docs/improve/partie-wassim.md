@@ -303,7 +303,8 @@ CVE publiée sur une dépendance déjà présente n'était vue qu'à la mesure s
 - Le contrôle S4 dépend de services en ligne (base Trivy, registre npm, Maven Central, alertes GitHub). En cas de
   panne, il échoue au lieu de passer.
 - Le lancement du lundi teste `develop` seulement ; `main` est contrôlé à chaque fusion.
-- Rendre les 2 jobs **obligatoires** sur `develop` et `main` se fait dans les règles du dépôt GitHub, après la fusion.
+- Les 2 jobs sont **obligatoires** depuis le 26/12/2026 : règles `protect-develop` et `protect-main` du dépôt GitHub,
+  10 contrôles exigés au lieu de 8 (capture `17-4`).
 
 ## Action 29 : l'endpoint de santé et le smoke test (supervision)
 
@@ -402,8 +403,8 @@ pas d'environnement de staging, pas de script de déploiement. DORA v0 (estimé,
 - Les 4 métriques DORA v1 se calculent sur des traces (déploiements de l'environnement `staging`, historique Git) et
   non plus sur un témoignage, avec les définitions de `docs/mesures/v0/dora.md` (section 5). Valeurs v1 : clôture.
 
-**Résultat.** Vérifié le 18/12/2026 sur le poste de développement, images construites par
-`scripts/construire-images.sh`, `DEPLOY_PULL=non` (pas encore de version publiée).
+**Résultat.** Sur le poste de développement le 18/12/2026, images construites par
+`scripts/construire-images.sh`, `DEPLOY_PULL=non` (avant la première version publiée) :
 
 | Contrôle | v0 | Branche de l'action |
 |---|---|---|
@@ -415,6 +416,16 @@ pas d'environnement de staging, pas de script de déploiement. DORA v0 (estimé,
 | Version absente du registre / `JWT_SECRET` absent | - | arrêt avant tout démarrage, code 1 |
 | Déploiement à chaque fusion sur `main` | ≈ 1 / mois, à la main | automatique, après les 5 stages et la sécurité |
 
+Pipeline (GitHub Actions) et poste, après la première livraison `develop` → `main` (PR #69, 26/12/2026) :
+
+| Contrôle | Résultat |
+|---|---|
+| Essai du déploiement sur la PR de l'action (job « Essai », sans publication) | vert, 4 min 26 s (images construites, déployées, smoke test 4 / 4) |
+| Pipeline `ci` n° 120 sur `main` (commit `4617fab`) | succès, 11 min 38 s ; « Images » 4 min 6 s, « Déploiement » 42 s |
+| Images publiées sur GHCR | `domiaffaire-api` et `domiaffaire-web`, étiquettes `1.0.120` et `4617fab`, paquets publics |
+| Environnement GitHub `staging` | 1 déploiement enregistré (26/12/2026, commit `4617fab`) |
+| Même version sur le poste (`bash scripts/deploy.sh 1.0.120`, images téléchargées depuis GHCR) | smoke test 4 / 4, code 0 (API joignable après 8 s) |
+
 **Limites.**
 - Le staging du pipeline vit le temps du job : il prouve que la version démarre et répond, il ne reste pas en ligne.
   Le staging durable est le poste de l'équipe, mis à jour par la même commande.
@@ -422,7 +433,8 @@ pas d'environnement de staging, pas de script de déploiement. DORA v0 (estimé,
   machine du navigateur, ports 8080 et 4200. Une seule de ces deux applications à la fois : v0 (`compose.yaml`) ou
   staging.
 - L'image du client est construite en configuration « development » tant que le build de production échoue (action 8).
-- Les paquets GHCR d'un compte personnel sont privés à leur création : les rendre publics est un réglage du dépôt.
+- Les paquets GHCR d'un compte personnel sont privés à leur création : ils ont été rendus publics à la main
+  (réglage du paquet), une seule fois.
 
 ## Preuves
 
