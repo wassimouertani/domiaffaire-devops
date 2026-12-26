@@ -112,6 +112,12 @@ if a_faire sonar; then
   entete sonar
   java -version 2>&1 | head -1 | tee -a "$SORTIE/versions-sonar.txt"
   grep -q '"17\.' <(java -version 2>&1) || { echo "Java 17 attendu (comme v0)"; exit 1; }
+  # Le service SonarQube du workflow démarre en même temps que le job : attendre « UP » (5 min au plus), comme
+  # scripts/preparer-sonarqube.sh. Sans cette attente, le premier run s'arrêtait sur « Connection reset by peer ».
+  for _ in $(seq 1 60); do
+    curl -fsS -m 5 "$SONAR_HOST_URL/api/system/status" 2>/dev/null | grep -q '"status":"UP"' && break
+    sleep 5
+  done
   v="$(curl -fsS -m 10 "$SONAR_HOST_URL/api/server/version")" || { echo "SonarQube injoignable"; exit 1; }
   [ "$v" = "$SONAR_VERSION" ] || { echo "SonarQube $SONAR_VERSION attendu, trouvé $v"; exit 1; }
   echo "SonarQube $v" >> "$SORTIE/versions-sonar.txt"
