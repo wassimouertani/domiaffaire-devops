@@ -1,0 +1,107 @@
+# Infrastructure as Code (action 26, énoncé §4.6) : l'environnement se reconstruit sur un runner vierge avec la seule
+# commande documentée dans infra/README.md. Le runner GitHub part de zéro (pas de .env, pas d'image DomiAffaire).
+#   - PR qui touche l'environnement (fichiers ci-dessous) : version actuelle, deux passages (le second ne doit rien
+#     changer), puis arrêt (le volume MongoDB doit rester) ;
+#   - lancement à la main (onglet Actions, « Run workflow ») : même chose, et v0 si la case est cochée (≈ 20 min).
+# Ces jobs ne font pas partie des 8 checks obligatoires (noms différents de ceux de ci.yml). Aucun secret : la clé JWT
+# est tirée au hasard par infra/provisionner.sh sur le runner et n'est jamais affichée.
+# Syntaxe reprise de la documentation GitHub Actions :
+#   https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#onpull_requestpull_request_targetbranchesbranches-ignore
+#   https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions#onworkflow_dispatchinputs
+name: infra
+
+on:
+  pull_request:
+    paths:
+      - infra/**
+      - compose.yaml
+      - compose.staging.yaml
+      - docker/**
+      - .env.example
+      - scripts/smoke-test.sh
+      - scripts/deploy.sh
+      - scripts/construire-images.sh
+      - .github/workflows/infra.yml
+  workflow_dispatch:
+    inputs:
+      v0:
+        description: "Reconstruire aussi v0 (code du tag v0-baseline, environ 20 minutes)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  actuelle:
+    name: "IaC : reconstruction sur un runner vierge (version actuelle)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Syntaxe du script et des fichiers compose (valeurs factices, non secrètes)
+        env:
+          JWT_SECRET: valeur-factice-pour-docker-compose-config
+          VERSION: essai
+        run: |
+          bash -n infra/provisionner.sh
+          docker compose config -q
+          docker compose --env-file infra/env/v0.env config -q
+          docker compose --env-file infra/env/v0.env --profile sonarqube --profile analyse config -q
+          docker compose -f compose.staging.yaml config -q
+          echo "Syntaxe et configurations valides (actuelle, v0, mesure, staging)"
+
+      - name: "Premier passage : bash infra/provisionner.sh actuelle (sans .env)"
+        run: |
+          test ! -e .env
+          bash infra/provisionner.sh actuelle
+          sha256sum .env > "$RUNNER_TEMP/env.sha256"
+
+      - name: "Second passage : même commande, rien ne doit changer"
+        run: |
+          bash infra/provisionner.sh actuelle
+          sha256sum -c "$RUNNER_TEMP/env.sha256"
+          echo ".env inchangé"
+
+      - name: "Arrêt : bash infra/provisionner.sh actuelle --arret (volume gardé)"
+        run: |
+          bash infra/provisionner.sh actuelle --arret
+          docker volume inspect domiaffaire-app_mongo-data > /dev/null
+          echo "Volume domiaffaire-app_mongo-data toujours présent"
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker ps -a
+          docker compose logs --no-color --tail 100 || true
+
+  v0:
+    name: "IaC : reconstruction de v0 (lancement à la main)"
+    if: github.event_name == 'workflow_dispatch' && inputs.v0
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "Premier passage : bash infra/provisionner.sh v0 (sans .env)"
+        run: |
+          test ! -e .env
+          bash infra/provisionner.sh v0
+
+      - name: "Second passage, puis arrêt (volume gardé)"
+        run: |
+          bash infra/provisionner.sh v0
+          bash infra/provisionner.sh v0 --arret
+          docker volume inspect domiaffaire_mongo-data > /dev/null
+          echo "Volume domiaffaire_mongo-data toujours présent"
+
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker ps -a
+          docker compose -p domiaffaire logs --no-color --tail 100 || true
