@@ -4,7 +4,7 @@
 # la sortie d'erreur :   SONAR_TOKEN="$(bash scripts/preparer-sonarqube.sh)"
 #
 # 1. attend SonarQube 26.10.0.133078 (service `sonarqube` du compose :
-#    docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d) ;
+#    docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d sonarqube) ;
 # 2. serveur neuf (admin/admin) : change le mot de passe admin (SONAR_ADMIN_PASSWORD, sinon aléatoire et oublié) ;
 # 3. crée un jeton (gardé en mémoire, jamais écrit dans un fichier) ;
 # 4. restaure le profil d'équipe DomiAffaire (export de référence docs/mesures/v0/sonarqube/, Java et TS)
@@ -31,7 +31,7 @@ for _ in $(seq 1 60); do
   curl -fsS -m 5 "$SONAR_HOST_URL/api/system/status" 2>/dev/null | grep -q '"status":"UP"' && break
   sleep 5
 done
-v="$(curl -fsS -m 10 "$SONAR_HOST_URL/api/server/version")" || { log "SonarQube injoignable : docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d"; exit 1; }
+v="$(curl -fsS -m 10 "$SONAR_HOST_URL/api/server/version")" || { log "SonarQube injoignable : docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d sonarqube"; exit 1; }
 [ "$v" = "$SONAR_VERSION" ] || { log "SonarQube $SONAR_VERSION attendu, trouvé $v"; exit 1; }
 
 # 2. Compte admin
