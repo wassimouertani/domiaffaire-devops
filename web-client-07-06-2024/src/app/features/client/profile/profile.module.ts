@@ -5,6 +5,7 @@ import { ProfileComponent } from './profile.component';
 import { UpdateProfileComponent } from './update-profile/update-profile.component';
 import { ChangePasswordComponent } from './change-password/change-password.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { EnteteProfilComponent } from 'src/app/shared/components/entete-profil/entete-profil.component';
 
 
 @NgModule({
@@ -17,7 +18,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
     CommonModule,
     ProfileRoutingModule, 
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    EnteteProfilComponent
   ]
 })
 export class ProfileModule { }
