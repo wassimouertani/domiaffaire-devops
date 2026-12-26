@@ -1,0 +1,94 @@
+# Re-mesure v1 de Firas (phase Control, §5.2) : M3, M4, ESLint et build de production (scripts/mesure-v1-firas.sh),
+# avec les mêmes outils et réglages que v0, sur un runner avec le service SonarQube (comme mesure-v1.yml).
+# Lighthouse et axe ne sont pas lancés ici : ils se mesurent sur le poste, comme en v0 (PARTIES=web).
+# Tableau v0 -> v1 -> seuil dans le résumé du run et dans l'artefact.
+#   - push du tag v1-final : mesure officielle ;
+#   - lancement à la main (onglet Actions, « Run workflow ») : un commit, une branche ou un tag ; « officielle » coché =
+#     mesure v1 de la partie de Firas avant le tag (MESURE_V1_AVANT_TAG=1), sinon essai ;
+#   - PR qui change ce workflow ou ses scripts : mesure du commit d'où part la branche de la PR (git merge-base de la
+#     base et de la PR), avec les scripts de la PR ; mesure officielle avant le tag si ce commit est COMMIT_OFFICIEL,
+#     essai sinon. (« Run workflow » n'existe que pour un workflow déjà présent sur la branche par défaut, develop.)
+name: mesure-v1-firas
+
+env:
+  # Commit de develop retenu pour la mesure v1 de la partie de Firas, avant le tag v1-final (develop après la PR #85).
+  COMMIT_OFFICIEL: "26b4405dbf4372d689c5577ee399433afb091511"
+
+on:
+  push:
+    tags: [v1-final]
+  workflow_dispatch:
+    inputs:
+      ref: { description: "Commit, branche ou tag à mesurer", required: true, default: develop }
+      officielle: { description: "Mesure officielle de la partie de Firas avant le tag v1-final", type: boolean, default: false }
+  pull_request:
+    paths:
+      - .github/workflows/mesure-v1-firas.yml
+      - scripts/mesure-v1-firas.sh
+      - scripts/mesure_v1_resume_firas.py
+
+permissions:
+  contents: read
+
+jobs:
+  mesure-firas:
+    name: "Mesure v1 : M3, M4, ESLint, build de production (Firas)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      sonarqube:
+        image: sonarqube:26.10.0.133078-community
+        ports: ["9000:9000"]
+        env: { SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      # Node de v0 pour ESLint et le build (docs/mesures/v0/web/m3-m4-v0.md et web-v0.md)
+      - uses: actions/setup-node@v4
+        with: { node-version: "18.20.8" }
+      # Maven lui-même (téléchargé par mvnw) gardé en cache, avec 3 essais : Maven Central répond parfois 429
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
+      - name: Commit mesuré
+        id: cible
+        run: |
+          case "${{ github.event_name }}" in
+            push)
+              echo "ref=v1-final" >> "$GITHUB_OUTPUT"; echo "version=v1" >> "$GITHUB_OUTPUT" ;;
+            workflow_dispatch)
+              echo "ref=origin/${{ inputs.ref }}" >> "$GITHUB_OUTPUT"
+              if [ "${{ inputs.officielle }}" = "true" ]; then
+                echo "version=v1" >> "$GITHUB_OUTPUT"; echo "MESURE_V1_AVANT_TAG=1" >> "$GITHUB_ENV"
+              else
+                echo "version=essai" >> "$GITHUB_OUTPUT"
+              fi ;;
+            *)
+              b="$(git merge-base "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")"
+              echo "ref=$b" >> "$GITHUB_OUTPUT"
+              o=""; [ -n "$COMMIT_OFFICIEL" ] && o="$(git rev-parse -q --verify "$COMMIT_OFFICIEL^{commit}" || true)"
+              if [ -n "$o" ] && [ "$o" = "$b" ]; then
+                echo "version=v1" >> "$GITHUB_OUTPUT"; echo "MESURE_V1_AVANT_TAG=1" >> "$GITHUB_ENV"
+              else
+                echo "version=essai" >> "$GITHUB_OUTPUT"
+              fi ;;
+          esac
+      - name: M3, M4 (SonarQube), ESLint, build de production et tableau v0 -> v1
+        env:
+          REF: ${{ steps.cible.outputs.ref }}
+          VERSION: ${{ steps.cible.outputs.version }}
+          PARTIES: sonar eslint build
+        run: |
+          # Une branche n'existe ici que sous origin/ ; un commit ou un tag se donne tel quel.
+          git rev-parse -q --verify "$REF^{commit}" > /dev/null || REF="${REF#origin/}"
+          bash scripts/mesure-v1-firas.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesure-${{ steps.cible.outputs.version }}-firas
+          path: analyse-sortie/firas-${{ steps.cible.outputs.version }}/
+          if-no-files-found: ignore

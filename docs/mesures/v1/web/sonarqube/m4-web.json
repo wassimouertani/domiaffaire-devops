@@ -1,0 +1,1 @@
+{"component":{"key":"domiaffaire-web-v1","name":"domiaffaire-web-v1","qualifier":"TRK","measures":[{"metric":"ncloc","value":"36725"},{"metric":"sqale_debt_ratio","value":"0.1","bestValue":false},{"metric":"sqale_index","value":"670","bestValue":false},{"metric":"sqale_rating","value":"1.0","bestValue":true}]}}

@@ -1,0 +1,85 @@
+- Generating browser application bundles (phase: setup)...
+Processing legacy "View Engine" libraries:
+- ng2-charts [es2015/esm2015] (git+https://github.com/valor-software/ng2-charts.git)
+- ng2-search-filter [es2015/esm2015] (git+https://github.com/solodynamo/ng2-search-filter.git)
+Encourage the library authors to publish an Ivy distribution.
+
+warn - No utility classes were detected in your source files. If this is unexpected, double-check the `content` option in your Tailwind CSS configuration.
+warn - https://tailwindcss.com/docs/content-configuration
+✔ Browser application bundle generation complete.
+✔ Browser application bundle generation complete.
+- Copying assets...
+✔ Copying assets complete.
+- Generating index html...
+- Generating index html...
+1 rules skipped due to selector errors:
+  & -> Empty sub-selector
+✔ Index html generation complete.
+
+Initial Chunk Files           | Names                                                                       |  Raw Size | Estimated Transfer Size
+main.017c87a2d4ca8599.js      | main                                                                        | 398.12 kB |                98.63 kB
+styles.4e7553387fced9af.css   | styles                                                                      | 147.15 kB |                49.99 kB
+polyfills.2c7ac1f6aba61ee1.js | polyfills                                                                   |  33.11 kB |                10.68 kB
+runtime.54819d8cefdf0339.js   | runtime                                                                     |   3.46 kB |                 1.72 kB
+
+| Initial Total                                                               | 581.83 kB |               161.02 kB
+
+Lazy Chunk Files              | Names                                                                       |  Raw Size | Estimated Transfer Size
+256.801336a0d062205d.js       | features-admin-dashboard-dashboard-module                                   |   1.34 MB |               301.83 kB
+908.affe029df630d73f.js       | features-client-domiciliation-domiciliation-module                          | 427.92 kB |                77.95 kB
+659.490f38b7d146926a.js       | features-register-register-module                                           | 299.94 kB |                64.53 kB
+375.cdea51e21ad36522.js       | features-client-consultation-consultation-module                            | 150.40 kB |                14.76 kB
+970.a1a6539ffbb4db45.js       | features-accountant-consultation-validation-consultation-validation-module  |  54.91 kB |                 6.23 kB
+585.8ec501f185b6e0dc.js       | features-admin-domiciliation-management-domiciliation-management-module     |  46.03 kB |                 6.81 kB
+658.74b2d3eeb1f34bb2.js       | features-register-register-module                                           |  29.26 kB |                 6.62 kB
+431.6655dc499e8edc1f.js       | features-client-profile-profile-module                                      |  21.22 kB |                 4.17 kB
+642.ce54688a4f9de009.js       | features-accountant-accountant-profile-accountant-profile-module            |  20.38 kB |                 3.98 kB
+710.309f338535d4f1c5.js       | features-client-consultation-consultation-module                            |  17.65 kB |                 4.56 kB
+239.01bd459435985b07.js       | features-admin-blogs-blogs-module                                           |  15.90 kB |                 4.67 kB
+711.13afdd50c07cd5df.js       | features-accountant-accountant-blogs-accountant-blogs-module                |  15.85 kB |                 4.58 kB
+949.fca83b1e73cc5b2f.js       | features-admin-clients-documents-clients-documents-module                   |  15.01 kB |                 3.54 kB
+676.3e268eba3c54723d.js       | features-home-home-module                                                   |  13.83 kB |                 3.61 kB
+186.93cf093e417abe74.js       | features-client-favorite-blogs-favorite-blogs-module                        |  12.67 kB |                 3.23 kB
+672.847d26dd54b612c3.js       | features-login-login-module                                                 |  12.65 kB |                 3.94 kB
+188.d4b787a18a4b1cfe.js       | features-reset-password-reset-password-module                               |  12.26 kB |                 3.15 kB
+447.c358764eb7e78b29.js       | features-company-creation-company-creation-module                           |  11.91 kB |                 3.30 kB
+329.cbdacc5449e54e4f.js       | features-admin-company-creation-documents-company-creation-documents-module |  11.61 kB |                 3.25 kB
+374.8c5cb529a6a3e554.js       | features-admin-packs-packs-module                                           |  10.59 kB |                 3.11 kB
+432.4ba60d3733b52491.js       | features-admin-faqs-faqs-module                                             |   9.05 kB |                 2.62 kB
+795.8bde13671d6b6b1c.js       | features-admin-categories-categories-module                                 |   8.69 kB |                 2.64 kB
+309.5ee78e8d55cc8978.js       | features-admin-reservation-reservation-module                               |   7.99 kB |                 2.42 kB
+804.5e20b6f92002dede.js       | features-admin-clients-clients-module                                       |   7.25 kB |                 2.38 kB
+281.9037e78c32bcf436.js       | features-admin-archived-clients-archived-clients-module                     |   6.96 kB |                 2.28 kB
+common.579195e581efc025.js    | common                                                                      |   5.72 kB |                 2.32 kB
+712.9d704c1fed8760a4.js       | features-admin-accountant-accountant-module                                 |   3.06 kB |                 1.22 kB
+945.979c86f8b357caf6.js       | features-faq-faq-module                                                     |   2.36 kB |               994 bytes
+29.03401e83855b43e6.js        | features-admin-admin-profile-admin-profile-module                           |   1.73 kB |               523 bytes
+533.400ff695c600f167.js       | features-admin-rooms-rooms-module                                           | 826 bytes |               365 bytes
+747.be0bee950fc36e32.js       | features-accountant-favorite-blogs-favorite-blogs-module                    | 572 bytes |               285 bytes
+
+Build at: 2026-12-26T21:42:13.283Z - Hash: 47a0f95aa6b8199d - Time: 47565ms
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/node_modules/ng2-charts/__ivy_ngcc__/fesm2015/ng2-charts.js depends on 'chart.js'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/node_modules/ng2-charts/__ivy_ngcc__/fesm2015/ng2-charts.js depends on 'lodash'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/src/app/features/admin/dashboard/deadlines/deadlines.component.ts depends on 'dhtmlx-gantt'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.css exceeded maximum budget. Budget 2.00 kB was not met by 476 bytes with a total of 2.46 kB.
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/src/app/features/company-creation/company-creation.component.ts depends on 'file-saver'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/src/app/features/home/home.component.css exceeded maximum budget. Budget 2.00 kB was not met by 654 bytes with a total of 2.64 kB.
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/src/app/features/register/register.component.css exceeded maximum budget. Budget 2.00 kB was not met by 333 bytes with a total of 2.33 kB.
+
+Warning: /tmp/tmp.ECkEf38jWv/build/web-client-07-06-2024/src/app/features/register/register.component.ts depends on 'lottie-web'. CommonJS or AMD dependencies can cause optimization bailouts.
+For more info see: https://angular.io/guide/build#configuring-commonjs-dependencies
+
+Warning: bundle initial exceeded maximum budget. Budget 500.00 kB was not met by 81.83 kB with a total of 581.83 kB.
+
+

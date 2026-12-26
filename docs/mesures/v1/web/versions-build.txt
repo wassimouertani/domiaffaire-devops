@@ -1,0 +1,7 @@
+partie: build
+commit: 26b4405dbf4372d689c5577ee399433afb091511
+ref: 26b4405dbf4372d689c5577ee399433afb091511
+officielle: avant-tag
+date: 2026-12-26T21:41:01Z
+Node v18.20.8, npm 10.8.2
+Angular CLI 15.2.11

@@ -1,0 +1,123 @@
+21:40:18.217 INFO  Scanner configuration file: /opt/sonar-scanner/conf/sonar-scanner.properties
+21:40:18.220 INFO  Project root configuration file: NONE
+21:40:18.236 INFO  SonarScanner CLI 8.5.0.16571
+21:40:18.243 INFO  Linux 7.0.0-1024-azure amd64
+21:40:19.359 INFO  Communicating with SonarQube Community Build 26.10.0.133078
+21:40:19.360 INFO  JRE provisioning: os[linux], arch[x86_64]
+21:40:21.338 INFO  Starting SonarScanner Engine...
+21:40:21.338 INFO  Java 21.0.12.1 Eclipse Adoptium (64-bit)
+21:40:22.601 INFO  Load global settings
+21:40:22.713 INFO  Load global settings (done) | time=110ms
+21:40:22.716 INFO  Server id: 147B411E-AaK0SjBTo7GSn764a64H
+21:40:22.728 INFO  Loading required plugins
+21:40:22.728 INFO  Load plugins index
+21:40:22.756 INFO  Load plugins index (done) | time=23ms
+21:40:22.756 INFO  Load/download plugins
+21:40:23.098 INFO  Load/download plugins (done) | time=346ms
+21:40:23.398 INFO  Load project settings for component key: 'domiaffaire-web-v1'
+21:40:23.430 INFO  Process project properties
+21:40:23.444 INFO  Process project properties (done) | time=14ms
+21:40:23.454 INFO  Project key: domiaffaire-web-v1
+21:40:23.455 INFO  Base dir: /usr/src
+21:40:23.455 INFO  Working dir: /usr/src/.scannerwork
+21:40:23.513 INFO  Load quality profiles
+21:40:23.598 INFO  Load quality profiles (done) | time=86ms
+21:40:23.620 WARN  SCM provider autodetection failed. Please use "sonar.scm.provider" to define SCM of your project, or disable the SCM Sensor in the project settings.
+21:40:23.629 INFO  Load active rules
+21:40:23.933 INFO  Load active rules (done) | time=304ms
+21:40:23.942 INFO  Load analysis cache
+21:40:23.952 INFO  Load analysis cache (404) | time=9ms
+21:40:24.062 INFO  Preprocessing files...
+21:40:24.323 INFO  5 languages detected in 585 preprocessed files (done) | time=260ms
+21:40:24.325 INFO  Loading plugins for detected languages
+21:40:24.326 INFO  Load/download plugins
+21:40:25.163 INFO  Load/download plugins (done) | time=838ms
+21:40:25.311 INFO  Load project repositories
+21:40:25.318 INFO  Load project repositories (done) | time=7ms
+21:40:25.348 INFO  Indexing files...
+21:40:25.349 INFO  Project configuration:
+21:40:25.460 INFO  546 files indexed (done) | time=110ms
+21:40:25.463 INFO  Quality profile for css: Sonar way core
+21:40:25.464 INFO  Quality profile for js: Sonar way core
+21:40:25.464 INFO  Quality profile for json: Sonar way comprehensive
+21:40:25.465 INFO  Quality profile for ts: DomiAffaire
+21:40:25.465 INFO  Quality profile for web: Sonar way core
+21:40:25.465 INFO  ------------- Run sensors on module domiaffaire-web-v1
+21:40:25.498 INFO  Load metrics repository
+21:40:25.522 INFO  Load metrics repository (done) | time=26ms
+21:40:25.932 INFO  Reflections took 87 ms to scan 1 urls, producing 30 keys and 303 values
+21:40:26.073 INFO  Sensor IaC YAML File Type Classification Sensor [iac]
+21:40:26.140 INFO  Sensor IaC YAML File Type Classification Sensor [iac] (done) | time=66ms
+21:40:26.141 INFO  Sensor IaC CloudFormation Sensor [iac]
+21:40:26.142 INFO  There are no files to be analyzed for the CloudFormation language
+21:40:26.145 INFO  Sensor IaC CloudFormation Sensor [iac] (done) | time=0ms
+21:40:26.146 INFO  Sensor IaC cfn-lint report Sensor [iac]
+21:40:26.146 INFO  Sensor IaC cfn-lint report Sensor [iac] (done) | time=0ms
+21:40:26.146 INFO  Sensor IaC hadolint report Sensor [iac]
+21:40:26.146 INFO  Sensor IaC hadolint report Sensor [iac] (done) | time=0ms
+21:40:26.146 INFO  Sensor IaC Azure Resource Manager Sensor [iac]
+21:40:26.147 INFO  There are no files to be analyzed for the Azure Resource Manager language
+21:40:26.147 INFO  Sensor IaC Azure Resource Manager Sensor [iac] (done) | time=0ms
+21:40:26.147 INFO  Sensor Java Config Sensor [iac]
+21:40:26.148 INFO  There are no files to be analyzed for the Java language
+21:40:26.150 INFO  Sensor Java Config Sensor [iac] (done) | time=0ms
+21:40:26.150 INFO  Sensor IaC Docker Sensor [iac]
+21:40:26.187 INFO  There are no files to be analyzed for the Docker language
+21:40:26.190 INFO  Sensor IaC Docker Sensor [iac] (done) | time=46ms
+21:40:26.194 INFO  Sensor HTML [web]
+21:40:27.202 INFO  Sensor HTML [web] (done) | time=1013ms
+21:40:27.203 INFO  Sensor TextAndSecretsSensor [text]
+21:40:27.252 INFO  Available processors: 4
+21:40:27.252 INFO  Using 4 threads for analysis.
+21:40:27.571 INFO  The property "sonar.tests" is not set. To improve the analysis accuracy, we categorize a file as a test file if any of the following is true:
+  * The filename starts with "test"
+  * The filename contains "test." or "tests."
+  * Any directory in the file path is named: "doc", "docs", "test", "tests", "mock" or "mocks"
+  * Any directory in the file path has a name ending in "test" or "tests"
+
+21:40:27.608 INFO  Start fetching files for the text and secrets analysis
+21:40:27.620 INFO  Using Git CLI to retrieve dirty files
+21:40:27.623 WARN  Retrieving only language associated files, make sure to run the analysis inside a git repository to make use of inclusions specified via "sonar.text.inclusions"
+21:40:27.624 INFO  Starting the text and secrets analysis
+21:40:27.626 INFO  406 source files to be analyzed for the text and secrets analysis
+21:40:28.025 INFO  406/406 source files have been analyzed for the text and secrets analysis
+21:40:28.027 INFO  Sensor TextAndSecretsSensor [text] (done) | time=826ms
+21:40:28.031 INFO  ------------- Run sensors on project
+21:40:28.329 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript]
+21:40:28.670 INFO  Detected os: Linux arch: amd64 alpine: false. Platform: LINUX_X64
+21:40:28.670 INFO  Deploy location /opt/sonar-scanner/.sonar/js/node-runtime, tagetRuntime: /opt/sonar-scanner/.sonar/js/node-runtime/node,  version: /opt/sonar-scanner/.sonar/js/node-runtime/version.txt
+21:40:31.538 INFO  Using embedded Node.js runtime.
+21:40:31.538 INFO  Using Node.js executable: '/opt/sonar-scanner/.sonar/js/node-runtime/node'.
+21:40:33.586 INFO  Memory configuration: OS (15983 MB), Node.js (4288 MB).
+21:40:33.604 INFO  gRPC analyze-project server listening on 127.0.0.1:45027
+21:40:33.802 INFO  Plugin version: [14.0.0.46108]
+21:40:35.950 INFO  Some of the project files were automatically excluded because they looked like generated code. Enable debug logging to see which files were excluded. You can disable bundle detection by setting sonar.javascript.detectBundles=false
+21:40:36.106 INFO  Found 1 tsconfig.json file(s): [/usr/src/tsconfig.json]
+21:40:47.532 INFO  397 source files to be analyzed
+21:40:47.532 INFO  Creating TypeScript(6.0.3) program with configuration file /usr/src/tsconfig.json [lib: lib.es2022.d.ts, lib.dom.d.ts]
+21:40:47.532 INFO  Analyzing 160 file(s) from tsconfig /usr/src/tsconfig.json (584 total files in program)
+21:40:47.535 INFO  Analyzing 40 file(s) using merged compiler options [lib: lib.esnext.d.ts, lib.dom.d.ts]
+21:40:47.535 INFO  397/397 source files have been analyzed
+21:40:47.542 INFO  Hit the cache for 0 out of 276
+21:40:47.543 INFO  Miss the cache for 276 out of 276: ANALYSIS_MODE_INELIGIBLE [276/276]
+21:40:47.543 INFO  Sensor JavaScript/TypeScript/CSS analysis [javascript] (done) | time=19214ms
+21:40:47.544 INFO  Sensor IaC Project Sensor [iac]
+21:40:47.545 INFO  Sensor IaC Project Sensor [iac] (done) | time=1ms
+21:40:47.545 INFO  Sensor Zero Coverage Sensor
+21:40:47.585 INFO  Sensor Zero Coverage Sensor (done) | time=39ms
+21:40:47.585 INFO  ------------- Gather SCA dependencies on project
+21:40:47.592 INFO  Dependency analysis skipped
+21:40:47.593 INFO  SCM Publisher No SCM system was detected. You can use the 'sonar.scm.provider' property to explicitly specify it.
+21:40:47.630 INFO  CPD Executor 180 files had no CPD blocks
+21:40:47.631 INFO  CPD Executor Calculating CPD for 217 files
+21:40:47.766 INFO  CPD Executor CPD calculation finished (done) | time=137ms
+21:40:48.052 INFO  Analysis report generated in 257ms, dir size=3.4 MB
+21:40:48.673 INFO  Analysis report compressed in 620ms, zip size=1.6 MB
+21:40:48.835 INFO  Analysis report uploaded in 162ms
+21:40:48.836 INFO  ANALYSIS SUCCESSFUL, you can find the results at: http://host.docker.internal:9000/dashboard?id=domiaffaire-web-v1
+21:40:48.836 INFO  Note that you will be able to access the updated dashboard once the server has processed the submitted analysis report
+21:40:48.837 INFO  More about the report processing at http://host.docker.internal:9000/api/ce/task?id=a6a3ffab-257a-477e-a438-82b54566cedc
+21:40:49.134 INFO  Analysis total time: 27.750 s
+21:40:49.173 INFO  SonarScanner Engine completed successfully
+21:40:49.215 INFO  EXECUTION SUCCESS
+21:40:49.216 INFO  Total time: 31.002s
