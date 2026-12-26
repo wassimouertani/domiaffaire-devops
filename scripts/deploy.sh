@@ -40,7 +40,7 @@ precedente="$(cat "$FICHIER_VERSION" 2> /dev/null || true)"
 if [ -z "$("${COMPOSE[@]}" ps -q 2> /dev/null)" ]; then
   for port in 8080 4200; do
     curl -s -o /dev/null --max-time 2 "http://localhost:$port/"
-    [ $? = 7 ] || echec "le port $port est déjà utilisé (version actuelle ou v0 de compose.yaml encore lancée ?)"
+    [ $? = 7 ] || echec "le port $port est déjà utilisé (version actuelle ou v0 lancée par compose.yaml encore en marche ?)"
   done
 fi
 

@@ -9,7 +9,7 @@
 #
 # Il faut : git, Java 17, Docker (Testcontainers démarre mongo:6.0, le scanner du client tourne en conteneur),
 # Node 20 (npm), Python 3, curl, et SonarQube 26.10.0.133078 sur SONAR_HOST_URL :
-#   - serveur neuf (docker compose --profile sonarqube up -d) : préparé ici (profil DomiAffaire, jeton en mémoire) ;
+#   - serveur neuf (docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d) : préparé ici (profil DomiAffaire, jeton en mémoire) ;
 #   - serveur déjà préparé : donner SONAR_TOKEN.
 # Mêmes réglages que v0 : même profil DomiAffaire, même plugin Maven et même image du scanner (versions lues dans
 # scripts/preparer-sonarqube.sh), code pris par git archive (pas de .git, donc pas de blame), pas de rapport de

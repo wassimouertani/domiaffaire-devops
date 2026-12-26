@@ -5,7 +5,8 @@
 # À la fin, le script compare chaque résultat avec ces fichiers et écrit « identique » ou « DIFFÉRENT ».
 #
 # À lancer depuis la racine du dépôt (service `analyse` du compose, ou Linux / Git Bash avec les mêmes outils) :
-#   docker compose run --rm analyse scripts/analyse-wassim.sh
+#   docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse scripts/analyse-wassim.sh
+#   (sans infra/env/v0.env, API_URL vise une adresse inexistante : les tests HTTP S3 sont sautés)
 #
 # Il faut : git, gitleaks 8.30.1, trivy 0.77.0, Node 20 (npm), Java 17, Python 3, curl (tous dans l'image `analyse`).
 # Le script n'écrit rien dans docs/ : les sorties vont dans $SORTIE.
@@ -13,7 +14,8 @@
 # Variables (toutes facultatives) :
 #   SONAR_TOKEN     jeton SonarQube en lecture ; sans lui, la partie CWE-798 est sautée
 #   SONAR_HOST_URL  défaut http://localhost:9000
-#   API_URL         API v0 lancée (docker compose up) ; si elle ne répond pas, les tests HTTP S3 sont sautés
+#   API_URL         API v0 lancée (docker compose --env-file .env --env-file infra/env/v0.env up) ;
+#                   si elle ne répond pas, les tests HTTP S3 sont sautés
 #   JWT_SECRET      la même clé que l'API (obligatoire seulement pour les tests HTTP S3)
 #   SORTIE          défaut ./analyse-sortie/wassim (dossier hors docs/, à ne pas commiter)
 
@@ -80,7 +82,7 @@ if [ "$code" != "000" ] && [ -n "${JWT_SECRET:-}" ]; then
   API_URL="$API_URL" "$PY" "$SORTIE/s3/s3_tests_v0.py"   # écrit resultats-s3-v0.csv à côté de la copie
   S3_OK=fait
 else
-  echo "  API injoignable ou JWT_SECRET absent : partie sautée (lancer d'abord : docker compose up -d)"
+  echo "  API injoignable ou JWT_SECRET absent : partie sautée (lancer d'abord v0 : docker compose --env-file .env --env-file infra/env/v0.env up -d)"
 fi
 
 echo "== S4 : npm audit (client, d'après package-lock.json)"
