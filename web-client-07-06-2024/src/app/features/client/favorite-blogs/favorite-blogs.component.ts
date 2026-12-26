@@ -1,7 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
 import { ClientService } from 'src/app/core/services/client.service';
 import { ToastService } from 'src/app/core/services/toast.service';
+import {
+  EtatChargement,
+  EtatRequete,
+  etatListe,
+} from 'src/app/shared/components/etat-chargement/etat-chargement.component';
 
 @Component({
   selector: 'app-favorite-blogs',
@@ -15,6 +21,10 @@ export class FavoriteBlogsComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private toastService:ToastService
   ) {}
+  requete: EtatRequete = 'chargement';
+  get etat(): EtatChargement {
+    return etatListe(this.requete, this.savedBlogs);
+  }
   ngOnInit(): void {
     this.getSavedBlogs();
   }
@@ -23,6 +33,11 @@ export class FavoriteBlogsComponent implements OnInit {
     this.clientService.getSavedBlogs().subscribe({
       next: (data: any) => {
         this.savedBlogs = data;
+        this.requete = 'pret';
+      },
+      error: () => {
+        this.requete = 'erreur';
+        this.toastService.showToast('error', MESSAGE_CHARGEMENT_IMPOSSIBLE);
       },
     });
   }

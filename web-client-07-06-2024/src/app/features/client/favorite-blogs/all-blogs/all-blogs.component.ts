@@ -1,7 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
 import { ClientService } from 'src/app/core/services/client.service';
 import { ToastService } from 'src/app/core/services/toast.service';
+import {
+  EtatChargement,
+  EtatRequete,
+  etatListe,
+} from 'src/app/shared/components/etat-chargement/etat-chargement.component';
 
 @Component({
   selector: 'app-all-blogs',
@@ -16,25 +23,28 @@ export class AllBlogsComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private toastService:ToastService
   ) {}
-  ngOnInit(): void {
-    this.getAllBlogs();
-    this.getSavedBlogs();
+  requete: EtatRequete = 'chargement';
+  get etat(): EtatChargement {
+    return etatListe(this.requete, this.blogs);
   }
-  getAllBlogs() {
-    this.clientService.getAllBlogs().subscribe({
-      next: (data: any) => {
-        this.blogs = data;
-        this.blogs = data.map((item: any) => ({
+  ngOnInit(): void {
+    this.chargerBlogs();
+  }
+  // Les deux listes sont chargées ensemble (forkJoin) : une seule branche « error », donc un seul toast,
+  // même si les deux requêtes échouent. Source : https://rxjs.dev/api/index/function/forkJoin
+  chargerBlogs() {
+    forkJoin([this.clientService.getAllBlogs(), this.clientService.getSavedBlogs()]).subscribe({
+      next: ([blogs, enregistres]) => {
+        this.blogs = (blogs as { createdAt: number[] }[]).map((item) => ({
           ...item,
           createdAt: this.parseSentDate(item.createdAt),
         }));
+        this.savedBlogs = enregistres as unknown[];
+        this.requete = 'pret';
       },
-    });
-  }
-  getSavedBlogs() {
-    this.clientService.getSavedBlogs().subscribe({
-      next: (data: any) => {
-        this.savedBlogs = data;
+      error: () => {
+        this.requete = 'erreur';
+        this.toastService.showToast('error', MESSAGE_CHARGEMENT_IMPOSSIBLE);
       },
     });
   }

@@ -1,0 +1,3 @@
+<div *ngIf="etat === 'chargement'" role="status" class="box p-5 mt-5 text-slate-500">Loading...</div>
+<div *ngIf="etat === 'vide'" role="status" class="box p-5 mt-5 text-slate-500">{{ messageVide }}</div>
+<div *ngIf="etat === 'erreur'" role="alert" class="box p-5 mt-5 text-danger">{{ messageErreur }}</div>
