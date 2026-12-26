@@ -1,0 +1,128 @@
+# Phase Control : partie de Wassim Ouertani (actions 3, 9, 10, 16, 17, 25, 28, 29, 30)
+
+La phase Control vérifie que l'amélioration tient : des verrous empêchent le retour en arrière, puis les mesures v0 sont
+refaites avec les mêmes outils. Cette partie couvre S3 (Authenticité), S4 (Résistance) et les 4 indicateurs DORA.
+
+**Commit mesuré : `799eaec` (`develop`), le 26/12/2026, avant le tag `v1-final`.** Toutes les actions de Wassim qui changent
+le code sont dans ce commit. Le workflow `mesure-v1` refait la même mesure au push du tag `v1-final`.
+
+## 1. Ce qui empêche le retour en arrière
+
+| Verrou | Où | Ce qu'il bloque | Mesure protégée |
+|---|---|---|---|
+| Job « Secrets (Gitleaks) » | `.github/workflows/securite.yml` (action 17) | un secret dans les fichiers ou dans un commit depuis `v0-baseline` | S3 |
+| Tests `S3AuthenticiteIT` (12 cas) | `api/src/test/.../mesures/` (action 28) | une inscription comptable sans code valide, un jeton JWT invalide accepté | S3 |
+| Job « Dépendances », seuil S4 | `securite.yml`, `scripts/s4_cvss9.py --bloquant` (actions 3, 17) | une vulnérabilité CVSS ≥ 9 dont le correctif existe depuis plus d'un mois | S4 |
+| Job « Dépendances », délais écrits | `scripts/s4_registre.py --bloquant`, `qualite/delais-correction.json` (actions 3, 17) | une vulnérabilité sans délai de correction, ou avec un délai dépassé | S4 |
+| Même contrôle chaque lundi sur `develop` | `securite.yml` (`schedule`) | une CVE publiée sans aucun nouveau commit | S4 |
+| Smoke test après chaque déploiement | `scripts/smoke-test.sh`, `scripts/deploy.sh` (actions 16, 29) | une version livrée qui ne répond pas ; le retour arrière est affiché | DORA |
+| 10 contrôles obligatoires sur `develop` et `main` | règles de branche GitHub | la fusion d'une PR dont un job est rouge | toutes |
+
+**Le contrôle a déjà servi.** Le 23/12/2026, le job « Dépendances » est passé au rouge sur les PR (pipeline `ci` n° 99) :
+`CVE-2026-118028`, `tomcat-embed-core`, CVSS 9,1, corrigée dans Tomcat 11.0.29. Cette CVE n'était pas dans la mesure du
+15/12, qui donnait 0. La correction (PR #67, Firas) est arrivée sur `develop` le 25/12. Sans ce contrôle, S4 serait repassé
+de 0 à 1 sans que personne ne le voie : c'est la différence entre une mesure faite une fois et une mesure surveillée.
+
+## 2. Re-mesure de S3 et S4
+
+**Mêmes outils et mêmes règles que v0** : Gitleaks 8.30.1 avec `.gitleaks.toml`, Trivy 0.77.0, npm 10.8.2, SonarQube
+26.10.0.133078, et le même calcul (`scripts/s4_cvss9.py`). Les scripts s'arrêtent si une de ces versions est
+différente. Les différences voulues sont écrites en tête de `scripts/mesure-v1-wassim.sh`.
+
+**Comment la rejouer.** `REF=799eaec DATE_MESURE=2026-12-26 bash scripts/mesure-v1-wassim.sh`, ou le workflow `mesure-v1`.
+Les bases de vulnérabilités changent chaque jour : un rejeu plus tard peut trouver de nouvelles alertes sur le même code.
+Le tableau est écrit par `scripts/mesure_v1_resume_wassim.py`, qui relit les valeurs v0 dans `docs/mesures/v0`.
+Fichiers bruts : `docs/mesures/v1/` (tableau : `resume-wassim-v1.md`).
+
+| Mesure | v0 | v1 | Seuil du contrat | Atteint ? |
+|---|---|---|---|---|
+| S3 secrets en dur : fichiers et commits depuis `v0-baseline` (Gitleaks) | 1 | 0 ; 0 | 0 | oui |
+| S3 secrets en dur : historique complet, code de v0 compris (information) | 1 | 1 | - | - |
+| S3 CWE-798 dans SonarQube (API ; client) | 0 ; 0 | 0 ; 0 | 0 | oui |
+| S3 inscriptions comptables sans code valide refusées | 2 / 2 | 2 / 2 | 100 % | oui |
+| S3 jetons JWT mal signés ou expirés refusés | 3 / 3 | 3 / 3 | 100 % | oui |
+| S4 CVSS ≥ 9 avec correctif depuis plus d'un mois (API ; client) | 18 ; 4 | 0 ; 0 | 0 | oui |
+| S4 alertes du client critiques en CVSS v4, score v3 absent ou < 9 (information, hors règle) | 9 | 8 | - | - |
+| S4 vulnérabilités sans délai de correction écrit | 360 | 0 | 0 | oui |
+| S4 vulnérabilités restantes (API ; client), information | 99 ; 261 | 1 ; 257 | - | 0 échéance dépassée |
+| S4 appels actifs à `bypassSecurityTrustHtml` (en commentaire) | 2 (6) | 0 (0) | 0 | oui |
+
+### 2.1 Le secret de v0 reste dans l'historique
+
+Le code comptable écrit en dur est toujours visible dans `v0-baseline`, la version de référence, que nous ne modifions
+jamais. Le contrat demande 0 « dans le code et dans l'historique » : c'est atteint pour tout ce qui a été écrit depuis v0,
+pas pour le commit de v0 lui-même. Le risque est traité autrement : ce code est **révoqué**. L'API lit le code dans une
+variable d'environnement et refuse l'ancien (cas « ancien code écrit en dur à v0 » de `S3AuthenticiteIT` : 400).
+
+### 2.2 Ce que la règle S4 ne voit pas
+
+Le contrat définit « critique » par le score **CVSS v3.1**, et la mesure lit ce score depuis v0. Or des alertes récentes de
+GitHub n'ont qu'un score **CVSS v4**. Dans le client, 8 alertes sont critiques en v4 mais ne sont pas comptées : 6 n'ont
+pas de score v3 (`cross-spawn`, `elliptic`, `form-data`, `piscina`, `pbkdf2` × 2) et 2 ont un score v3 plus bas
+(`shell-quote` 8,1 ; `tar` 7,5). Il y en avait 9 à v0.
+
+- **La règle n'est pas changée ici**, pour que v0 et v1 restent comparables. Le « 0 » du tableau veut dire : 0 au sens du
+  contrat, pas « aucune alerte critique ».
+- **Conséquence dans le registre :** les 6 alertes sans score v3 ont reçu le délai le plus long (12 mois), prévu pour les
+  vulnérabilités basses. Ce délai est trop long pour elles.
+- **Exposition :** 7 des 8 alertes concernent des outils de développement, non livrés dans l'application. `cross-spawn`
+  n'est pas marqué comme tel dans `package-lock.json`.
+- **Décision proposée :** mettre à jour les paquets concernés (6 alertes sur 8 ont un correctif compatible ; `tar` et
+  `piscina` demandent une version majeure des outils Angular), puis lire aussi le score v4 dans les 2 scripts, avec v0
+  recalculé de la même façon.
+
+### 2.3 Vulnérabilités restantes
+
+258 vulnérabilités restent (API 1, client 257), contre 360 à v0. Le client en a donc presque autant qu'à v0 (261) : elles
+viennent surtout d'Angular 15 et de ses outils, dont la mise à jour majeure est hors du périmètre de l'action 3. Chacune a
+un délai écrit dans `docs/mesures/v1/securite/registre-vulnerabilites.csv`. Première échéance : 15/03/2027. À cette
+date, le pipeline deviendra rouge si rien n'est fait : la migration d'Angular doit être planifiée avant.
+
+## 3. DORA v1
+
+**Méthode.** Définitions de `docs/mesures/v0/dora.md` (section 5), calculées par `scripts/dora.py` à partir de traces :
+déploiements de l'environnement GitHub `staging`, PR et pipelines de `develop`. v0 est une estimation tirée d'un
+témoignage : la comparaison donne un ordre de grandeur, pas un écart précis. Fichiers : `docs/mesures/v1/dora/`.
+
+| Indicateur | v0 (estimé) | v1 (mesuré le 26/12/2026) | Amélioré ? |
+|---|---|---|---|
+| Fréquence de déploiement | ≈ 1 par mois | 1 déploiement en 24,9 jours, soit 1,2 par mois | **non**, pas encore |
+| Délai de mise en production, médiane | ≈ 2 semaines | 13,7 jours (58 PR) ; 11,8 jours pour les 20 PR qui changent l'application | **non**, même niveau |
+| Taux d'échec des changements | 25 % (1 / 4) | 0 / 1 | impossible à dire avec 1 déploiement |
+| Temps de rétablissement | < 1 heure (1 incident) | 24 min, médiane de 2 pipelines rouges sur `develop` (35 et 14 min) | même niveau ; aucun déploiement en échec |
+
+**Interprétation.**
+- **La cible de l'action 16 est atteinte** (« déploiement à chaque fusion sur `main` ») : la seule fusion sur `main` a été
+  déployée sans étape manuelle, 11 min 38 s après le début du pipeline.
+- **Les indicateurs de résultat, eux, n'ont pas encore bougé.** L'outil est rapide, mais nous n'avons livré qu'une fois :
+  des PR prêtes depuis le début de décembre ont attendu la première livraison. Le délai vient de cette attente, pas du
+  pipeline.
+- **Décision :** livrer après chaque lot d'actions fusionnées (PR `develop` → `main`) au lieu d'attendre la fin. 10 PR sont
+  déjà fusionnées et pas encore déployées.
+- **Temps de rétablissement :** à v0 il s'agit d'une démonstration réparée à la main ; à v1, d'un pipeline rouge sur
+  `develop` corrigé avant toute livraison. Le chiffre est proche, mais l'erreur est vue plus tôt.
+
+**Limites.** 1 seul déploiement et 2 incidents : ces valeurs ne sont pas statistiquement fiables. Le staging du pipeline vit
+le temps du job. Le calcul est à relancer après chaque livraison et au tag `v1-final`.
+
+## 4. Qualité en usage (action 25) : non mesurée
+
+U1 v1, U2 et U3 n'ont **pas de valeur retenue** : les réponses reçues sont trop peu nombreuses et le déroulement des
+sessions n'a pas pu être vérifié (détail dans `docs/improve/partie-wassim.md`, action 25). La seule valeur vérifiée reste
+U1 v0 = 91 % (32 / 35).
+
+## 5. Lignes pour `docs/tableau-de-bord.md`
+
+| Caractéristique | Métrique | v0-baseline | v1 | Cible | Cible atteinte ? (avec justification) |
+|---|---|---|---|---|---|
+| Sécurité (Authenticité) | S3 secrets écrits en dur (Gitleaks) | 1 | 0 depuis v0 | 0 | Oui : code lu depuis l'environnement (action 9), contrôle bloquant (action 17). L'ancien code reste dans l'historique de v0, révoqué (2.1) |
+| Sécurité (Authenticité) | S3 inscriptions comptables sans code valide refusées | 2 / 2 | 2 / 2 | 100 % | Oui : maintenu, rejoué à chaque PR (action 28) |
+| Sécurité (Authenticité) | S3 jetons JWT mal signés ou expirés refusés | 3 / 3 | 3 / 3 | 100 % | Oui : maintenu, rejoué à chaque PR (action 28) |
+| Sécurité (Résistance) | S4 CVSS ≥ 9 avec correctif depuis plus d'un mois (API ; client) | 18 ; 4 | 0 ; 0 | 0 | Oui, en CVSS v3.1 comme le demande le contrat (actions 3, 17) ; 8 alertes critiques en v4 seulement restent dans le client (2.2) |
+| Sécurité (Résistance) | S4 vulnérabilités sans délai de correction écrit | 360 | 0 | 0 | Oui : 258 restantes, chacune avec son échéance (action 3) |
+| Sécurité (Résistance) | S4 appels actifs à `bypassSecurityTrustHtml` | 2 | 0 | 0 | Oui (action 10) |
+| Processus (DORA) | Fréquence de déploiement | ≈ 1 / mois (estimé) | 1,2 / mois | à chaque fusion sur `main` | Oui pour la cible (1 fusion, 1 déploiement automatique) ; la fréquence n'a pas encore augmenté (3) |
+| Processus (DORA) | Délai de mise en production, médiane | ≈ 2 semaines (estimé) | 13,7 jours | relevé dans les traces | Relevé ; pas d'amélioration : une seule livraison (3) |
+| Processus (DORA) | Taux d'échec des changements | 25 % (1 / 4) | 0 / 1 | - | Pas de conclusion possible avec 1 déploiement |
+| Processus (DORA) | Temps de rétablissement | < 1 h | 24 min (pipelines de `develop`) | - | Même niveau |
+| Qualité en usage | U1, U2, U3 | U1 91 % ; U2, U3 sans valeur | non mesurée | U1 ≥ 78 % ; U2 pas de hausse ; U3 ≥ 68 | Non mesurée : sessions à refaire (4) |

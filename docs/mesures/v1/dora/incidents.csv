@@ -1,0 +1,3 @@
+type,echec,constate_le,retabli_par,retabli_le,duree_min
+pipeline develop,ci 23,2026-12-12T21:02:35Z,ci 31,2026-12-12T21:37:17Z,35
+pipeline develop,ci 114,2026-12-25T23:16:22Z,ci 116,2026-12-25T23:30:13Z,14
