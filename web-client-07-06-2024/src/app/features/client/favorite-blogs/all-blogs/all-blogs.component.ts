@@ -4,6 +4,7 @@ import { forkJoin } from 'rxjs';
 import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
 import { ClientService } from 'src/app/core/services/client.service';
 import { ToastService } from 'src/app/core/services/toast.service';
+import { DateApi, dateDeLApi } from 'src/app/core/utils/date-api';
 import {
   EtatChargement,
   EtatRequete,
@@ -35,9 +36,9 @@ export class AllBlogsComponent implements OnInit {
   chargerBlogs() {
     forkJoin([this.clientService.getAllBlogs(), this.clientService.getSavedBlogs()]).subscribe({
       next: ([blogs, enregistres]) => {
-        this.blogs = (blogs as { createdAt: number[] }[]).map((item) => ({
+        this.blogs = (blogs as { createdAt: DateApi }[]).map((item) => ({
           ...item,
-          createdAt: this.parseSentDate(item.createdAt),
+          createdAt: dateDeLApi(item.createdAt),
         }));
         this.savedBlogs = enregistres as unknown[];
         this.requete = 'pret';
@@ -47,19 +48,6 @@ export class AllBlogsComponent implements OnInit {
         this.toastService.showToast('error', MESSAGE_CHARGEMENT_IMPOSSIBLE);
       },
     });
-  }
-  parseSentDate(dateTimeArray: any[]): Date {
-    const [year, month, day, hour, minute, second, milliseconds] =
-      dateTimeArray;
-    return new Date(
-      year,
-      month - 1,
-      day,
-      hour,
-      minute,
-      second,
-      milliseconds / 1000000
-    );
   }
   saveBlog(id: any) {
     this.clientService.saveBlog(id).subscribe({

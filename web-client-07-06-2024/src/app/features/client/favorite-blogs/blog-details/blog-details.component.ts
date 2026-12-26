@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import { MESSAGE_CHARGEMENT_IMPOSSIBLE } from 'src/app/core/erreurs/gestionnaire-erreurs-global';
 import { ClientService } from 'src/app/core/services/client.service';
 import { ToastService } from 'src/app/core/services/toast.service';
+import { DateApi, dateDeLApi } from 'src/app/core/utils/date-api';
 import { EtatChargement } from 'src/app/shared/components/etat-chargement/etat-chargement.component';
 
 @Component({
@@ -35,7 +36,8 @@ export class BlogDetailsComponent implements OnInit {
         // Call the service method to fetch the blog details
         this.chargement = this.clientService.getBlogByID(blogId).subscribe({
           next: (data) => {
-            this.blog = data;
+            const blog = data as { createdAt: DateApi };
+            this.blog = { ...blog, createdAt: dateDeLApi(blog.createdAt) }; // tableau de l'API : refusé par DatePipe
             this.etat = 'pret';
           },
           error: (err: HttpErrorResponse) => {
