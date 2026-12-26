@@ -481,8 +481,8 @@ membre ne peut pas démarrer seul. Cause : un seul développeur, aucune document
 **DevOps (mise en route reproductible).**
 - `README.md` à la racine : but, technologies, prérequis, démarrage en 3 étapes, développement local, tests, Docker
   Compose, pipeline, déploiement et retour arrière, règles de branches, pannes fréquentes.
-- Il dit ce que lance chaque fichier Compose : `compose.yaml` = version de départ (v0), `compose.staging.yaml` par
-  `scripts/deploy.sh` = version actuelle.
+- Il dit ce que lance chaque fichier Compose : `compose.yaml` = version actuelle (v0 avec
+  `infra/env/v0.env`), `compose.staging.yaml` par `scripts/deploy.sh` = version publiée.
 
 **Qualité (Maintenabilité durable, §5.4).**
 - Les seuils bloquants du Quality Gate et les contrôles de sécurité sont expliqués, avec un lien vers le fichier
