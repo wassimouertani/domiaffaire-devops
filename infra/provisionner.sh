@@ -270,7 +270,8 @@ lancer_mesure() {
   etape "SonarQube de mesure : ${COMPOSE[*]} --profile sonarqube up -d sonarqube"
   "${COMPOSE[@]}" --profile sonarqube up -d sonarqube || echec "démarrage de SonarQube impossible"
   attendre_sonarqube
-  local journal="analyse-sortie/provisionner/mesure-$(date +%Y%m%d-%H%M%S).log" code differents
+  local journal code
+  journal="analyse-sortie/provisionner/mesure-$(date +%Y%m%d-%H%M%S).log"
   mkdir -p "$(dirname "$journal")"
   etape "Mesures v0 : ${COMPOSE[*]} run --rm -T analyse (sortie aussi dans $journal)"
   "${COMPOSE[@]}" run --rm -T analyse 2>&1 | tee "$journal"
@@ -278,9 +279,48 @@ lancer_mesure() {
   [ -z "$(git status --porcelain -- docs/mesures)" ] \
     || echec "docs/mesures a changé pendant la mesure : ne rien commiter, voir git status"
   ok "docs/mesures inchangé"
-  differents="$(grep -c 'DIFFÉRENT' "$journal")"
-  [ "$code" -eq 0 ] || echec "les mesures se sont arrêtées avec le code $code (journal : $journal)"
-  ok "mesures terminées ; lignes « DIFFÉRENT » : $differents (npm audit et Trivy peuvent changer avec la base de vulnérabilités du jour ; voir $journal)"
+  bilan_mesures "$journal" "$code"
+}
+
+# bilan_mesures <journal> <code> : lit la sortie de « analyse » (scripts/lancer-analyses.sh, non modifié).
+# Chaque scripts/analyse-*.sh sort avec le code 1 dès qu'une ligne est « DIFFÉRENT », et aussi s'il plante.
+#   - réussite : code 0 ; ou code 1 avec, pour seules différences, « S4 npm audit » et « S4 Trivy » (elles dépendent
+#     de la base de vulnérabilités du jour, comme le dit analyse-wassim.sh), chaque script en écart étant allé
+#     jusqu'à sa ligne « == Terminé » ;
+#   - échec : toute autre ligne « DIFFÉRENT », pas de résumé (préparation de SonarQube ou plantage), ou un script en
+#     écart sans sa ligne « == Terminé » (arrêté en route).
+bilan_mesures() {
+  local journal="$1" code="$2" texte permis autres script section sans_fin=""
+  local motif_permis='^ *DIFFÉRENT +S4 (npm audit|Trivy)([ ,]|$)'
+  texte="$(tr -d '\r' < "$journal")"
+  permis="$(grep -E "$motif_permis" <<< "$texte")"
+  autres="$(grep -E '^ *DIFFÉRENT ' <<< "$texte" | grep -v -E "$motif_permis")"
+  if [ "$code" -ne 0 ]; then
+    grep -qx '################ Résumé ################' <<< "$texte" \
+      || echec "les mesures se sont arrêtées avant leur résumé (code $code : préparation de SonarQube ou plantage) ; journal : $journal"
+    while IFS= read -r script; do
+      [ -n "$script" ] || continue
+      section="$(awk -v debut="################ $script ################" \
+        '$0 == debut { dedans = 1; next } /^################ / { dedans = 0 } dedans' <<< "$texte")"
+      grep -q '^== Terminé' <<< "$section" || sans_fin="$sans_fin $script"
+    done < <(awk 'dedans; /^################ Résumé ################$/ { dedans = 1 }' <<< "$texte" \
+               | sed -n 's/^ *ÉCART OU ERREUR *//p')
+  fi
+  [ -z "$sans_fin" ] \
+    || echec "script arrêté avant sa ligne « == Terminé » (plantage) :$sans_fin ; journal : $journal"
+  if [ -n "$autres" ]; then
+    echo "Différences hors npm audit et Trivy :" >&2
+    echo "$autres" >&2
+    echec "au moins une mesure v0 n'est plus identique : ne rien changer dans docs/mesures, signaler à l'équipe ; journal : $journal"
+  fi
+  if [ "$code" -ne 0 ] && [ -z "$permis" ]; then
+    echec "les mesures se sont arrêtées avec le code $code sans différence reconnue ; journal : $journal"
+  fi
+  if [ -n "$permis" ]; then
+    echo "Écarts permis (base de vulnérabilités du jour, pas un changement du code de v0) :"
+    echo "$permis"
+  fi
+  ok "mesures terminées : toutes les autres comparaisons sont « identique » (journal : $journal)"
 }
 
 # arreter : « docker stop » des conteneurs de ce projet compose, repérés par leurs étiquettes. Pas besoin de .env
