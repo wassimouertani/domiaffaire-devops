@@ -1,0 +1,9 @@
+Classes (class.csv) : 164
+CBO   moyenne 7.08  max 31 (ApplicationExceptionHandler)
+LCOM  moyenne 4.33  max 78 (Mapper)
+DIT   moyenne 1.44  max 4 (ChatNotFoundException)
+NOC   moyenne 0.13  max 19 (ExceptionMetier)
+WMC   moyenne 3.51  max 30 (DomiciliationService)
+RFC   moyenne 5.89  max 68 (DomiciliationService)
+LOC   moyenne 17.65  max 131 (DomiciliationService)
+Classes avec DIT > 7 (M1) : 0

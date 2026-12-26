@@ -1,4 +1,4 @@
-## Mesure v1 de S3 et S4 : `799eaec` = `799eaec`, le 2026-12-26
+## Mesure v1 de S3 et S4 : `v1-final` = `a9c3044`, le 2026-12-26
 
 | Mesure | v0 | v1 | Seuil du contrat | Atteint ? |
 |---|---|---|---|---|

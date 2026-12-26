@@ -1,0 +1,7 @@
+=== Résumé v1 (SonarQube 26.10.0.133078) ===
+M1 S1200 (classes > 20 dépendances, API) : 0
+M1 S104 (fichiers Java > 750 lignes)     : 0
+M1 S104 (fichiers TS > 1000 lignes)      : 0
+M1 DIT > 7 (CK)                          : 0
+M2 duplications API (%)                  : 2.8
+M2 duplications client (%)               : 9.1
