@@ -14,6 +14,7 @@ membre.
 | 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle faite (API simulée) : 1 régression trouvée (marge des listes de packs) et corrigée, accueil identique à v0 hors police | `feature/8-build-production`, `fix/8-marge-packs` |
 | 2 `any` dans la CI | M4 : 405 `any` dans le client (typescript-eslint `no-explicit-any`, et `grep` du contrat) | Aucune règle de typage automatique (2.1) | `any` et `console` interdits sur toute ligne ajoutée ou modifiée, bloquant dans le pipeline ; total du client publié pour information | `feature/2-eslint-ci` |
 | 15 Conteneurisation | Audit DevOps : aucun Dockerfile ni fichier compose à `v0-baseline`, MongoDB installé à la main ; à la phase Measure, `compose.yaml` ne lançait que v0 | Environnement monté à la main (H6, H7) | `docker compose up --build -d` lance la version actuelle (projet `domiaffaire-app`), v0 reste mesurable par `infra/env/v0.env` ; images multi-étapes : API 754,8 → 241,1 Mo, client 1437,7 → 131,9 Mo ; API sans root | `feature/15-conteneurisation` (PR #72), `feature/15-suite-essais-docs` |
+| 26 Infrastructure as Code | Audit DevOps : aucune description de l'environnement en code ; après l'action 15, une commande différente par environnement et un `.env` à préparer à la main | Environnement monté à la main (H6, H7) | `bash infra/provisionner.sh <environnement>` reconstruit la version actuelle, v0, la mesure et le staging ; vérifié sur un runner GitHub vierge (version actuelle) ; essai par un tiers (Wassim) commencé, critère pas encore établi | `feature/26-iac` (PR #82) |
 
 ## Action 4 : la journalisation de l'API (M3 Analysabilité)
 
@@ -403,7 +404,15 @@ Claude : `tsc` et build de production réussis (581,83 kB, mêmes 9 avertissemen
 lignes modifiées par rapport à `develop` ; Edge sans interface (port 4300, API simulée) : enregistrer puis retirer
 (icône vide → pleine → vide, 2 toasts), retrait du dernier favori (« No saved blogs yet. »), enregistrement en
 erreur 400 et API refusée, retrait en erreur 500 (icône et liste inchangées, 1 toast avec le message de l'API),
-0 `TypeError`. Résultat du pipeline après cette correction : à lire après le push.
+0 `TypeError`.
+
+**Pipeline final de la PR #81, lu par Claude (`gh run view`, `gh run view --log`).** Run
+[51998240009](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51998240009) (commit `f84a3c3`, après
+la classe commune `f3de966`) : 10 jobs verts, déploiement continu sauté (normal sur une PR). Client : Quality Gate
+OK, `new_duplicated_lines_density = 0.0` (seuil GT 3), 222 lignes nouvelles, 0 dupliquée ; ESLint « aucun
+problème » sur 8 fichiers `.ts` modifiés depuis `c0ddb7c` et `no-console` sur tout le client. API : Quality Gate OK,
+`new_duplicated_lines_density = 0.0` sur 65 lignes nouvelles. La PR #81 a été fusionnée dans `develop` le
+2026-12-26 (`fa60327`).
 
 **Preuves.** Les quatre captures « après » sont prises par Claude Code avec Edge sans interface (puppeteer-core), sur
 le client servi par `ng serve` (port 4300) et une **API simulée** dans le navigateur (réponses écrites par le
@@ -625,7 +634,7 @@ avant d'échouer, `scripts/preparer-sonarqube.sh` avait remplacé le mot de pass
 valeur aléatoire non gardée ; les 4 volumes SonarQube de ce premier essai ont été supprimés (accord de Firas) avant
 l'essai 7b. Solution, appliquée à l'essai 7b et écrite dans `docs/mesures/v0/README.md` (« Refaire toutes les
 mesures ») : un clone normal, SonarQube lancé avant, `SONAR_ADMIN_PASSWORD` donné en variable sur un serveur neuf.
-Le script de l'action 26 (`infra/provisionner.sh mesure`, PR en brouillon) refuse la mesure dans un worktree.
+Le script de l'action 26 (`infra/provisionner.sh mesure`, PR #82) refuse la mesure dans un worktree.
 
 **SonarQube démarré seul.** L'essai 7a a montré que `… --profile sonarqube up -d` lance aussi l'API, le client et
 MongoDB de v0 (ports 8080 et 4200), car ces services n'ont pas de profil. La commande devient
@@ -635,7 +644,8 @@ d'erreur de `scripts/preparer-sonarqube.sh`. Vérifié à l'essai 7b : seuls `so
 
 **Limites.**
 - **Pas encore d'essai sur un poste vierge** : les essais sont faits dans le dossier de travail de Firas, avec le
-  cache Docker de son poste. L'essai sur le PC d'un autre membre, sans cache, se fera avec l'action 26.
+  cache Docker de son poste. L'essai sur le PC d'un autre membre est celui de l'action 26 : commencé par Wassim
+  (étape 1 réussie, suite en attente, voir « Action 26 »).
 - Le serveur nginx de l'image du client tourne en root (image `nginx:1.27-alpine` inchangée) : décision de Firas,
   laissé tel quel ; une image `nginx-unprivileged` sur le port 8080 serait la suite.
 - Pas de `.dockerignore` : avec un contexte nommé (`--build-context code=…`), seuls les fichiers lus par les `COPY`
@@ -645,3 +655,113 @@ d'erreur de `scripts/preparer-sonarqube.sh`. Vérifié à l'essai 7b : seuls `so
   modifiée), signalé ici.
 - Version actuelle et v0 utilisent les mêmes ports (8080 et 4200) : une seule à la fois, comme le staging. Le client
   appelle l'API sur `http://localhost:8080`, adresse écrite dans son code.
+
+## Action 26 : l'Infrastructure as Code (énoncé §4.6)
+
+**Défaut v0.** Plan d'action (`docs/analyze/chapitre-analyze.md` §5, action 26) : « Environnement non
+reconstructible », aucune description de l'environnement en code (audit DevOps). Cause : environnement monté à la
+main (H6, H7). Cible : **un tiers reconstruit l'environnement d'exécution et l'environnement de mesure sans poser de
+question.** Après l'action 15, les briques existaient (`compose.yaml`, `infra/env/v0.env`, `compose.staging.yaml`,
+`scripts/deploy.sh`, service `analyse`), mais chaque environnement avait sa propre commande, et il fallait savoir :
+- préparer `.env` à la main (clé JWT) ;
+- libérer les ports 8080 et 4200 ;
+- démarrer SonarQube avant les mesures ;
+- partir d'un clone normal (échec 7a de l'action 15).
+
+**Problème.** Sans ces connaissances, un nouveau venu devait poser des questions à l'équipe : c'est exactement ce que
+le critère interdit.
+
+**Solution, côté DevOps (§4.6).** Commits de la PR #82 (`feature/26-iac`) :
+- **`infra/provisionner.sh`** (`d6886ed`) : `bash infra/provisionner.sh <actuelle | v0 | staging [version] | mesure>
+  [--arret]`. Dans l'ordre, le script :
+  1. vérifie les outils (bash 4, git, curl, Docker qui répond, Docker Compose 2.17 ou plus) ;
+  2. vérifie les ports (8080 et 4200 ; 9000 pour `mesure`) : libres, ou tenus par ce même environnement. Sinon, il
+     donne la commande d'arrêt et n'arrête rien lui-même ;
+  3. crée `.env` depuis `.env.example` s'il manque : `JWT_SECRET` (48 octets) et `ACCOUNTANT_SIGNUP_CODE` tirés au
+     hasard, jamais affichés. Un `.env` existant n'est jamais modifié ;
+  4. lance l'environnement avec les fichiers déjà dans le dépôt (`compose.yaml`, `infra/env/v0.env`,
+     `compose.staging.yaml`, `scripts/construire-images.sh`, `scripts/deploy.sh`, service `analyse`) ;
+  5. finit par un contrôle : smoke test, routes de v0 (qui n'a pas d'actuator), ou comparaison des mesures.
+
+  `--arret` fait seulement un `docker stop` : aucun volume ni conteneur n'est supprimé. Codes de sortie : 0 réussi,
+  1 échec (avec la marche à suivre), 2 mauvais usage. Les réglages repris d'Internet sont cités en tête du script.
+- **Bilan de la mesure** (`e8f64d9`). Chaque `scripts/analyse-*.sh` sort en erreur dès qu'un chiffre diffère de
+  `docs/mesures/v0/`. Le script lit donc toute la sortie :
+  - **réussite** si les seuls écarts sont `S4 npm audit` et `S4 Trivy`, qui dépendent de la base de vulnérabilités
+    du jour et non du code de v0 (constaté à l'essai 7b de l'action 15) ;
+  - **échec** sur tout autre écart, sur un script arrêté avant sa ligne `== Terminé`, ou sur des mesures sans résumé.
+- **Workflow `.github/workflows/infra.yml`** (`155460e`). Il se lance sur une PR qui touche l'environnement
+  (`infra/**`, `compose*.yaml`, `docker/**`, `.env.example`, les 3 scripts de lancement) et à la main. Sur un runner
+  GitHub vierge, il fait :
+  1. le contrôle de syntaxe (`bash -n` et `docker compose config -q` pour les 4 configurations) ;
+  2. un premier passage sans `.env` ;
+  3. un second passage de la même commande, qui ne doit rien changer (empreinte `sha256` de `.env`) ;
+  4. l'arrêt, avec le volume MongoDB qui doit rester.
+
+  v0 se reconstruit seulement en lancement manuel (case à cocher, environ 20 min). Ces jobs ne font pas partie des
+  8 checks obligatoires.
+- **`infra/README.md`** (`a982419`, `bb037a5`). Le guide décrit :
+  - les 4 environnements (contenu, projet compose, ports, volume, durée du premier lancement) ;
+  - les prérequis ;
+  - un pas à pas avec le résultat attendu de chaque étape ;
+  - ce que garantit le script ;
+  - les pannes fréquentes.
+
+  Le README principal y renvoie (« Démarrage rapide »).
+- **Paramètres par environnement** : `infra/env/v0.env` (action 15, sans secret) reste le seul fichier. Un fichier
+  pour la version actuelle répéterait les valeurs par défaut de `compose.yaml`, et le staging ne prend qu'un numéro de
+  version.
+- **Fiche de l'essai par un tiers** : [`docs/improve/iac/fiche-essai-tiers.md`](iac/fiche-essai-tiers.md) (`c8a72b5`).
+
+**Côté Qualité.**
+- **Mesure reproductible.** L'environnement de mesure (v0, SonarQube, service `analyse`) se reconstruit en une
+  commande. Le script refuse les cas qui fausseraient la mesure :
+  - un `git worktree` ;
+  - `docs/mesures` déjà modifié ;
+  - un mot de passe SonarQube absent ou hors des règles.
+
+  Il compare chaque chiffre à `docs/mesures/v0/` et vérifie que `docs/mesures` n'a pas changé.
+- **Portabilité (installabilité, ISO 25010).** C'est la ligne « Lancement de l'application par `docker compose up` »
+  du [tableau de bord](../tableau-de-bord.md). Le critère mesurable de l'Analyze est 0 question posée par le tiers et
+  7 étapes réussies sur 7 (fiche).
+
+**Commandes** (Git Bash sous Windows, ou Linux, à la racine d'un clone) :
+
+```bash
+bash infra/provisionner.sh actuelle              # version actuelle ; arrêt : bash infra/provisionner.sh actuelle --arret
+bash infra/provisionner.sh v0                    # version de départ (tag v0-baseline)
+read -rsp "Mot de passe admin SonarQube : " SONAR_ADMIN_PASSWORD; echo
+export SONAR_ADMIN_PASSWORD
+bash infra/provisionner.sh mesure                # v0 + SonarQube + toutes les mesures v0 (clone normal)
+bash infra/provisionner.sh staging 1.0.120       # images publiées ; sans version : images construites ici
+```
+
+**Vérifications réellement faites.**
+
+| Vérification | Par qui, comment | Résultat | Source |
+|---|---|---|---|
+| Workflow `infra` sur un runner GitHub vierge, commit `1287dd2` | GitHub Actions ; journal lu par Claude (`gh run view --log`) | réussi en 3 min 52 s : syntaxe et 4 configurations valides ; 1er passage : ports libres, `.env` créé, smoke test 4/4 ; 2e passage : ports « tenus par ce même environnement », « .env présent, non modifié », smoke test 4/4, `.env inchangé` ; arrêt : volume `domiaffaire-app_mongo-data` toujours présent ; job v0 sauté (pas de lancement manuel) | [run 52000138066](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/52000138066) |
+| Même workflow sur `c8a72b5` et `bb037a5` | GitHub Actions ; jobs lus par Claude (`gh run view`) | job « version actuelle » vert, job v0 sauté | [51985201859](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51985201859), [51988110646](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/51988110646) |
+| Bilan de la mesure (`bilan_mesures`) | Claude, en local (Git Bash) : fonction extraite du script et lancée sur le journal réel de l'essai 7b de l'action 15, puis sur 3 copies modifiées à la main (fichiers temporaires hors du dépôt) | journal réel (écarts npm audit et Trivy, code 1) : réussite, code 0 ; un autre « DIFFÉRENT » ajouté : échec, code 1 ; ligne `== Terminé` retirée : échec « plantage », code 1 ; journal 7a (sans résumé) : échec, code 1 | [15-7b](captures/firas/15-7b-analyse-v0.txt), [15-7a](captures/firas/15-7a-analyse-echec-worktree.txt) |
+| Syntaxe du script | Claude, en local : `bash -n infra/provisionner.sh` | aucune erreur | — |
+| Essai par un tiers | Wassim, sur son PC, commit `bb037a5` | commencé : étape 1 (clone) réussie ; il a d'abord utilisé le terminal MSYS2 UCRT64, puis Git Bash ; étapes 2 à 7 en attente de ses sorties | [fiche](iac/fiche-essai-tiers.md) |
+
+**Non vérifié à ce jour** (aucun résultat noté dans le dépôt) :
+- `v0`, `mesure` et `staging` lancés par le script : le job v0 du workflow n'a jamais été lancé à la main, et le
+  workflow ne lance jamais `mesure` ni `staging` ;
+- ShellCheck : non installé sur le poste, non lancé.
+
+**Limites.**
+- **Critère pas encore établi :** l'essai du tiers est en cours (1 étape sur 7). Le résultat sera écrit dans la fiche
+  et ici, avec les sorties de Wassim.
+- Wassim connaissait déjà l'environnement Docker de v0 : même réussi, l'essai ne prouve pas que le guide suffit à
+  quelqu'un qui découvre l'environnement.
+- Le guide ne nomme que Git Bash comme terminal sous Windows. Wassim a commencé dans MSYS2 UCRT64 : l'effet sera noté
+  avec ses sorties.
+- Les 4 environnements utilisent les ports 8080 et 4200 : un seul à la fois.
+- Le pipeline ne reconstruit à chaque PR que la version actuelle. v0 demande un lancement manuel, et la mesure
+  (SonarQube et toutes les analyses ; `analyse-wassim.sh` seul a duré 3088 s à l'essai 7b de l'action 15) n'est
+  jamais lancée par le pipeline.
+- L'IaC décrit des environnements Docker sur un poste (`compose` et un script bash) : aucun serveur ni aucune machine
+  virtuelle n'est créé, donc pas d'outil comme Terraform ou Ansible.
+- Les durées du README viennent des essais de l'action 15, pas de lancements par le script.
