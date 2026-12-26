@@ -16,6 +16,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 29 Supervision | aucun endpoint de santé, aucun smoke test | Mise en service manuelle, sans vérification | `/actuator/health` (MongoDB comprise) ; smoke test 4 contrôles, code 1 si l'application ne répond pas | `feature/29-supervision` |
 | 16 Livraison manuelle | DORA : ≈ 1 mise en service / mois, délai médian ≈ 2 semaines (estimé) | Aucun déploiement automatisé ni staging (H7) | Images versionnées sur GHCR, déploiement + smoke test à chaque fusion sur `main` ; retour arrière en 1 commande | `feature/16-deploiement-continu` |
 | 25 Sessions de qualité en usage | U1 : 91 % ; U2 et U3 sans valeur v0 | Pas d'environnement stable (H7) | Sessions prêtes : mêmes données de départ et même scénario sur v0 et v1 ; valeurs après les sessions | `feature/25-sessions-usage` |
+| 30 Documentation absente | Seulement le README par défaut d'Angular | Développeur seul, aucune documentation (H1) | `README.md` du projet, commandes rejouées depuis un clone neuf | `feature/30-readme` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -470,6 +471,35 @@ les sessions.
 
 **Résultat.** Aucune valeur pour l'instant : U1, U2 et U3 seront calculés après les sessions avec des participants (au
 moins 5 par version).
+
+## Action 30 : le README du projet
+
+**Défaut.** À v0, la seule documentation est le README par défaut d'Angular CLI (`docs/audit-devops.md`) : un nouveau
+membre ne peut pas démarrer seul. Cause : un seul développeur, aucune documentation (H1).
+
+**DevOps (mise en route reproductible).**
+- `README.md` à la racine : but, technologies, prérequis, démarrage en 3 étapes, développement local, tests, Docker
+  Compose, pipeline, déploiement et retour arrière, règles de branches, pannes fréquentes.
+- Il dit ce que lance chaque fichier Compose : `compose.yaml` = version de départ (v0), `compose.staging.yaml` par
+  `scripts/deploy.sh` = version actuelle.
+
+**Qualité (Maintenabilité durable, §5.4).**
+- Les seuils bloquants du Quality Gate et les contrôles de sécurité sont expliqués, avec un lien vers le fichier
+  versionné qui fait foi : un membre comprend pourquoi sa PR est refusée.
+- Les règles de contribution (tests dans la même PR, relecture, seuils) gardent la qualité après le projet.
+
+**Résultat** (26/12/2026, clone neuf de `develop` avec le nouveau README) :
+
+| Contrôle | Résultat |
+|---|---|
+| Étape 1 (`.env`, clé tirée au hasard) | configuration de `compose.staging.yaml` acceptée avec `.env` seul |
+| `./mvnw verify` | 215 tests unitaires et 53 d'intégration, 0 échec, 1 min |
+| `./mvnw spring-boot:run` | santé `UP` (ports changés pour l'essai) |
+| `npm ci --legacy-peer-deps`, puis `npm start` | client servi (port changé pour l'essai) |
+| Liens et ancres du README | 0 lien cassé vers un fichier du dépôt |
+
+**Limite.** Ces commandes ont été rejouées sur le poste de développement, où les outils sont déjà installés. L'essai
+par un autre membre, sur son poste et avec le README seul, reste à faire.
 
 ## Preuves
 
