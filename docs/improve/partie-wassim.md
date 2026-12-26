@@ -15,6 +15,7 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 17 Contrôles de sécurité absents du pipeline | S3 et S4 mesurés à la main seulement | Aucun contrôle de sécurité automatique | 2 jobs bloquants à chaque PR et chaque lundi (0 secret, total S4 = 0, 0 sans délai) | `feature/17-devsecops` |
 | 29 Supervision | aucun endpoint de santé, aucun smoke test | Mise en service manuelle, sans vérification | `/actuator/health` (MongoDB comprise) ; smoke test 4 contrôles, code 1 si l'application ne répond pas | `feature/29-supervision` |
 | 16 Livraison manuelle | DORA : ≈ 1 mise en service / mois, délai médian ≈ 2 semaines (estimé) | Aucun déploiement automatisé ni staging (H7) | Images versionnées sur GHCR, déploiement + smoke test à chaque fusion sur `main` ; retour arrière en 1 commande | `feature/16-deploiement-continu` |
+| 25 Sessions de qualité en usage | U1 : 91 % ; U2 et U3 sans valeur v0 | Pas d'environnement stable (H7) | Sessions prêtes : mêmes données de départ et même scénario sur v0 et v1 ; valeurs après les sessions | `feature/25-sessions-usage` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -435,6 +436,40 @@ Pipeline (GitHub Actions) et poste, après la première livraison `develop` → 
 - L'image du client est construite en configuration « development » tant que le build de production échoue (action 8).
 - Les paquets GHCR d'un compte personnel sont privés à leur création : ils ont été rendus publics à la main
   (réglage du paquet), une seule fois.
+
+## Action 25 : les sessions de qualité en usage (U1, U2, U3)
+
+**Défaut.** Au questionnaire de v0, U1 = 91 % (32 / 35), mais U2 (temps de C2) et U3 (SUS) n'ont aucune valeur : le
+temps et le SUS standard n'étaient pas dans le formulaire. Cause : pas d'environnement stable pour des sessions
+comparables (H7). Le protocole et le calcul viennent de `docs/improve/partie-ines.md` ; cette partie prépare et mène
+les sessions.
+
+**DevOps (environnements comparables, décrits en code).**
+- v0 : `docker compose up --build` (code du tag `v0-baseline`). v1 : la version publiée par le pipeline, déployée par
+  `scripts/deploy.sh <version>` (action 16).
+- `scripts/donnees-demo.sh v0|staging` met les mêmes données de départ sur les deux : 1 administrateur, 3 packs,
+  4 questions fréquentes. Une base neuve n'a aucun pack, donc aucune demande de domiciliation n'est possible. Le script
+  peut être relancé sans créer de doublon, et sort en code 1 si le contenu n'est pas exactement celui des sessions.
+- Mot de passe de l'administrateur lu dans l'environnement (`ADMIN_PASSWORD`), jamais dans le dépôt.
+
+**Qualité (Utilisabilité : efficacité, efficience, satisfaction).**
+- Un seul scénario pour tous (`fiche-participant.md`) : société en cours de création, 3 documents fictifs, pack
+  Business. Le formulaire demande de 2 à 6 documents selon la forme juridique : sans ce choix fixe, U2 comparerait des
+  demandes différentes.
+- `fiche-observateur.md` : quand une tâche est réussie, ce qui compte comme une aide, début et fin du chronomètre.
+- SUS standard de Brooke, dans sa version française validée (Gronier et Baudet, 2021).
+
+**Contrôle avant les sessions** (26/12/2026, copies isolées de v0 et de la version `1.0.120`) :
+
+| Contrôle | v0 | v1 (`1.0.120`) |
+|---|---|---|
+| Données de départ : création, relance, remise à zéro | code 0 | code 0 |
+| Mauvais mot de passe, ou pack en trop | code 1 | code 1 |
+| Scénario C1, C2, C3 rejoué par un navigateur automatique | demande envoyée, état `IN_PROGRESS` affiché | demande envoyée, état `IN_PROGRESS` affiché |
+| Durée d'affichage du message de confirmation (fin du chronomètre) | environ 5 s | environ 5 s |
+
+**Résultat.** Aucune valeur pour l'instant : U1, U2 et U3 seront calculés après les sessions avec des participants (au
+moins 5 par version).
 
 ## Preuves
 
