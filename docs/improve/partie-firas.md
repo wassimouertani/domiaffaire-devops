@@ -14,7 +14,7 @@ membre.
 | 8 Build de production | Famille web : `ng build --configuration production` en échec, 3 budgets de style de composant dépassés (87,74 / 49,20 / 47,15 kB pour 4 kB) | Grosses feuilles importées dans des CSS de composant, recopiées dans chaque composant | Build réussi, 0 erreur de budget, budgets inchangés, bloquant dans le pipeline ; comparaison visuelle faite (API simulée) : 1 régression trouvée (marge des listes de packs) et corrigée, accueil identique à v0 hors police | `feature/8-build-production`, `fix/8-marge-packs` |
 | 2 `any` dans la CI | M4 : 405 `any` dans le client (typescript-eslint `no-explicit-any`, et `grep` du contrat) | Aucune règle de typage automatique (2.1) | `any` et `console` interdits sur toute ligne ajoutée ou modifiée, bloquant dans le pipeline ; total du client publié pour information | `feature/2-eslint-ci` |
 | 15 Conteneurisation | Audit DevOps : aucun Dockerfile ni fichier compose à `v0-baseline`, MongoDB installé à la main ; à la phase Measure, `compose.yaml` ne lançait que v0 | Environnement monté à la main (H6, H7) | `docker compose up --build -d` lance la version actuelle (projet `domiaffaire-app`), v0 reste mesurable par `infra/env/v0.env` ; images multi-étapes : API 754,8 → 241,1 Mo, client 1437,7 → 131,9 Mo ; API sans root | `feature/15-conteneurisation` (PR #72), `feature/15-suite-essais-docs` |
-| 26 Infrastructure as Code | Audit DevOps : aucune description de l'environnement en code ; après l'action 15, une commande différente par environnement et un `.env` à préparer à la main | Environnement monté à la main (H6, H7) | `bash infra/provisionner.sh <environnement>` reconstruit la version actuelle, v0, la mesure et le staging ; vérifié sur un runner GitHub vierge (version actuelle) et en local avec le cache Docker du poste (version actuelle, v0, arrêts) ; essai par un tiers (Wassim) commencé, critère pas encore établi | `feature/26-iac` (PR #82) |
+| 26 Infrastructure as Code | Audit DevOps : aucune description de l'environnement en code ; après l'action 15, une commande différente par environnement et un `.env` à préparer à la main | Environnement monté à la main (H6, H7) | `bash infra/provisionner.sh <environnement>` reconstruit la version actuelle, v0, la mesure et le staging ; vérifié sur un runner GitHub vierge (version actuelle) et en local avec le cache Docker du poste (version actuelle, v0, arrêts) ; essai par un tiers (Wassim) fait : `mesure` en échec sur un écart ISO 5055 gardé tel quel, questions non transmises, critère **non atteint** | `feature/26-iac` (PR #82) |
 
 ## Action 4 : la journalisation de l'API (M3 Analysabilité)
 
@@ -644,8 +644,8 @@ d'erreur de `scripts/preparer-sonarqube.sh`. Vérifié à l'essai 7b : seuls `so
 
 **Limites.**
 - **Pas encore d'essai sur un poste vierge** : les essais sont faits dans le dossier de travail de Firas, avec le
-  cache Docker de son poste. L'essai sur le PC d'un autre membre est celui de l'action 26 : commencé par Wassim
-  (étape 1 réussie, suite en attente, voir « Action 26 »).
+  cache Docker de son poste. L'essai sur le PC d'un autre membre est celui de l'action 26 : fait par Wassim, sur un PC
+  qui avait déjà des images DomiAffaire ; critère non atteint (voir « Action 26 »).
 - Le serveur nginx de l'image du client tourne en root (image `nginx:1.27-alpine` inchangée) : décision de Firas,
   laissé tel quel ; une image `nginx-unprivileged` sur le port 8080 serait la suite.
 - Pas de `.dockerignore` : avec un contexte nommé (`--build-context code=…`), seuls les fichiers lus par les `COPY`
@@ -751,7 +751,8 @@ bash infra/provisionner.sh staging 1.0.120       # images publiées ; sans versi
 | `actuelle --arret` | idem | code 0, 3 s : 3 conteneurs arrêtés et non retirés, 10 volumes `domiaffaire*` toujours là, ports 8080 et 4200 libres | [26-local-3](captures/firas/26-local-3-actuelle-arret.txt) |
 | `v0` | idem | code 0, 49 s (toutes les étapes de build en cache) : `.env` non modifié, conteneurs du projet `domiaffaire` créés, route publique `/api/visitors/packs` en 200, page du client avec `<app-root>` | [26-local-4](captures/firas/26-local-4-v0.txt) |
 | `v0 --arret` | idem | code 0, 8 s : 3 conteneurs arrêtés et non retirés, volumes toujours là, ports libres | [26-local-5](captures/firas/26-local-5-v0-arret.txt) |
-| Essai par un tiers | Wassim, sur son PC, commit `bb037a5` | commencé : étape 1 (clone) réussie ; il a d'abord utilisé le terminal MSYS2 UCRT64, puis Git Bash ; étapes 2 à 7 en attente de ses sorties | [fiche](iac/fiche-essai-tiers.md) |
+| Essai par un tiers | Wassim, sur son PC (Windows 11, Compose 2.27.0-desktop.2, images DomiAffaire déjà présentes), commit `bb037a5`, le soir du 26/12/2026, terminal MSYS2 UCRT64 (bash 5.3.15) ; Firas a conseillé Git Bash, aucun passage à Git Bash n'est visible | clone fait ; `actuelle` (conteneurs démarrés à 21:08, sortie d'origine non gardée) ; compte CLIENT créé à 22:47:39 (nom et prénom non confirmés) ; `actuelle --arret` : « ok     : arrêté » ; `v0` (22:51), contrôlée par `mesure` : « v0 déjà lancée », packs 200, `<app-root>` ; `mesure` : premier lancement refusé (« SONAR_ADMIN_PASSWORD ne suit pas les règles de SonarQube »), relance acceptée et allée au bout (22:56 à 23:12) : « docs/mesures inchangé », puis **ÉCHEC** sur `ISO 5055 valeur retenue` | [fiche](iac/fiche-essai-tiers.md), [26-6](captures/firas/26-6-mesure.txt) (journal partiel) |
+| Relances sur le PC de Wassim | **Claude Code, à la demande de Wassim**, de 23:29 à 23:30, avec le cache Docker du poste | `mesure --arret` code 0 ; `v0` code 0 (packs 200, `<app-root>`) ; `v0 --arret` code 0 ; `actuelle` code 0 (smoke test 4/4), le compte de 22:47:39 toujours en base ; connexion de Wassim à 23:32 (« Login successful ») | [26-7](captures/firas/26-7-arret.txt), [26-5](captures/firas/26-5-v0-relance.txt), [26-5 arrêt](captures/firas/26-5-v0-arret.txt), [26-4](captures/firas/26-4-actuelle-relance.txt) |
 
 **Constat des essais : le second passage recrée `api` et `web`.** Dans l'essai local 2 et dans les runs 51988110646
 et 52000138066 du workflow, `mongo` reste « Running », mais `api` et `web` sont « Recreate ». Les images sont les mêmes
@@ -763,19 +764,41 @@ touché), et le contrôle du workflow (empreinte de `.env`, smoke test) passe. L
 a changé » de l'en-tête du script et de `infra/README.md` était fausse pour `api` et `web` : phrase corrigée (au second
 passage, `api` et `web` peuvent être recréés ; MongoDB et les données sont gardés), comportement inchangé.
 
+**L'écart de l'étape 6 (mesure) chez Wassim.** Les mesures sont allées au bout : « ok     : docs/mesures inchangé »,
+puis « DIFFÉRENT  ISO 5055 valeur retenue », puis « ÉCHEC : au moins une mesure v0 n'est plus identique » (lignes de
+sa première sortie). Les lignes « DIFFÉRENT » du journal sont `S4 npm audit` et `S4 Trivy`, qui sont permises, et `ISO 5055 valeur retenue`, qui ne l'est pas.
+- API : 44 problèmes au lieu de 48 (Fiabilité 42 au lieu de 46) ; client identique (17).
+- Absents : 4 `java:S3655` de `DomiAffaireServiceImpl.java` (lignes 366, 1468, 1483 et 1503). `java:S2259` (36),
+  `java:S2589` (2) et le nombre de lignes de code (5 581) sont les mêmes.
+- Seule la ligne 366 était déjà connue comme variable
+  ([`iso5055-v0.md`](../mesures/v0/iso5055/iso5055-v0.md), [`partie-ines.md`](../control/partie-ines.md) §2.2) ; les
+  3 autres sont nouvelles. **La cause n'est pas prouvée.**
+- Vérifié par Claude, sans Docker : `bilan_mesures`, lancée sur ce journal, rend « ÉCHEC » (code 1) et ne liste que
+  cette ligne.
+
+**Décision de Firas : garder l'échec.** Ni `docs/mesures/v0`, ni `bilan_mesures`, ni la liste des écarts permis ne
+changent : accepter cet écart cacherait une variation qu'on ne sait pas expliquer. **Limite :** cette valeur ISO 5055,
+hors contrat qualité, n'est pas parfaitement reproductible d'une analyse à l'autre. **Suite :** refaire plusieurs
+analyses du même code (`v0-baseline`) et comparer les lignes `java:S3655` trouvées.
+
 **Non vérifié à ce jour** (aucun résultat noté dans le dépôt) :
-- `mesure` et `staging` lancés par le script, ni en local ni dans le workflow ;
+- `staging` lancé par le script, ni en local ni dans le workflow ; `mesure` lancée par le script seulement chez
+  Wassim (en échec), jamais en local par Claude ni dans le workflow ;
+- l'essai du tiers : sortie d'origine de l'étape 2 (smoke test) non gardée ; relance de l'étape 4 et étape 7 faites
+  par Claude Code ; nom et prénom du profil non confirmés ; questions posées non transmises ;
 - `v0` sur un runner : le job v0 du workflow n'a jamais été lancé à la main ;
 - un premier lancement sans cache Docker (poste vierge) : les essais locaux ont réutilisé le cache du poste ;
 - ShellCheck : non installé sur le poste, non lancé.
 
 **Limites.**
-- **Critère pas encore établi :** l'essai du tiers est en cours (1 étape sur 7). Le résultat sera écrit dans la fiche
-  et ici, avec les sorties de Wassim.
-- Wassim connaissait déjà l'environnement Docker de v0 : même réussi, l'essai ne prouve pas que le guide suffit à
+- **Critère non atteint :** l'étape 6 (mesure) est en échec, les questions posées ne sont pas transmises, et la
+  relance de l'étape 4 et l'étape 7 ont été faites par Claude Code, pas par le tiers.
+- Le PC de Wassim n'était pas vierge : des images DomiAffaire étaient déjà là (8, 18 et 26 décembre).
+- Wassim connaissait déjà l'environnement Docker de v0 : même réussi, l'essai ne prouverait pas que le guide suffit à
   quelqu'un qui découvre l'environnement.
-- Le guide ne nomme que Git Bash comme terminal sous Windows. Wassim a commencé dans MSYS2 UCRT64 : l'effet sera noté
-  avec ses sorties.
+- Aide reçue : Firas a conseillé à Wassim d'utiliser Git Bash (que le guide demande déjà) et de passer à l'étape 2.
+  Aucun passage à Git Bash n'est visible : toutes ses commandes, `actuelle --arret` et `mesure` comprises, ont tourné
+  dans MSYS2 UCRT64 (bash 5.3.15). Le terminal n'est donc pas un blocage prouvé.
 - Les 4 environnements utilisent les ports 8080 et 4200 : un seul à la fois.
 - Le pipeline ne reconstruit à chaque PR que la version actuelle. v0 demande un lancement manuel, et la mesure
   (SonarQube et toutes les analyses ; `analyse-wassim.sh` seul a duré 3088 s à l'essai 7b de l'action 15) n'est
