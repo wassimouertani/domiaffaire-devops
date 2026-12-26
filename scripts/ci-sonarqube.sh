@@ -7,7 +7,7 @@
 # point de départ de la PR (merge-base) ; ainsi tout ce que la PR a écrit compte comme nouveau code.
 #
 # SonarQube 26.10.0.133078 doit tourner sur SONAR_HOST_URL (service du job GitHub Actions, ou
-# docker compose --profile sonarqube up -d en local). Étapes :
+# docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d en local). Étapes :
 #   1. préparation du serveur neuf : jeton, profil DomiAffaire (scripts/preparer-sonarqube.sh, SANS_V0=1) ;
 #   2. Quality Gate DomiAffaire créé depuis qualite/quality-gate.json (décrit en code, versionné), avec les
 #      conditions de la partie analysée (la couverture du nouveau code ne concerne que l'API, action 18) ;

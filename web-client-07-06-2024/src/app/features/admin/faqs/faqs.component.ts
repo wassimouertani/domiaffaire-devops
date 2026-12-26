@@ -36,11 +36,7 @@ export class FAQsComponent implements OnInit{
   getAllfaq() {
     this.adminService.getFAQs().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.faq = data;
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

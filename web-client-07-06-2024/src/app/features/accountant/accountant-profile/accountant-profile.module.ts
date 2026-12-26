@@ -6,6 +6,7 @@ import { AccountantProfileComponent } from './accountant-profile.component';
 import { UpdateAccountantProfileComponent } from './update-accountant-profile/update-accountant-profile.component';
 import { AccountantChangePasswordComponent } from './accountant-change-password/accountant-change-password.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import { EnteteProfilComponent } from 'src/app/shared/components/entete-profil/entete-profil.component';
 
 
 @NgModule({
@@ -17,7 +18,8 @@ import { ReactiveFormsModule } from '@angular/forms';
   imports: [
     CommonModule,
     AccountantProfileRoutingModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    EnteteProfilComponent
   ]
 })
 export class AccountantProfileModule { }

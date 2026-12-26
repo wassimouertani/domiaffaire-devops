@@ -93,7 +93,6 @@ export class AccountantChangePasswordComponent {
   }
 
   togglePasswordVisibility(inputId: string) {
-    console.log(this.passwordHidden[inputId]);
     this.passwordHidden[inputId] = !this.passwordHidden[inputId];
     const input = document.getElementById(inputId) as HTMLInputElement;
     if (input) {

@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { ErrorHandler, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { HttpClientModule, HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
@@ -8,6 +8,8 @@ import { LayoutsModule } from './layouts/layouts.module';
 import { DarkModeSwitcherComponent } from './shared/components/dark-mode-switcher/dark-mode-switcher.component';
 import { ToastComponent } from './shared/components/toast/toast.component';
 import { PaginationComponent } from './shared/components/pagination/pagination.component';
+import { GestionnaireErreursGlobal } from './core/erreurs/gestionnaire-erreurs-global';
+import { ServeurInjoignableInterceptor } from './core/erreurs/serveur-injoignable.interceptor';
 
 
 @NgModule({
@@ -24,6 +26,10 @@ import { PaginationComponent } from './shared/components/pagination/pagination.c
     HttpClientModule,
     LayoutsModule,
     
+  ],
+  providers: [
+    { provide: ErrorHandler, useClass: GestionnaireErreursGlobal },
+    { provide: HTTP_INTERCEPTORS, useClass: ServeurInjoignableInterceptor, multi: true },
   ],
   bootstrap: [AppComponent],
 })

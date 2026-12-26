@@ -15,6 +15,8 @@ fait côté DevOps et côté Qualité, et la preuve dans le dépôt. Une action 
 | 17 Contrôles de sécurité absents du pipeline | S3 et S4 mesurés à la main seulement | Aucun contrôle de sécurité automatique | 2 jobs bloquants à chaque PR et chaque lundi (0 secret, total S4 = 0, 0 sans délai) | `feature/17-devsecops` |
 | 29 Supervision | aucun endpoint de santé, aucun smoke test | Mise en service manuelle, sans vérification | `/actuator/health` (MongoDB comprise) ; smoke test 4 contrôles, code 1 si l'application ne répond pas | `feature/29-supervision` |
 | 16 Livraison manuelle | DORA : ≈ 1 mise en service / mois, délai médian ≈ 2 semaines (estimé) | Aucun déploiement automatisé ni staging (H7) | Images versionnées sur GHCR, déploiement + smoke test à chaque fusion sur `main` ; retour arrière en 1 commande | `feature/16-deploiement-continu` |
+| 25 Sessions de qualité en usage | U1 : 91 % ; U2 et U3 sans valeur v0 | Pas d'environnement stable (H7) | Sessions prêtes : mêmes données de départ et même scénario sur v0 et v1 ; U1 v1, U2 et U3 **non mesurés** (réponses reçues non vérifiées, données à titre indicatif) | `feature/25-sessions-usage` |
+| 30 Documentation absente | Seulement le README par défaut d'Angular | Développeur seul, aucune documentation (H1) | `README.md` du projet, commandes rejouées depuis un clone neuf | `feature/30-readme` |
 
 ## Action 9 : le code d'inscription comptable (S3)
 
@@ -303,7 +305,8 @@ CVE publiée sur une dépendance déjà présente n'était vue qu'à la mesure s
 - Le contrôle S4 dépend de services en ligne (base Trivy, registre npm, Maven Central, alertes GitHub). En cas de
   panne, il échoue au lieu de passer.
 - Le lancement du lundi teste `develop` seulement ; `main` est contrôlé à chaque fusion.
-- Rendre les 2 jobs **obligatoires** sur `develop` et `main` se fait dans les règles du dépôt GitHub, après la fusion.
+- Les 2 jobs sont **obligatoires** depuis le 26/12/2026 : règles `protect-develop` et `protect-main` du dépôt GitHub,
+  10 contrôles exigés au lieu de 8 (capture `17-4`).
 
 ## Action 29 : l'endpoint de santé et le smoke test (supervision)
 
@@ -402,8 +405,8 @@ pas d'environnement de staging, pas de script de déploiement. DORA v0 (estimé,
 - Les 4 métriques DORA v1 se calculent sur des traces (déploiements de l'environnement `staging`, historique Git) et
   non plus sur un témoignage, avec les définitions de `docs/mesures/v0/dora.md` (section 5). Valeurs v1 : clôture.
 
-**Résultat.** Vérifié le 18/12/2026 sur le poste de développement, images construites par
-`scripts/construire-images.sh`, `DEPLOY_PULL=non` (pas encore de version publiée).
+**Résultat.** Sur le poste de développement le 18/12/2026, images construites par
+`scripts/construire-images.sh`, `DEPLOY_PULL=non` (avant la première version publiée) :
 
 | Contrôle | v0 | Branche de l'action |
 |---|---|---|
@@ -415,6 +418,16 @@ pas d'environnement de staging, pas de script de déploiement. DORA v0 (estimé,
 | Version absente du registre / `JWT_SECRET` absent | - | arrêt avant tout démarrage, code 1 |
 | Déploiement à chaque fusion sur `main` | ≈ 1 / mois, à la main | automatique, après les 5 stages et la sécurité |
 
+Pipeline (GitHub Actions) et poste, après la première livraison `develop` → `main` (PR #69, 26/12/2026) :
+
+| Contrôle | Résultat |
+|---|---|
+| Essai du déploiement sur la PR de l'action (job « Essai », sans publication) | vert, 4 min 26 s (images construites, déployées, smoke test 4 / 4) |
+| Pipeline `ci` n° 120 sur `main` (commit `4617fab`) | succès, 11 min 38 s ; « Images » 4 min 6 s, « Déploiement » 42 s |
+| Images publiées sur GHCR | `domiaffaire-api` et `domiaffaire-web`, étiquettes `1.0.120` et `4617fab`, paquets publics |
+| Environnement GitHub `staging` | 1 déploiement enregistré (26/12/2026, commit `4617fab`) |
+| Même version sur le poste (`bash scripts/deploy.sh 1.0.120`, images téléchargées depuis GHCR) | smoke test 4 / 4, code 0 (API joignable après 8 s) |
+
 **Limites.**
 - Le staging du pipeline vit le temps du job : il prouve que la version démarre et répond, il ne reste pas en ligne.
   Le staging durable est le poste de l'équipe, mis à jour par la même commande.
@@ -422,7 +435,91 @@ pas d'environnement de staging, pas de script de déploiement. DORA v0 (estimé,
   machine du navigateur, ports 8080 et 4200. Une seule de ces deux applications à la fois : v0 (`compose.yaml`) ou
   staging.
 - L'image du client est construite en configuration « development » tant que le build de production échoue (action 8).
-- Les paquets GHCR d'un compte personnel sont privés à leur création : les rendre publics est un réglage du dépôt.
+- Les paquets GHCR d'un compte personnel sont privés à leur création : ils ont été rendus publics à la main
+  (réglage du paquet), une seule fois.
+
+## Action 25 : les sessions de qualité en usage (U1, U2, U3)
+
+**Défaut.** Au questionnaire de v0, U1 = 91 % (32 / 35), mais U2 (temps de C2) et U3 (SUS) n'ont aucune valeur : le
+temps et le SUS standard n'étaient pas dans le formulaire. Cause : pas d'environnement stable pour des sessions
+comparables (H7). Le protocole et le calcul viennent de `docs/improve/partie-ines.md` ; cette partie prépare et mène
+les sessions.
+
+**DevOps (environnements comparables, décrits en code).**
+- v0 : `docker compose --env-file .env --env-file infra/env/v0.env up --build -d` (code du tag `v0-baseline` ;
+  depuis l'action 15, `docker compose up` seul lance la version actuelle). v1 : la version publiée par le pipeline, déployée par
+  `scripts/deploy.sh <version>` (action 16).
+- `scripts/donnees-demo.sh v0|staging` met les mêmes données de départ sur les deux : 1 administrateur, 3 packs,
+  4 questions fréquentes. Une base neuve n'a aucun pack, donc aucune demande de domiciliation n'est possible. Le script
+  peut être relancé sans créer de doublon, et sort en code 1 si le contenu n'est pas exactement celui des sessions.
+- Mot de passe de l'administrateur lu dans l'environnement (`ADMIN_PASSWORD`), jamais dans le dépôt.
+
+**Qualité (Utilisabilité : efficacité, efficience, satisfaction).**
+- Un seul scénario pour tous (`fiche-participant.md`) : société en cours de création, 3 documents fictifs, pack
+  Business. Le formulaire demande de 2 à 6 documents selon la forme juridique : sans ce choix fixe, U2 comparerait des
+  demandes différentes.
+- `fiche-observateur.md` : quand une tâche est réussie, ce qui compte comme une aide, début et fin du chronomètre.
+- SUS standard de Brooke, dans sa version française validée (Gronier et Baudet, 2021).
+
+**Contrôle avant les sessions** (26/12/2026, copies isolées de v0 et de la version `1.0.120`) :
+
+| Contrôle | v0 | v1 (`1.0.120`) |
+|---|---|---|
+| Données de départ : création, relance, remise à zéro | code 0 | code 0 |
+| Mauvais mot de passe, ou pack en trop | code 1 | code 1 |
+| Scénario C1, C2, C3 rejoué par un navigateur automatique | demande envoyée, état `IN_PROGRESS` affiché | demande envoyée, état `IN_PROGRESS` affiché |
+| Durée d'affichage du message de confirmation (fin du chronomètre) | environ 5 s | environ 5 s |
+
+**Résultat : U1 v1, U2 et U3 ne sont pas mesurés au sens du contrat.** Le 26/12/2026, 7 réponses ont été reçues par le
+formulaire (4 pour v0, 3 pour v1). Elles ne suffisent pas pour conclure :
+- moins de 5 participants par version, le minimum du protocole ;
+- aucune trace des sessions n'est disponible (demandes créées dans l'application, fiches de l'observateur), et les 7
+  réponses ont été saisies en 10 minutes : le déroulement des sessions n'a pas pu être vérifié ;
+- 1 réponse v0 est la copie exacte d'une réponse v1 : écartée ;
+- 2 temps de C2 (3 s et 4 s) sont impossibles : écartés.
+
+Valeurs calculées par `scripts/qualite_usage.py` sur les 6 réponses restantes, **à titre indicatif, non retenues pour le
+contrat** :
+
+| Mesure | v0 (3 réponses) | v1 (3 réponses) | Seuil v1 | Lecture |
+|---|---|---|---|---|
+| U1, tâches réussies sans aide | 88,9 % (8 / 9) | 88,9 % (8 / 9) | ≥ 78 % | au-dessus du seuil, sans évolution |
+| U2, temps de C2 | 1 temps valide (124 s) | 2 temps valides (196 s et 110 s) | pas de hausse significative | test impossible |
+| U3, score SUS moyen | 53,3 | 66,7 | ≥ 68, sans baisse significative | sous le seuil ; pas de baisse significative (p = 0,81) |
+
+**Interprétation.** La seule valeur vérifiée reste U1 v0 = 91 % (32 / 35, questionnaire de la phase Define, 8 répondants).
+Nous ne concluons donc pas sur l'évolution de l'utilisabilité entre v0 et v1. L'environnement, les données de départ, le
+scénario et le calcul sont prêts : il reste à refaire les sessions avec 5 personnes par version, une fiche
+d'observateur par personne, et la base de chaque version gardée comme preuve.
+
+## Action 30 : le README du projet
+
+**Défaut.** À v0, la seule documentation est le README par défaut d'Angular CLI (`docs/audit-devops.md`) : un nouveau
+membre ne peut pas démarrer seul. Cause : un seul développeur, aucune documentation (H1).
+
+**DevOps (mise en route reproductible).**
+- `README.md` à la racine : but, technologies, prérequis, démarrage en 3 étapes, développement local, tests, Docker
+  Compose, pipeline, déploiement et retour arrière, règles de branches, pannes fréquentes.
+- Il dit ce que lance chaque fichier Compose : `compose.yaml` = version actuelle (v0 avec
+  `infra/env/v0.env`), `compose.staging.yaml` par `scripts/deploy.sh` = version publiée.
+
+**Qualité (Maintenabilité durable, §5.4).**
+- Les seuils bloquants du Quality Gate et les contrôles de sécurité sont expliqués, avec un lien vers le fichier
+  versionné qui fait foi : un membre comprend pourquoi sa PR est refusée.
+- Les règles de contribution (tests dans la même PR, relecture, seuils) gardent la qualité après le projet.
+
+**Résultat** (26/12/2026, clone neuf de `develop` avec le nouveau README) :
+
+| Contrôle | Résultat |
+|---|---|
+| Étape 1 (`.env`, clé tirée au hasard) | configuration de `compose.staging.yaml` acceptée avec `.env` seul |
+| `./mvnw verify` | 215 tests unitaires et 53 d'intégration, 0 échec, 1 min |
+| `./mvnw spring-boot:run` | santé `UP` (ports changés pour l'essai) |
+| `npm ci --legacy-peer-deps`, puis `npm start` | client servi (port changé pour l'essai) |
+| Liens et ancres du README | 0 lien cassé vers un fichier du dépôt |
+
+**Limite.** Ces commandes ont été rejouées sur le poste de développement, où les outils sont déjà installés. L'essai
+par un autre membre, sur son poste et avec le README seul, reste à faire.
 
 ## Preuves
 

@@ -1,0 +1,45 @@
+<div class="intro-y box mt-5">
+  <div class="relative flex items-center p-5">
+    <div class="w-12 h-12 image-fit">
+      <img
+        *ngIf="profil"
+        alt="user image"
+        class="rounded-full"
+        [src]="'data:image/png;base64,' + profil.image"
+      />
+    </div>
+    <div class="ml-4 mr-auto">
+      <div class="font-medium text-base">
+        {{ profil?.firstName }} {{ profil?.lastName }}
+      </div>
+      <div class="text-slate-500">{{ profil?.role }}</div>
+    </div>
+  </div>
+  <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+    <a
+      class="flex items-center text-primary font-medium"
+      [routerLink]="'/' + espace + '/profile'"
+    >
+      <i class="fas fa-user w-4 h-4 mr-2"></i> View Profile
+    </a>
+  </div>
+  <div class="p-5 border-t border-slate-200/60 dark:border-darkmode-400">
+    <a class="flex items-center" [routerLink]="'/' + espace + '/' + autreLien.page">
+      <i class="fas fa-lock w-4 h-4 mr-2"></i> {{ autreLien.texte }}
+    </a>
+  </div>
+  <div
+    class="p-5 border-t border-slate-200/60 dark:border-darkmode-400 flex"
+  >
+    <button type="button" class="btn btn-primary py-1 px-2">
+      Delete account
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary py-1 px-2 ml-auto"
+      (click)="deconnexion.emit()"
+    >
+      <i class="fas fa-sign-out-alt mr-2"></i> logout
+    </button>
+  </div>
+</div>

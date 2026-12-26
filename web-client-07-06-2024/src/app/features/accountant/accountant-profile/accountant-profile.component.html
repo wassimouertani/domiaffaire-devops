@@ -14,6 +14,7 @@
           class="w-20 h-20 sm:w-24 sm:h-24 flex-none lg:w-32 lg:h-32 image-fit relative"
         >
           <img
+            *ngIf="accountant"
             alt="User image"
             class="rounded-full"
             [src]="'data:image/png;base64,'+accountant.image"
@@ -23,9 +24,9 @@
           <div
             class="w-24 sm:w-40 truncate sm:whitespace-normal font-medium text-lg"
           >
-            {{accountant.firstName }} {{accountant.lastName}}
+            {{accountant?.firstName }} {{accountant?.lastName}}
           </div>
-          <div class="text-slate-500">{{accountant.userRole.toUpperCase()}}</div>
+          <div class="text-slate-500">{{accountant?.userRole?.toUpperCase()}}</div>
         </div>
       </div> 
       <div
@@ -38,10 +39,10 @@
           class="flex flex-col justify-center items-center lg:items-start mt-4"
         >
           <div class="truncate sm:whitespace-normal flex items-center">
-            <i class="fas fa-envelope w-4 h-4 mr-2"></i> {{accountant.email}}
+            <i class="fas fa-envelope w-4 h-4 mr-2"></i> {{accountant?.email}}
           </div>
           <div class="truncate sm:whitespace-normal flex items-center mt-3">
-            <i class="fas fa-phone w-4 h-4 mr-2"></i> {{accountant.phoneNumber}}
+            <i class="fas fa-phone w-4 h-4 mr-2"></i> {{accountant?.phoneNumber}}
           </div>
           
         </div>

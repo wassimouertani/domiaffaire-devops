@@ -80,15 +80,11 @@ export class BlogsComponent implements OnInit {
   getAllBlogs() {
     this.adminService.getAdminBlogs().subscribe({
       next: (data: any) => {
-        console.log(data);
         // this.Blogs = data;
         this.Blogs = data.map((item: any) => ({
           ...item,
           createdAt: item.createdAt ? this.parseSentDate(item.createdAt) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

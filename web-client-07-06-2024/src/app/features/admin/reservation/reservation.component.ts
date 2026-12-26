@@ -20,16 +20,12 @@ export class ReservationComponent implements OnInit {
   getReservations() {
     this.adminService.getReservations().subscribe({
       next: (data: any) => {
-        console.log(data)
         this.reservations = data.map((item: any) => ({
           ...item,
           createdAt: item.createdAt ? this.parseSentDate(item.createdAt) : null,
           dateBegining: item.dateBegining ? this.parseOtherDate(item.dateBegining) : null,
           dateEnding: item.dateEnding ? this.parseOtherDate(item.dateEnding) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, Renderer2 } from '@angular/core';
 import {
   FormBuilder,
@@ -102,10 +101,8 @@ export class LoginComponent implements OnInit {
     }
   }
   onSubmit(): void {
-    console.log(this.signinForm.value);
     this.authService.login(this.signinForm.value).subscribe({
       next: (success: boolean) => {
-        console.log(success)
         if (success) {
           this.router.navigate([this.receivedUrl]);
           this.toastService.showToast('success', 'Login successful');

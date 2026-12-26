@@ -79,15 +79,11 @@ export class AccountantBlogsComponent  implements OnInit {
   getAllBlogs() {
     this.accountantService.getAccountantBlogs().subscribe({
       next: (data: any) => {
-        console.log(data);
         // this.Blogs = data;
         this.Blogs = data.map((item: any) => ({
           ...item,
           createdAt: item.createdAt ? this.parseSentDate(item.createdAt) : null,
         }));
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

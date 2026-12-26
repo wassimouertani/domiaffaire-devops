@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, Renderer2 } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { DarkModeService } from 'src/app/core/services/dark-mode.service';
@@ -8,6 +7,7 @@ import { VisitorsService } from 'src/app/core/services/visitors.service';
   selector: 'app-home',
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
+  host: { class: 'theme-accueil' }, // thème global limité à ce composant (src/theme-accueil.scss)
 })
 export class HomeComponent implements OnInit {
   carouselItems = [
@@ -61,7 +61,6 @@ export class HomeComponent implements OnInit {
   getPacks() {
     this.visitorService.getPacks().subscribe({
       next: (data: any) => {
-        console.log(data);
         this.packs = data.map((pack: any) => {
           return {
             ...pack,
@@ -71,9 +70,6 @@ export class HomeComponent implements OnInit {
               .filter((item: string) => item),
           };
         });
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }

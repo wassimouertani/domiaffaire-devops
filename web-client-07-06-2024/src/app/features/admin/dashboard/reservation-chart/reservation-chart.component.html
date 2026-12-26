@@ -1,7 +1,7 @@
 <div style="display: block;">
         <h2 class="chart-title">Classification des équipements requis pour les réservations de salles</h2>
 
-    <canvas baseChart
+    <canvas baseChart *ngIf="polarAreaChartData.length"
             [data]="polarAreaChartData"
             [labels]="polarAreaChartLabels"
             [chartType]="polarAreaChartType"

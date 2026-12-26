@@ -1,12 +1,19 @@
-# Environnement de mesure v0 : API + client web + MongoDB, construits depuis le tag v0-baseline (code non modifié).
+# DomiAffaire : API + client web + MongoDB (avec un volume pour les données), énoncé §4.4, action 15.
 #
-#   docker compose up --build        ->  client http://localhost:4200 , API http://localhost:8080
+#   Version actuelle (code de ce dépôt) :
+#     docker compose up --build -d
+#   v0, environnement de mesure (code du tag v0-baseline, jamais modifié) :
+#     docker compose --env-file .env --env-file infra/env/v0.env up --build -d
+#   Les deux : client http://localhost:4200 , API http://localhost:8080 (un seul des deux à la fois, comme le
+#   staging de compose.staging.yaml : le client appelle l'API sur http://localhost:8080, adresse écrite dans son code).
 #
-# Variables : voir .env.example (JWT_SECRET obligatoire, jamais dans le dépôt).
-# Par défaut, le code est pris sur GitHub au tag v0-baseline (marche sur un poste vierge).
-# Pour construire depuis le worktree local ../v0 : V0_API=../v0/api et V0_WEB=../v0/web-client-07-06-2024 dans .env.
+# Variables : voir .env.example (JWT_SECRET obligatoire, jamais dans le dépôt). Paramètres de v0, sans secret :
+# infra/env/v0.env (code pris sur GitHub au tag v0-baseline, build « development », image jammy, projet « domiaffaire »).
+# Projets compose distincts : « domiaffaire-app » ici, « domiaffaire » pour v0 (COMPOSE_PROJECT_NAME de
+# infra/env/v0.env, qui passe avant « name: »). Conteneurs, réseau et volumes séparés : la base de v0
+# (volume domiaffaire_mongo-data) n'est jamais partagée avec la version actuelle (domiaffaire-app_mongo-data).
 
-name: domiaffaire
+name: domiaffaire-app
 
 services:
   mongo:
@@ -21,15 +28,20 @@ services:
 
   api:
     build:
-      context: ./docker/v0/api
+      context: ./docker/api
       additional_contexts:
-        code: ${V0_API:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:api}
+        code: ${CODE_API:-./api}
+      args:
+        IMAGE_JRE: ${IMAGE_JRE:-eclipse-temurin:17-jre-alpine}   # image d'exécution (docker/api/Dockerfile)
     environment:
-      SPRING_DATA_MONGODB_HOST: mongo
+      SPRING_MONGODB_HOST: mongo        # Spring Boot 4 (version actuelle)
+      SPRING_DATA_MONGODB_HOST: mongo   # Spring Boot 3.1 (v0) ; chaque version ignore la variable de l'autre
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant (voir .env.example)}
       LINK: ${LINK:-factice}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-factice}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-factice}
+      ACCOUNTANT_SIGNUP_CODE: ${ACCOUNTANT_SIGNUP_CODE:-}   # vide : toute inscription comptable est refusée
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:4200}
     ports:
       - "8080:8080"
     depends_on:
@@ -38,16 +50,19 @@ services:
 
   web:
     build:
-      context: ./docker/v0/web
+      context: ./docker/web
       additional_contexts:
-        code: ${V0_WEB:-https://github.com/wassimouertani/domiaffaire-devops.git#v0-baseline:web-client-07-06-2024}
+        code: ${CODE_WEB:-./web-client-07-06-2024}
+      args:
+        NG_CONFIG: ${NG_CONFIG:-production}   # configuration du build Angular (docker/web/Dockerfile)
     ports:
       - "4200:80"
     depends_on:
       - api
 
-  # SonarQube de mesure (même version pour v0 et v1), avec sa base PostgreSQL 17.
-  #   docker compose --profile sonarqube up -d      ->  http://localhost:9000
+  # SonarQube de mesure (même version pour v0 et v1), avec sa base PostgreSQL 17. Dans le projet de v0, pour garder
+  # ses volumes (domiaffaire_sonarqube-data...) :
+  #   docker compose --env-file .env --env-file infra/env/v0.env --profile sonarqube up -d   ->  http://localhost:9000
   # Pas démarré par « docker compose up » (profil). Au premier lancement : importer le profil DomiAffaire
   # (XML dans docs/mesures/v0/sonarqube/), créer un jeton, puis lancer les analyses (voir docs/mesures/v0/README.md).
   sonar-db:
@@ -82,9 +97,13 @@ services:
       sonar-db:
         condition: service_healthy
 
-  # Refaire toutes les mesures v0 : docker compose run --rm analyse
-  # (un seul script : docker compose run --rm analyse scripts/analyse-wassim.sh)
+  # Refaire toutes les mesures v0 (v0 lancée avec la commande du haut) :
+  #   docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse
+  # (un seul script : … run --rm analyse scripts/analyse-wassim.sh)
   # Pas démarré par « docker compose up » (profil). SonarQube : service ci-dessus (profil sonarqube, port 9000).
+  # Sans infra/env/v0.env, API_URL vise une adresse qui n'existe pas (.invalid, RFC 2606) : les tests HTTP sur l'API
+  # sont sautés au lieu de viser l'API de la version actuelle (service « api » de ce projet) ; on ne mesure jamais
+  # la mauvaise version. Sur un poste vierge, « docker compose run --rm analyse » démarre toujours (énoncé §2.4).
   analyse:
     profiles: ["analyse"]
     build: ./docker/analyse
@@ -99,7 +118,7 @@ services:
       SONAR_ADMIN_PASSWORD: ${SONAR_ADMIN_PASSWORD:-}
       SONAR_HOST_URL: ${SONAR_HOST_URL:-http://host.docker.internal:9000}
       JWT_SECRET: ${JWT_SECRET:-}
-      API_URL: ${API_URL:-http://api:8080}
+      API_URL: ${API_URL:-http://v0-non-lancee.invalid:8080}   # http://api:8080 dans infra/env/v0.env
       TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
     extra_hosts:
       - "host.docker.internal:host-gateway"

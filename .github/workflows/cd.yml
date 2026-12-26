@@ -17,8 +17,8 @@ on:
       - scripts/deploy.sh
       - scripts/construire-images.sh
       - scripts/smoke-test.sh
-      - docker/v0/api/**
-      - docker/v0/web/**
+      - docker/api/**
+      - docker/web/**
       - .github/workflows/cd.yml
 
 permissions:

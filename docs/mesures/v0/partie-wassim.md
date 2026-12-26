@@ -9,9 +9,10 @@ Détails et fichiers bruts :
 - DORA : `dora.md`
 - Défaut « erreur à l'envoi de la demande de domiciliation » : `defauts/defaut-envoi-domiciliation-v0.md`
 
-Pour tout refaire : `docker compose run --rm analyse scripts/analyse-wassim.sh`. À la fin, le script compare chaque
+Pour tout refaire : `docker compose --env-file .env --env-file infra/env/v0.env run --rm analyse scripts/analyse-wassim.sh`
+(commande depuis l'action 15). À la fin, le script compare chaque
 chiffre avec les fichiers de ce dossier et écrit « identique » ou « DIFFÉRENT ». La partie CWE-798 demande
-`SONAR_TOKEN`, et les tests HTTP S3 demandent l'API lancée (`docker compose up -d`) et `JWT_SECRET`.
+`SONAR_TOKEN`, et les tests HTTP S3 demandent l'API v0 lancée (`docker compose --env-file .env --env-file infra/env/v0.env up -d`) et `JWT_SECRET`.
 
 ## Lignes pour le tableau du README
 
@@ -73,4 +74,4 @@ chaque membre avec des outils à version fixe.
   configuration `development`.
 - **`npm ci` :** il échoue sans `--legacy-peer-deps` (déjà signalé par Ines) ; c'est écrit dans le Dockerfile du client.
 - **Service `analyse` :** SonarQube tourne à part (port 9000) ; passer `SONAR_TOKEN` et, pour les tests HTTP,
-  lancer d'abord `docker compose up -d`.
+  lancer d'abord v0 (`docker compose --env-file .env --env-file infra/env/v0.env up -d`, commande depuis l'action 15).

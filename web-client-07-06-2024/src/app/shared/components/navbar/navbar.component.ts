@@ -86,8 +86,9 @@ export class NavbarComponent implements OnInit {
             this.isAdmin = false;
             this.cdr.detectChanges();
           },
-          error: (err) => {
-            console.error('Error getting client data', err);
+          error: () => {
+            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
+            // global afficherait son toast en plus de celui de la page.
           },
         });
       } else if (this.authService.LoggedInAccountant()) {
@@ -98,8 +99,9 @@ export class NavbarComponent implements OnInit {
             this.isAdmin = false;
             this.cdr.detectChanges();
           },
-          error: (err) => {
-            console.error('Error getting accountant data', err);
+          error: () => {
+            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
+            // global afficherait son toast en plus de celui de la page.
           },
         });
       } else if (this.authService.LoggedInAdmin()) {
@@ -110,8 +112,9 @@ export class NavbarComponent implements OnInit {
             this.isAdmin = true;
             this.cdr.detectChanges();
           },
-          error: (err) => {
-            console.error('Error getting admin data', err);
+          error: () => {
+            // Vide exprès : l'en-tête est chargé sur chaque page ; sans cette branche, le gestionnaire d'erreurs
+            // global afficherait son toast en plus de celui de la page.
           },
         });
       }

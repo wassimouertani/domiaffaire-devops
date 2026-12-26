@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -42,10 +41,8 @@ export class AuthAdminComponent {
     });
   }
   onSubmit(): void {
-    console.log(this.signinForm.value);
     this.authService.login(this.signinForm.value).subscribe({
       next: (success: boolean) => {
-        console.log(success)
         if (success) {
           this.router.navigate([this.receivedUrl]);
           this.toastService.showToast('success', 'Login successful');

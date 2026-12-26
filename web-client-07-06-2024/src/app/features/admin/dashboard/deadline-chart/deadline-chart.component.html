@@ -1,6 +1,6 @@
 <div style="display: block;">
         <h2 class="chart-title">Classification des délais avant alerte d'échéance</h2>
-    <canvas baseChart
+    <canvas baseChart *ngIf="lineChartData.length"
             [datasets]="lineChartData"
             [labels]="lineChartLabels"
             [options]="lineChartOptions"

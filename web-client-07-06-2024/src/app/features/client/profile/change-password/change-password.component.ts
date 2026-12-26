@@ -66,14 +66,12 @@ export class ChangePasswordComponent implements OnInit {
         .changeClientPassword(this.clientId, this.chnagePswdForm.value)
         .subscribe({
           next: (data: any) => {
-            console.log(data);
             this.toastService.showToast(
               'success',
               'Password has been changed successfully'
             );
           },
           error: (err: HttpErrorResponse) => {
-            console.log(err);
             if (err.error != null) {
               let errorMessage = 'An error occurred: ';
               for (const key in err.error) {
@@ -92,7 +90,6 @@ export class ChangePasswordComponent implements OnInit {
   }
 
   togglePasswordVisibility(inputId: string) {
-    console.log(this.passwordHidden[inputId]);
     this.passwordHidden[inputId] = !this.passwordHidden[inputId];
     const input = document.getElementById(inputId) as HTMLInputElement;
     if (input) {

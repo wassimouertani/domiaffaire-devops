@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AdminService } from 'src/app/core/services/admin.service';
 import { gantt } from 'dhtmlx-gantt';
@@ -61,9 +60,6 @@ export class DeadlinesComponent implements OnInit {
           };
         });
         gantt.parse({ data: this.deadlines });
-      },
-      error: (err: HttpErrorResponse) => {
-        console.log(err);
       },
     });
   }
