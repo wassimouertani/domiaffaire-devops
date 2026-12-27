@@ -1,6 +1,8 @@
 # Re-mesure v1 (phase Control, §5.2) avec les mêmes outils et réglages que v0 :
 #   - Ines : M5, S1, S2 et ISO 5055 (scripts/mesure-v1-ines.sh) ;
-#   - Wassim : S3 et S4 (scripts/mesure-v1-wassim.sh), puis DORA (scripts/dora.py).
+#   - Wassim : S3 et S4 (scripts/mesure-v1-wassim.sh), puis DORA (scripts/dora.py) ;
+#   - Rihab : M1, M2 et famille orientée objet CK (scripts/mesure-v1-rihab.sh) ; ce job mesure toujours le tag v1-final
+#     (sauf lancement à la main), v0-baseline étant analysée d'abord pour contrôler la méthode.
 # Tableaux v0 -> v1 -> seuil dans le résumé du run et dans les artefacts.
 #   - push du tag v1-final : mesure officielle ;
 #   - lancement à la main (onglet Actions, « Run workflow ») : essai sur un commit ou une branche ;
@@ -22,6 +24,8 @@ on:
       - scripts/mesure-v1-wassim.sh
       - scripts/mesure_v1_resume_wassim.py
       - scripts/dora.py
+      - scripts/mesure-v1-rihab.sh
+      - scripts/analyse-rihab.sh
 
 permissions:
   contents: read
@@ -148,4 +152,52 @@ jobs:
         with:
           name: mesure-${{ needs.mesure-ines.outputs.version }}-wassim
           path: analyse-sortie/wassim-${{ needs.mesure-ines.outputs.version }}/
+          if-no-files-found: ignore
+
+  mesure-rihab:
+    name: "Mesure v1 : M1, M2, CK (Rihab)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      sonarqube:
+        image: sonarqube:26.10.0.133078-community
+        ports: ["9000:9000"]
+        env: { SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      - uses: actions/cache@v4
+        with: { path: ~/.m2/wrapper, key: "maven-wrapper-${{ hashFiles('api/.mvn/wrapper/maven-wrapper.properties') }}" }
+      - name: Maven du wrapper (3 essais si Maven Central refuse)
+        working-directory: api
+        run: for i in 1 2 3; do ./mvnw -B -v > /dev/null && exit 0; echo "essai $i refusé, nouvel essai dans 30 s"; sleep 30; done; exit 1
+      - name: Commit mesuré
+        id: cible
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then r="${{ inputs.ref }}"; else r=v1-final; fi
+          # Une branche n'existe ici que sous origin/ ; un commit ou un tag se donne tel quel.
+          git rev-parse -q --verify "$r^{commit}" > /dev/null || r="origin/$r"
+          echo "ref=$r" >> "$GITHUB_OUTPUT"
+      - name: M1, M2 et CK, mêmes outils que v0
+        env:
+          REF: ${{ steps.cible.outputs.ref }}
+          SORTIE: ${{ github.workspace }}/analyse-sortie/rihab-v1
+        run: bash scripts/mesure-v1-rihab.sh
+      - name: Résumé du run
+        if: always()
+        run: |
+          d=analyse-sortie/rihab-v1
+          {
+            echo "## Mesure v1 de Rihab : ${{ steps.cible.outputs.ref }} ($(cat "$d/commit.txt" 2>/dev/null || echo '?'))"
+            for f in "$d"/sonarqube/resume-rihab-*.txt "$d"/oo/ck-stats-*.txt; do
+              [ -f "$f" ] && { echo; echo "### $(basename "$f")"; echo '```'; cat "$f"; echo '```'; }
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mesure-v1-rihab
+          path: analyse-sortie/rihab-v1/
           if-no-files-found: ignore
