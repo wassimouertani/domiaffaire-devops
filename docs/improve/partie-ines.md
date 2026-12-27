@@ -99,7 +99,7 @@ appliquée par le pipeline, et par la re-mesure v1 avec le même fichier.
 **Qualité.** Protocole des sessions (`docs/improve/qualite-usage/protocole.md`) et calcul
 (`scripts/qualite_usage.py` : U1, score SUS, tests t de Welch unilatéraux, α = 0,05).
 **DevOps.** Les deux environnements de mesure sont décrits en code : v0 = `docker compose up --build` (tag
-`v0-baseline`), v1 = staging de l'action 16. Les sessions avec des participants restent à faire.
+`v0-baseline`), v1 = staging de l'action 16. Résultats : `docs/improve/partie-wassim.md`, action 25.
 
 ## Preuves
 

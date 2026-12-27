@@ -1,0 +1,1 @@
+{"component":{"key":"domiaffaire-web-v1","name":"domiaffaire-web-v1","qualifier":"TRK","measures":[{"metric":"new_lines","period":{"index":1,"value":"670"}},{"metric":"new_duplicated_lines_density","period":{"index":1,"value":"0.89552","bestValue":false}},{"metric":"new_duplicated_lines","period":{"index":1,"value":"6","bestValue":false}}]}}
