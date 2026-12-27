@@ -3,8 +3,9 @@
 La phase Control vérifie que l'amélioration tient : des verrous empêchent le retour en arrière, puis les mesures v0 sont
 refaites avec les mêmes outils. Cette partie couvre S3 (Authenticité), S4 (Résistance) et les 4 indicateurs DORA.
 
-**Commit mesuré : `799eaec` (`develop`), le 26/12/2026, avant le tag `v1-final`.** Toutes les actions de Wassim qui changent
-le code sont dans ce commit. Le workflow `mesure-v1` refait la même mesure au push du tag `v1-final`.
+**Commit mesuré : le tag `v1-final` (`a9c3044`), le 26/12/2026.** La mesure a été lancée par le push du tag : workflow
+`mesure-v1`, run [52025224059](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/52025224059). Une première mesure avait été faite sur `799eaec`, avant le tag : les
+valeurs de S3 et S4 sont les mêmes. Seules les valeurs DORA ont changé, car il y a eu 2 livraisons de plus.
 
 ## 1. Ce qui empêche le retour en arrière
 
@@ -29,7 +30,7 @@ de 0 à 1 sans que personne ne le voie : c'est la différence entre une mesure f
 26.10.0.133078, et le même calcul (`scripts/s4_cvss9.py`). Les scripts s'arrêtent si une de ces versions est
 différente. Les différences voulues sont écrites en tête de `scripts/mesure-v1-wassim.sh`.
 
-**Comment la rejouer.** `REF=799eaec DATE_MESURE=2026-12-26 bash scripts/mesure-v1-wassim.sh`, ou le workflow `mesure-v1`.
+**Comment la rejouer.** `DATE_MESURE=2026-12-26 bash scripts/mesure-v1-wassim.sh`, ou le workflow `mesure-v1`.
 Les bases de vulnérabilités changent chaque jour : un rejeu plus tard peut trouver de nouvelles alertes sur le même code.
 Le tableau est écrit par `scripts/mesure_v1_resume_wassim.py`, qui relit les valeurs v0 dans `docs/mesures/v0`.
 Fichiers bruts : `docs/mesures/v1/` (tableau : `resume-wassim-v1.md`).
@@ -84,26 +85,25 @@ date, le pipeline deviendra rouge si rien n'est fait : la migration d'Angular do
 déploiements de l'environnement GitHub `staging`, PR et pipelines de `develop`. v0 est une estimation tirée d'un
 témoignage : la comparaison donne un ordre de grandeur, pas un écart précis. Fichiers : `docs/mesures/v1/dora/`.
 
-| Indicateur | v0 (estimé) | v1 (mesuré le 26/12/2026) | Amélioré ? |
+| Indicateur | v0 (estimé) | v1 (mesuré au tag) | Amélioré ? |
 |---|---|---|---|
-| Fréquence de déploiement | ≈ 1 par mois | 1 déploiement en 24,9 jours, soit 1,2 par mois | **non**, pas encore |
-| Délai de mise en production, médiane | ≈ 2 semaines | 13,7 jours (58 PR) ; 11,8 jours pour les 20 PR qui changent l'application | **non**, même niveau |
-| Taux d'échec des changements | 25 % (1 / 4) | 0 / 1 | impossible à dire avec 1 déploiement |
+| Fréquence de déploiement | ≈ 1 par mois | 3 déploiements en 25,2 jours, soit 3,6 par mois | oui, mais les 3 ont eu lieu le même jour (26/12) |
+| Délai de mise en production, médiane | ≈ 2 semaines | 11,9 jours (78 PR) ; 11,1 jours pour les 25 PR qui changent l'application | un peu plus court ; v0 est une estimation |
+| Taux d'échec des changements | 25 % (1 / 4) | 0 % (0 / 3) | pas de conclusion avec 3 déploiements |
 | Temps de rétablissement | < 1 heure (1 incident) | 24 min, médiane de 2 pipelines rouges sur `develop` (35 et 14 min) | même niveau ; aucun déploiement en échec |
 
 **Interprétation.**
-- **La cible de l'action 16 est atteinte** (« déploiement à chaque fusion sur `main` ») : la seule fusion sur `main` a été
-  déployée sans étape manuelle, 11 min 38 s après le début du pipeline.
-- **Les indicateurs de résultat, eux, n'ont pas encore bougé.** L'outil est rapide, mais nous n'avons livré qu'une fois :
-  des PR prêtes depuis le début de décembre ont attendu la première livraison. Le délai vient de cette attente, pas du
-  pipeline.
-- **Décision :** livrer après chaque lot d'actions fusionnées (PR `develop` → `main`) au lieu d'attendre la fin. 10 PR sont
-  déjà fusionnées et pas encore déployées.
+- **La cible de l'action 16 est atteinte** (« déploiement à chaque fusion sur `main` ») : les 3 fusions sur `main` ont été
+  déployées sans étape manuelle. La dernière est la version `1.0.179`, le code du tag `v1-final`.
+- **Livrer plus souvent a réduit l'attente.** Après la première livraison, 10 PR étaient fusionnées et pas encore
+  déployées. Nous avons donc décidé de livrer après chaque lot. Au tag, il n'en reste aucune.
+- **Le délai reste long** : des PR prêtes au début de décembre ont attendu la première livraison du 26/12. Cette attente
+  explique les 11,9 jours, pas la durée du pipeline (environ 12 minutes jusqu'au staging).
 - **Temps de rétablissement :** à v0 il s'agit d'une démonstration réparée à la main ; à v1, d'un pipeline rouge sur
   `develop` corrigé avant toute livraison. Le chiffre est proche, mais l'erreur est vue plus tôt.
 
-**Limites.** 1 seul déploiement et 2 incidents : ces valeurs ne sont pas statistiquement fiables. Le staging du pipeline vit
-le temps du job. Le calcul est à relancer après chaque livraison et au tag `v1-final`.
+**Limites.** 3 déploiements le même jour et 2 incidents, c'est trop peu pour parler de tendance. Le staging du pipeline vit
+le temps du job. Pour confirmer ces valeurs, il faudrait garder un rythme de livraison régulier pendant plusieurs semaines.
 
 ## 4. Qualité en usage (action 25)
 
@@ -121,10 +121,10 @@ Ces résultats sont fragiles : 5 réponses à v1, 3 temps utilisables et des ano
 | Sécurité (Résistance) | S4 CVSS ≥ 9 avec correctif depuis plus d'un mois (API ; client) | 18 ; 4 | 0 ; 0 | 0 | Oui, en CVSS v3.1 comme le demande le contrat (actions 3, 17) ; 8 alertes critiques en v4 seulement restent dans le client (2.2) |
 | Sécurité (Résistance) | S4 vulnérabilités sans délai de correction écrit | 360 | 0 | 0 | Oui : 258 restantes, chacune avec son échéance (action 3) |
 | Sécurité (Résistance) | S4 appels actifs à `bypassSecurityTrustHtml` | 2 | 0 | 0 | Oui (action 10) |
-| Processus (DORA) | Fréquence de déploiement | ≈ 1 / mois (estimé) | 1,2 / mois | à chaque fusion sur `main` | Oui pour la cible (1 fusion, 1 déploiement automatique) ; la fréquence n'a pas encore augmenté (3) |
-| Processus (DORA) | Délai de mise en production, médiane | ≈ 2 semaines (estimé) | 13,7 jours | relevé dans les traces | Relevé ; pas d'amélioration : une seule livraison (3) |
-| Processus (DORA) | Taux d'échec des changements | 25 % (1 / 4) | 0 / 1 | - | Pas de conclusion possible avec 1 déploiement |
-| Processus (DORA) | Temps de rétablissement | < 1 h | 24 min (pipelines de `develop`) | - | Même niveau |
+| Processus (DORA) | Fréquence de déploiement | ≈ 1 / mois (estimé) | 3,6 / mois | à chaque fusion sur `main` | Oui : 3 fusions, 3 déploiements automatiques (action 16), mais tous le même jour (3) |
+| Processus (DORA) | Délai de mise en production, médiane | ≈ 2 semaines (estimé) | 11,9 jours | relevé dans les traces | Oui, relevé ; encore long, car les PR ont attendu la première livraison (3) |
+| Processus (DORA) | Taux d'échec des changements | 25 % (1 / 4) | 0 % (0 / 3) | - | Pas de seuil ; pas de conclusion avec 3 déploiements |
+| Processus (DORA) | Temps de rétablissement | < 1 h | 24 min (pipelines de `develop`) | - | Pas de seuil ; même niveau |
 | Qualité en usage | U1 tâches réussies sans aide | 94,4 % (sessions) ; 91 % (questionnaire) | 93,3 % | ≥ 78 % | Oui (4) |
 | Qualité en usage | U2 temps de C2, moyenne géométrique | 138 s | 163 s | pas de hausse significative | Oui (p = 0,40), à confirmer : 7 temps seulement (4) |
 | Qualité en usage | U3 score SUS moyen | 53,3 | 64,0 | ≥ 68 | Non : formulaire de domiciliation à simplifier (4) |

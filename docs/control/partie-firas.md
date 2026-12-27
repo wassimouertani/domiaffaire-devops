@@ -13,7 +13,8 @@ retenus. **Mesure retenue :** M3, M4, ESLint et build par le run
 [52012303866](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/52012303866) du workflow
 `mesure-v1-firas` (PR #87, « officielle : avant-tag » sur `26b4405`, 26/12/2026) ; Lighthouse et axe sur le poste le
 même jour, sur le même commit. Fichiers bruts : `docs/mesures/v1/web/` (tableau calculé : `resume-firas-v1.md`).
-Le workflow refait la même mesure (sans Lighthouse ni axe) au push du tag `v1-final`.
+Le workflow a refait la même mesure (sans Lighthouse ni axe) au push du tag `v1-final` (`a9c3044`, run
+[52025224077](https://github.com/wassimouertani/domiaffaire-devops/actions/runs/52025224077)) : toutes les valeurs de M3, M4 et du build sont identiques.
 
 ## 1. Ce qui empêche le retour en arrière
 

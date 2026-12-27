@@ -1,6 +1,6 @@
 {
  "project": "domiaffaire-web-v1",
- "ncloc": 37019,
+ "ncloc": 36725,
  "languages": [
   "css",
   "js",
@@ -13,18 +13,17 @@
   "ts": "DomiAffaire",
   "web": "Sonar way core"
  },
- "total_issues": 563,
- "iso_issues": 14,
+ "total_issues": 396,
+ "iso_issues": 12,
  "characteristics": [
   {
    "characteristic": "Security",
    "iso_cwes": 73,
    "rules_exist": 12,
    "rules_active": 11,
-   "occurrences": 17,
-   "per_kloc": 0.46,
+   "occurrences": 15,
+   "per_kloc": 0.41,
    "cwes_found": [
-    "79",
     "477"
    ]
   },
@@ -57,43 +56,29 @@
   }
  ],
  "issues": {
-  "79": [
-   {
-    "rule": "typescript:S6268",
-    "file": "src/app/features/accountant/consultation-validation/in-progress-consultations/in-progress-consultations.component.ts",
-    "line": 78,
-    "message": "Make sure disabling Angular built-in sanitization is safe here."
-   },
-   {
-    "rule": "typescript:S6268",
-    "file": "src/app/features/client/consultation/consultation.component.ts",
-    "line": 95,
-    "message": "Make sure disabling Angular built-in sanitization is safe here."
-   }
-  ],
   "477": [
    {
     "rule": "typescript:S1874",
     "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
-    "line": 135,
+    "line": 133,
     "message": "'keyCode' is deprecated."
    },
    {
     "rule": "typescript:S1874",
     "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
-    "line": 136,
+    "line": 134,
     "message": "'keyCode' is deprecated."
    },
    {
     "rule": "typescript:S1874",
     "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
-    "line": 143,
+    "line": 141,
     "message": "'keyCode' is deprecated."
    },
    {
     "rule": "typescript:S1874",
     "file": "src/app/features/client/domiciliation/my-domiciliation-requests/my-domiciliation-requests.component.ts",
-    "line": 143,
+    "line": 141,
     "message": "'keyCode' is deprecated."
    },
    {
@@ -142,25 +127,25 @@
     "rule": "typescript:S1874",
     "file": "src/app/guards/no-guard.guard.ts",
     "line": 2,
-    "message": "'CanActivate' is deprecated."
+    "message": "'CanActivateChild' is deprecated."
    },
    {
     "rule": "typescript:S1874",
     "file": "src/app/guards/no-guard.guard.ts",
     "line": 2,
-    "message": "'CanActivateChild' is deprecated."
-   },
-   {
-    "rule": "typescript:S1874",
-    "file": "src/app/guards/no-guard.guard.ts",
-    "line": 9,
-    "message": "'CanActivateChild' is deprecated."
+    "message": "'CanActivate' is deprecated."
    },
    {
     "rule": "typescript:S1874",
     "file": "src/app/guards/no-guard.guard.ts",
     "line": 9,
     "message": "'CanActivate' is deprecated."
+   },
+   {
+    "rule": "typescript:S1874",
+    "file": "src/app/guards/no-guard.guard.ts",
+    "line": 9,
+    "message": "'CanActivateChild' is deprecated."
    }
   ]
  },
@@ -209,9 +194,6 @@
    "259",
    "798"
   ],
-  "javascript:S2077": [
-   "89"
-  ],
   "javascript:S6281": [
    "732"
   ],
@@ -221,10 +203,6 @@
   "javascript:S6304": [
    "732"
   ],
-  "javascript:S6437": [
-   "259",
-   "798"
-  ],
   "javascript:S7639": [
    "259",
    "798"
@@ -232,14 +210,21 @@
   "javascript:S8479": [
    "79"
   ],
-  "javascript:S5247": [
-   "79"
+  "javascript:S2077": [
+   "89"
+  ],
+  "javascript:S6437": [
+   "259",
+   "798"
   ],
   "javascript:S6329": [
    "732"
   ],
   "javascript:S6418": [
    "798"
+  ],
+  "javascript:S5247": [
+   "79"
   ],
   "javascript:S888": [
    "835"
@@ -251,11 +236,11 @@
   "typescript:S2598": [
    "434"
   ],
-  "typescript:S2486": [
-   "390"
-  ],
   "typescript:S1874": [
    "477"
+  ],
+  "typescript:S2486": [
+   "390"
   ],
   "typescript:S2612": [
    "732"
@@ -272,50 +257,50 @@
   "typescript:S6268": [
    "79"
   ],
+  "typescript:S6270": [
+   "732"
+  ],
   "typescript:S128": [
    "484"
   ],
   "typescript:S131": [
    "478"
   ],
-  "typescript:S2068": [
-   "259",
-   "798"
-  ],
-  "typescript:S6270": [
-   "732"
-  ],
   "typescript:S6281": [
-   "732"
-  ],
-  "typescript:S6302": [
    "732"
   ],
   "typescript:S6304": [
    "732"
   ],
+  "typescript:S8479": [
+   "79"
+  ],
+  "typescript:S2068": [
+   "259",
+   "798"
+  ],
+  "typescript:S2077": [
+   "89"
+  ],
+  "typescript:S6302": [
+   "732"
+  ],
+  "typescript:S6437": [
+   "259",
+   "798"
+  ],
   "typescript:S7639": [
    "259",
    "798"
   ],
-  "typescript:S8479": [
+  "typescript:S5247": [
    "79"
-  ],
-  "typescript:S2077": [
-   "89"
   ],
   "typescript:S6329": [
    "732"
   ],
   "typescript:S6418": [
    "798"
-  ],
-  "typescript:S6437": [
-   "259",
-   "798"
-  ],
-  "typescript:S5247": [
-   "79"
   ],
   "typescript:S888": [
    "835"
