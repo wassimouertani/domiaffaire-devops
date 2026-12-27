@@ -89,7 +89,7 @@ Il n'y a pas de seuil dans le contrat pour ces métriques : elles servent à com
 | 20 Blocs `catch` dans les contrôleurs | 133 | 0 | `git grep` sur les 2 tags |
 | 13 PR fusionnées dans `develop` | 0 | 72 | GitHub, 27/12/2026 |
 | 13 Commits arrivés sur `main` sans PR, après v0 | - | 0 (3 livraisons, 3 PR) | `git log --first-parent` |
-| 22 Print, Filters et Search dans les consultations | sans effet | fonctionnent sur les 4 pages | essai fait à l'action 22, non rejoué au tag |
+| 22 Print, Filters et Search dans les consultations | sans effet | fonctionnent sur les 4 pages | essai dans l'application (captures `docs/improve/captures/rihab/22-*`) |
 
 ## 4. Ce qu'il reste à surveiller
 
